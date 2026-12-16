@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Bản đồ Kiến thức Phân cấp: Hệ mật RSA và Thám mã</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic & Data series */
+      --positive: #2b6e52;
+      --warning: #b86e00;
+      --positive-bg: #e7f3ed;
+      --warning-bg: #fdf3dc;
+      --error-bg: #fbeae8;
+      --info-bg: #e8f1f4;
+      --gold-chip-bg: #f5e6c4;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Focus ring */
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', 'Plus Jakarta Sans', monospace;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.15rem, 1.35rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.15rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Shape & Style effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --badge-radius: 2px;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --strong-border: 1px solid var(--outline);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.07em;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      display: grid;
+      gap: var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Briefing Dossier Treatments */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .dossier-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.48;
+      color: var(--secondary);
+      margin: var(--space-md) 0 0;
+      max-width: 70ch;
+    }
+    .prose-narrow { max-width: 66ch; }
+    p { margin: 0 0 var(--space-md); }
+    p:last-child { margin-bottom: 0; }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .code-inline, code {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--rounded);
+      border: var(--card-border);
+    }
+
+    /* Navigation Strip */
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    /* Hero KPI / Pillar Strip */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .pillar-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--data-1);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .pillar-card.accent-gold { border-top-color: var(--data-2); }
+    .pillar-card.accent-green { border-top-color: var(--data-3); }
+    .pillar-card.accent-red { border-top-color: var(--data-4); }
+    .pillar-val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .pillar-desc {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Central Paradox Banner */
+    .paradox-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      align-items: center;
+    }
+    .paradox-quote {
+      font-family: var(--font-headline);
+      font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.55rem);
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .paradox-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+    .paradox-mini {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .paradox-mini strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Section 01: Interactive Knowledge Map */
+    .map-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .map-canvas-wrap {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+      font-size: 0.85rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-dot.c1 { background: var(--data-1); }
+    .legend-dot.c2 { background: var(--data-2); }
+    .legend-dot.c3 { background: var(--data-3); }
+    .legend-dot.c4 { background: var(--data-4); }
+
+    .kmap-svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    .kmap-node {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .kmap-node rect {
+      transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out), stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .kmap-node:hover rect {
+      stroke-width: 2.2;
+    }
+    .kmap-node.is-selected rect {
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+    .kmap-edge {
+      transition: opacity var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out);
+    }
+    .kmap-edge.dimmed { opacity: 0.18; }
+    .kmap-edge.highlighted { opacity: 1; stroke-width: 2.4; }
+
+    .inspector-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .inspector-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--gold-chip-bg);
+      color: var(--tertiary);
+    }
+    .tag-chip.slate {
+      background: var(--info-bg);
+      color: var(--secondary);
+    }
+    .tag-chip.green {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-chip.red {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .inspector-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.92rem;
+    }
+    .inspector-box strong {
+      display: block;
+      font-size: 0.78rem;
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      border-color: var(--outline-variant);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .btn-secondary.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Grid layouts */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .asymmetric-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* SVG Diagram Frames */
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      margin-top: var(--space-sm);
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* 6-Layer Security Stack Interactive */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stack-btn {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--data-context);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .stack-btn:hover {
+      background: var(--surface-container);
+    }
+    .stack-btn.is-active {
+      background: var(--surface-container);
+      border-color: var(--outline);
+      border-left-color: var(--primary-container);
+      border-left-width: 5px;
+    }
+    .stack-btn .layer-name { font-weight: 600; font-size: 0.95rem; }
+    .stack-btn .layer-role { font-size: 0.82rem; color: var(--on-surface-variant); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      text-align: left;
+      padding: var(--space-md);
+      border-bottom: var(--section-rule);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--background); }
+
+    /* OpenSSL Pipeline Stepper */
+    .stepper-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .step-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--card-border);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .step-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .code-block {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: var(--space-sm) 0;
+    }
+
+    /* Attack Family Cards */
+    .attack-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .attack-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+    .example-callout {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border-left: 3px solid var(--data-2);
+      font-size: 0.92rem;
+    }
+    .example-callout.red-line { border-left-color: var(--data-4); }
+    .example-callout.green-line { border-left-color: var(--data-3); }
+    .example-callout.slate-line { border-left-color: var(--data-1); }
+
+    /* Interactive Lab Controls */
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .lab-panel {
+      display: none;
+    }
+    .lab-panel.is-active {
+      display: block;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 180px;
+      flex: 1 1 200px;
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      font-family: var(--font-label);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .readout-tile {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .readout-tile .r-label {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .readout-tile .r-val {
+      font-family: var(--font-label);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+    .status-banner {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.93rem;
+      border-left: 4px solid var(--secondary);
+      background: var(--info-bg);
+      color: var(--on-surface);
+    }
+    .status-banner.danger {
+      background: var(--error-bg);
+      border-left-color: var(--error);
+    }
+    .status-banner.success {
+      background: var(--positive-bg);
+      border-left-color: var(--positive);
+    }
+    .status-banner.warning {
+      background: var(--warning-bg);
+      border-left-color: var(--warning);
+    }
+
+    /* Filter & Quiz */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .quiz-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .quiz-opt {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: left;
+    }
+    .quiz-opt:hover { border-color: var(--secondary); }
+    .quiz-opt.is-picked-right {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .quiz-opt.is-picked-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      display: none;
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      font-size: 0.92rem;
+    }
+    .quiz-feedback.is-open { display: block; }
+
+    /* Footer */
+    footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .map-workspace,
+      .asymmetric-split,
+      .paradox-strip,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .paradox-compare {
+        grid-template-columns: 1fr;
+      }
+      .figure-card, .attack-card, .aside-box {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- HERO HEADER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Hồ sơ Kiến thức · Tuần 06</span>
+          <span class="dossier-meta">NT219 · Mật mã học · Bản đồ phân cấp trực quan</span>
+        </div>
+        <span class="dossier-meta">4 Tầng · 6 Lớp An toàn · 8 Dạng Tấn công</span>
+      </div>
+
+      <h1 class="title">Hệ mật RSA và Thám mã</h1>
+      <p class="standfirst">Từ bài toán phân tích thừa số nguyên tố đến cấu trúc cửa sập, quy trình chuẩn hóa OAEP/PSS, bốn họ tấn công thám mã và lộ trình di trú hậu lượng tử.</p>
+
+      <div class="paradox-strip">
+        <div>
+          <span class="mono-label">Câu hỏi trung tâm của Tuần 06</span>
+          <p class="paradox-quote">“Vì sao một hệ mật RSA đúng tuyệt đối về mặt toán học vẫn có thể bị phá vỡ hoàn toàn trong thực tế?”</p>
+          <p class="prose-narrow" style="margin:0; font-size:0.94rem; color: var(--on-surface-variant);">
+            Thám mã bắt đầu từ nơi phép chứng minh tính đúng đắn kết thúc. Kẻ tấn công không cần phá vỡ mọi lớp bảo vệ — chỉ cần tìm ra <strong>một giả định bị vi phạm</strong> ở khâu sinh số nguyên tố, chọn tham số, đệm thông điệp, giao thức hay triển khai phần cứng.
+          </p>
+        </div>
+        <div class="paradox-compare">
+          <div class="paradox-mini">
+            <strong>Tính đúng đắn (Correctness)</strong>
+            <span>Liệu \(\text{Dec}_{SK}(\text{Enc}_{PK}(m)) = m\)? Được đảm bảo bởi định lý số học \(m^{ed} \equiv m \pmod n\).</span>
+          </div>
+          <div class="paradox-mini">
+            <strong>Tính an toàn (Security)</strong>
+            <span>Kẻ địch có thể khôi phục khóa, giải mã, giả mạo chữ ký, phân biệt hay suy luận thông tin? Phụ thuộc cả 6 lớp hệ thống.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar-grid">
+        <div class="pillar-card">
+          <span class="index-num">01 · NỀN TẢNG</span>
+          <div class="pillar-val">Cửa sập Số học</div>
+          <p class="pillar-desc">Nhân \(p \times q = n\) dễ; đảo ngược \(n \to (p, q)\) rất khó nếu không biết bí mật \(\phi(n)\).</p>
+        </div>
+        <div class="pillar-card accent-gold">
+          <span class="index-num">02 · CHUẨN HÓA</span>
+          <div class="pillar-val">OAEP &amp; PSS</div>
+          <p class="pillar-desc">RSA sách giáo khoa (\(m^e \bmod n\)) bất an toàn. Thực tế bắt buộc dùng đệm ngẫu nhiên hóa và mã hóa lai.</p>
+        </div>
+        <div class="pillar-card accent-red">
+          <span class="index-num">03 · THÁM MÃ</span>
+          <div class="pillar-val">4 Họ Tấn công</div>
+          <p class="pillar-desc">Phân tích thừa số · Tham số yếu &amp; đại số · Lỗi đệm &amp; Oracle · Kênh kề &amp; Chèn lỗi CRT.</p>
+        </div>
+        <div class="pillar-card accent-green">
+          <span class="index-num">04 · TƯƠNG LAI</span>
+          <div class="pillar-val">Shor &amp; Di trú PQC</div>
+          <p class="pillar-desc">Tăng cỡ khóa không chống được máy tính lượng tử; cần chuyển sang mật mã hậu lượng tử.</p>
+        </div>
+      </div>
+
+      <nav class="toc-nav" aria-label="Điều hướng nhanh các phần">
+        <a class="toc-link" href="#sec-map"><span class="index-num">01</span> Bản đồ Phân cấp</a>
+        <a class="toc-link" href="#sec-math"><span class="index-num">02</span> Toán học &amp; 6 Lớp An toàn</a>
+        <a class="toc-link" href="#sec-real"><span class="index-num">03</span> Thực tế, OpenSSL &amp; Hybrid</a>
+        <a class="toc-link" href="#sec-attacks"><span class="index-num">04</span> 4 Họ Tấn công Thám mã</a>
+        <a class="toc-link" href="#sec-lab"><span class="index-num">05</span> Phòng thí nghiệm Số học</a>
+        <a class="toc-link" href="#sec-quantum"><span class="index-num">06</span> Chẩn đoán &amp; Hậu lượng tử</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 01: INTERACTIVE HIERARCHICAL KNOWLEDGE MAP -->
+    <section id="sec-map">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Phần 01</span>
+          <span class="dossier-meta">Cấu trúc phân cấp tổng thể &amp; Quan hệ nhân quả</span>
+        </div>
+        <span class="dossier-meta">Nhấp vào từng nút để xem liên kết tác động</span>
+      </div>
+
+      <h2 class="section-title">Bản đồ Kiến thức Phân cấp RSA &amp; Thám mã</h2>
+      <p class="prose-narrow">
+        Sơ đồ dưới đây tổ chức toàn bộ kiến thức Tuần 6 theo 3 cấp từ <strong>Gốc khái niệm</strong> đến <strong>4 Trụ cột chính</strong> và <strong>12 Khối chuyên sâu</strong>. Các đường nét đứt biểu diễn <em>mối liên hệ nhân quả chéo</em> — cách một quyết định ở tầng thiết kế tạo ra bề mặt tấn công ở tầng khác.
+      </p>
+
+      <div class="map-workspace">
+        <div class="map-canvas-wrap">
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot c1"></span> Nhánh 1: Nền tảng Toán học</span>
+            <span class="legend-item"><span class="legend-dot c2"></span> Nhánh 2: Triển khai Chuẩn hóa</span>
+            <span class="legend-item"><span class="legend-dot c4"></span> Nhánh 3: 4 Họ Thám mã</span>
+            <span class="legend-item"><span class="legend-dot c3"></span> Nhánh 4: Lượng tử &amp; Di trú PQC</span>
+          </div>
+
+          <svg class="kmap-svg" viewBox="0 0 820 520" role="img" aria-label="Bản đồ kiến thức phân cấp RSA và Thám mã">
+            <defs>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline-variant)" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-4)" />
+              </marker>
+            </defs>
+
+            <!-- Structural Hierarchy Edges -->
+            <g stroke="var(--outline-variant)" stroke-width="1.6" fill="none">
+              <!-- Root to 4 branches -->
+              <path d="M 156 260 C 185 260, 185 75, 220 75" />
+              <path d="M 156 260 C 185 260, 185 190, 220 190" />
+              <path d="M 156 260 C 185 260, 185 335, 220 335" />
+              <path d="M 156 260 C 185 260, 185 455, 220 455" />
+
+              <!-- Branch 1 to leaves -->
+              <path d="M 380 75 L 430 42" />
+              <path d="M 380 75 L 430 98" />
+
+              <!-- Branch 2 to leaves -->
+              <path d="M 380 190 L 430 156" />
+              <path d="M 380 190 L 430 212" />
+
+              <!-- Branch 3 to 4 attack leaves -->
+              <path d="M 380 335 C 405 335, 405 270, 430 270" />
+              <path d="M 380 335 C 405 335, 405 322, 430 322" />
+              <path d="M 380 335 C 405 335, 405 374, 430 374" />
+              <path d="M 380 335 C 405 335, 405 426, 430 426" />
+
+              <!-- Branch 4 to leaves -->
+              <path d="M 380 455 L 430 478" />
+            </g>
+
+            <!-- Cross-Impact Causal Links (highlighted dynamically) -->
+            <g fill="none" stroke-dasharray="5 4" stroke-width="1.5">
+              <path id="edge-trapdoor-factor" class="kmap-edge" data-nodes="math-trapdoor,atk-factor" d="M 605 42 C 680 42, 700 270, 625 270" stroke="var(--data-4)" marker-end="url(#arrow-active)" />
+              <path id="edge-textbook-pad" class="kmap-edge" data-nodes="math-proof,enc-oaep,atk-pad" d="M 605 98 C 655 98, 665 374, 625 374" stroke="var(--data-4)" marker-end="url(#arrow-active)" />
+              <path id="edge-oaep-pad" class="kmap-edge" data-nodes="enc-oaep,atk-pad" d="M 625 156 C 725 156, 725 374, 625 374" stroke="var(--data-3)" marker-end="url(#arrow-muted)" />
+              <path id="edge-factor-shor" class="kmap-edge" data-nodes="math-trapdoor,atk-factor,pqc-shor" d="M 625 270 C 770 270, 770 478, 625 478" stroke="var(--data-2)" marker-end="url(#arrow-muted)" />
+              <path id="edge-crt-impl" class="kmap-edge" data-nodes="math-proof,atk-impl" d="M 605 98 C 750 115, 750 426, 625 426" stroke="var(--data-4)" marker-end="url(#arrow-active)" />
+            </g>
+
+            <!-- LEVEL 0: ROOT NODE -->
+            <g class="kmap-node is-selected" data-node="root" onclick="selectMapNode('root')" tabindex="0" role="button" aria-label="Gốc: Hệ mật RSA và Thám mã">
+              <rect x="14" y="218" width="142" height="84" rx="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="2" />
+              <text x="85" y="246" text-anchor="middle" fill="var(--primary-container)" font-family="var(--font-label)" font-size="10" font-weight="600">TRUNG TÂM</text>
+              <text x="85" y="266" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="15" font-weight="600">Hệ mật RSA</text>
+              <text x="85" y="285" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-body)" font-size="11">Đúng ≠ An toàn</text>
+            </g>
+
+            <!-- LEVEL 1: 4 MAIN PILLARS -->
+            <g class="kmap-node" data-node="pillar-math" onclick="selectMapNode('pillar-math')" tabindex="0" role="button" aria-label="Nhánh 1: Nền tảng Toán học">
+              <rect x="220" y="47" width="160" height="56" rx="6" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.8" />
+              <text x="232" y="68" fill="var(--data-1)" font-family="var(--font-label)" font-size="10" font-weight="600">01 · NỀN TẢNG</text>
+              <text x="232" y="88" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="700">Toán học &amp; Cửa sập</text>
+            </g>
+
+            <g class="kmap-node" data-node="pillar-real" onclick="selectMapNode('pillar-real')" tabindex="0" role="button" aria-label="Nhánh 2: Triển khai Chuẩn hóa">
+              <rect x="220" y="162" width="160" height="56" rx="6" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.8" />
+              <text x="232" y="183" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10" font-weight="600">02 · XÂY DỰNG</text>
+              <text x="232" y="203" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="700">Thực tế &amp; Giao thức</text>
+            </g>
+
+            <g class="kmap-node" data-node="pillar-atk" onclick="selectMapNode('pillar-atk')" tabindex="0" role="button" aria-label="Nhánh 3: Thám mã RSA">
+              <rect x="220" y="307" width="160" height="56" rx="6" fill="var(--surface-container-low)" stroke="var(--data-4)" stroke-width="1.8" />
+              <text x="232" y="328" fill="var(--data-4)" font-family="var(--font-label)" font-size="10" font-weight="600">03 · THÁM MÃ</text>
+              <text x="232" y="348" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="700">4 Lớp Tấn công</text>
+            </g>
+
+            <g class="kmap-node" data-node="pillar-pqc" onclick="selectMapNode('pillar-pqc')" tabindex="0" role="button" aria-label="Nhánh 4: Kỷ nguyên Lượng tử">
+              <rect x="220" y="427" width="160" height="56" rx="6" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="1.8" />
+              <text x="232" y="448" fill="var(--data-3)" font-family="var(--font-label)" font-size="10" font-weight="600">04 · TƯƠNG LAI</text>
+              <text x="232" y="468" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="700">Lượng tử &amp; PQC</text>
+            </g>
+
+            <!-- LEVEL 2: SUB-CONCEPTS -->
+            <!-- Branch 1 leaves -->
+            <g class="kmap-node" data-node="math-trapdoor" onclick="selectMapNode('math-trapdoor')" tabindex="0" role="button">
+              <rect x="430" y="18" width="195" height="44" rx="5" fill="var(--info-bg)" stroke="var(--data-1)" stroke-width="1.2" />
+              <text x="442" y="36" fill="var(--data-1)" font-family="var(--font-label)" font-size="10" font-weight="600">CỬA SẬP n = pq</text>
+              <text x="442" y="52" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Phân tích thừa số → φ(n) → d</text>
+            </g>
+            <g class="kmap-node" data-node="math-proof" onclick="selectMapNode('math-proof')" tabindex="0" role="button">
+              <rect x="430" y="74" width="195" height="44" rx="5" fill="var(--info-bg)" stroke="var(--data-1)" stroke-width="1.2" />
+              <text x="442" y="92" fill="var(--data-1)" font-family="var(--font-label)" font-size="10" font-weight="600">TÍNH ĐÚNG ĐẮN</text>
+              <text x="442" y="108" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">m^(ed) ≡ m (mod n) &amp; CRT</text>
+            </g>
+
+            <!-- Branch 2 leaves -->
+            <g class="kmap-node" data-node="enc-oaep" onclick="selectMapNode('enc-oaep')" tabindex="0" role="button">
+              <rect x="430" y="134" width="195" height="44" rx="5" fill="var(--warning-bg)" stroke="var(--data-2)" stroke-width="1.2" />
+              <text x="442" y="152" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10" font-weight="600">CHUẨN MÃ HÓA &amp; KÝ</text>
+              <text x="442" y="168" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">RSA-OAEP vs. RSA-PSS</text>
+            </g>
+            <g class="kmap-node" data-node="enc-hybrid" onclick="selectMapNode('enc-hybrid')" tabindex="0" role="button">
+              <rect x="430" y="190" width="195" height="44" rx="5" fill="var(--warning-bg)" stroke="var(--data-2)" stroke-width="1.2" />
+              <text x="442" y="208" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10" font-weight="600">HỆ THỐNG THỰC TẾ</text>
+              <text x="442" y="224" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Hybrid AEAD · PKI · TLS 1.3</text>
+            </g>
+
+            <!-- Branch 3 leaves -->
+            <g class="kmap-node" data-node="atk-factor" onclick="selectMapNode('atk-factor')" tabindex="0" role="button">
+              <rect x="430" y="248" width="195" height="44" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.2" />
+              <text x="442" y="266" fill="var(--data-4)" font-family="var(--font-label)" font-size="10" font-weight="600">LỚP 1 · THỪA SỐ</text>
+              <text x="442" y="282" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Fermat (p≈q), GCD, GNFS</text>
+            </g>
+            <g class="kmap-node" data-node="atk-param" onclick="selectMapNode('atk-param')" tabindex="0" role="button">
+              <rect x="430" y="300" width="195" height="44" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.2" />
+              <text x="442" y="318" fill="var(--data-4)" font-family="var(--font-label)" font-size="10" font-weight="600">LỚP 2 · THAM SỐ YẾU</text>
+              <text x="442" y="334" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Wiener d nhỏ, Broadcast e=3</text>
+            </g>
+            <g class="kmap-node" data-node="atk-pad" onclick="selectMapNode('atk-pad')" tabindex="0" role="button">
+              <rect x="430" y="352" width="195" height="44" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.2" />
+              <text x="442" y="370" fill="var(--data-4)" font-family="var(--font-label)" font-size="10" font-weight="600">LỚP 3 · ĐỆM &amp; ORACLE</text>
+              <text x="442" y="386" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Textbook tất định, Bleichenbacher</text>
+            </g>
+            <g class="kmap-node" data-node="atk-impl" onclick="selectMapNode('atk-impl')" tabindex="0" role="button">
+              <rect x="430" y="404" width="195" height="44" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.2" />
+              <text x="442" y="422" fill="var(--data-4)" font-family="var(--font-label)" font-size="10" font-weight="600">LỚP 4 · TRIỂN KHAI</text>
+              <text x="442" y="438" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Kênh kề thời gian, Lỗi CRT</text>
+            </g>
+
+            <!-- Branch 4 leaf -->
+            <g class="kmap-node" data-node="pqc-shor" onclick="selectMapNode('pqc-shor')" tabindex="0" role="button">
+              <rect x="430" y="456" width="195" height="44" rx="5" fill="var(--positive-bg)" stroke="var(--data-3)" stroke-width="1.2" />
+              <text x="442" y="474" fill="var(--data-3)" font-family="var(--font-label)" font-size="10" font-weight="600">SHOR &amp; CHUYỂN DỊCH</text>
+              <text x="442" y="490" fill="var(--on-surface)" font-family="var(--font-body)" font-size="12" font-weight="600">Tìm chu kỳ → Phá RSA → PQC</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="inspector-card" aria-live="polite">
+          <div>
+            <span class="mono-label" id="insp-branch">GỐC HỆ THỐNG</span>
+            <h3 class="subhead" id="insp-title" style="margin-top: var(--space-xs);">Hệ mật RSA: Đúng toán học ≠ An toàn hệ thống</h3>
+            <div class="inspector-tags" id="insp-tags">
+              <span class="tag-chip">Cấp 0 · Khái niệm Gốc</span>
+              <span class="tag-chip slate">4 Trụ cột</span>
+            </div>
+          </div>
+
+          <p id="insp-summary" style="margin:0; font-size:0.95rem;">
+            RSA sử dụng bài toán khó phân tích thừa số nguyên tố lớn làm cửa sập. Tuy nhiên, một hệ thống RSA hoàn hảo về mặt chứng minh số học vẫn sụp đổ nếu tham số sinh sai, thiếu đệm ngẫu nhiên, rò rỉ thông báo lỗi hoặc để lộ thời gian xử lý.
+          </p>
+
+          <div class="inspector-box">
+            <strong>Giả định &amp; Liên kết Tác động</strong>
+            <div id="insp-links">
+              Kết nối trực tiếp tới 4 trụ cột: Nền tảng cửa sập \(n=pq\), Chuẩn hóa OAEP/PSS, 4 Lớp thám mã khai thác giả định, và Đe dọa từ thuật toán lượng tử Shor.
+            </div>
+          </div>
+
+          <div class="inspector-box">
+            <strong>Ví dụ Trọng tâm</strong>
+            <div id="insp-example">
+              Một khóa RSA 2048-bit đúng chuẩn toán học vẫn bị giải ngay lập tức bằng thuật toán <code>gcd(n1, n2)</code> nếu bộ sinh số ngẫu nhiên dùng chung một thừa số nguyên tố với khóa khác.
+            </div>
+          </div>
+
+          <a class="btn btn-primary" id="insp-jump" href="#sec-math">Đi tới phần phân tích chi tiết</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 02: MATHEMATICAL FOUNDATIONS & 6-LAYER STACK -->
+    <section id="sec-math">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Phần 02</span>
+          <span class="dossier-meta">Cửa sập Số học · Chứng minh Đúng đắn · Ngăn xếp An toàn 6 Lớp</span>
+        </div>
+        <span class="dossier-meta">Số học mô-đun &amp; Cấu trúc bảo vệ</span>
+      </div>
+
+      <h2 class="section-title">Cơ chế Cửa sập và Ngăn xếp An toàn 6 Lớp</h2>
+      <p class="prose-narrow">
+        Mã hóa đối xứng đòi hỏi hai bên phải chia sẻ khóa bí mật trước. Mật mã khóa công khai giải bài toán đó bằng <strong>hàm một chiều có cửa sập (trapdoor one-way function)</strong>: bất kỳ ai cũng tính được chiều xuôi, nhưng chiều ngược chỉ dễ thực hiện khi nắm giữ thông tin bí mật \(t = (p, q)\).
+      </p>
+
+      <div class="two-col">
+        <!-- SVG Diagram: Trapdoor & Padlock Analogy -->
+        <div class="figure-card">
+          <span class="mono-label">Sơ đồ minh họa · Hàm cửa sập &amp; Ổ khóa công khai</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs);">Bất đối xứng giữa chiều khóa và chiều mở</h3>
+          <svg class="diagram-svg" viewBox="0 0 540 310" role="img" aria-label="Sơ đồ luồng hàm một chiều có cửa sập RSA">
+            <defs>
+              <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)" />
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-4)" />
+              </marker>
+            </defs>
+
+            <!-- Top Row: Keygen Trapdoor -->
+            <rect x="12" y="16" width="130" height="62" rx="5" fill="var(--surface-container)" stroke="var(--data-1)" stroke-width="1.5" />
+            <text x="77" y="38" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--data-1)" font-weight="600">BÍ MẬT (CỬA SẬP)</text>
+            <text x="77" y="57" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">2 số nguyên tố p, q</text>
+
+            <path d="M 146 47 L 194 47" stroke="var(--outline)" stroke-width="1.6" marker-end="url(#arr-dark)" />
+            <text x="170" y="38" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--positive)">DỄ (Nhân)</text>
+
+            <rect x="198" y="16" width="135" height="62" rx="5" fill="var(--info-bg)" stroke="var(--data-1)" stroke-width="1.5" />
+            <text x="265" y="38" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--data-1)" font-weight="600">CÔNG KHAI</text>
+            <text x="265" y="57" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">Mô-đun n = p · q</text>
+
+            <path d="M 337 47 L 386 47" stroke="var(--outline)" stroke-width="1.6" marker-end="url(#arr-dark)" />
+            <text x="361" y="38" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface-variant)">Nhờ biết p, q</text>
+
+            <rect x="390" y="16" width="138" height="62" rx="5" fill="var(--warning-bg)" stroke="var(--data-2)" stroke-width="1.5" />
+            <text x="459" y="38" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--tertiary)" font-weight="600">KHÓA BÍ MẬT SK</text>
+            <text x="459" y="57" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">φ(n) → d ≡ e⁻¹</text>
+
+            <!-- Divider -->
+            <line x1="12" y1="102" x2="528" y2="102" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- Middle Row: Public Encryption -->
+            <rect x="12" y="122" width="120" height="58" rx="5" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.4" />
+            <text x="72" y="144" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">NGƯỜI GỬI A</text>
+            <text x="72" y="163" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">Bản rõ m (đã đệm)</text>
+
+            <path d="M 136 151 L 194 151" stroke="var(--outline)" stroke-width="1.6" marker-end="url(#arr-dark)" />
+            <text x="165" y="141" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--secondary)">PK=(n,e)</text>
+
+            <rect x="198" y="122" width="144" height="58" rx="5" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.4" />
+            <text x="270" y="144" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)" font-weight="700">KHÓA HỘP CÔNG KHAI</text>
+            <text x="270" y="163" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-primary-container)">c = mᵉ mod n</text>
+
+            <path d="M 346 151 L 390 151" stroke="var(--outline)" stroke-width="1.6" marker-end="url(#arr-dark)" />
+
+            <rect x="394" y="122" width="134" height="58" rx="5" fill="var(--positive-bg)" stroke="var(--data-3)" stroke-width="1.4" />
+            <text x="461" y="144" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--positive)" font-weight="600">NGƯỜI NHẬN B (+ d)</text>
+            <text x="461" y="163" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">cᵈ ≡ m (mod n)</text>
+
+            <!-- Bottom Row: Attacker without Trapdoor -->
+            <rect x="12" y="214" width="516" height="80" rx="6" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.4" />
+            <text x="28" y="238" font-family="var(--font-label)" font-size="10" fill="var(--error)" font-weight="700">KẺ THÁM MÃ (CHỈ CÓ PK = (n, e) VÀ BẢN MÃ c)</text>
+            <text x="28" y="260" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">• Muốn tìm p, q từ n = pq → Phải giải bài toán Phân tích thừa số (cực khó khi n ≥ 2048-bit ngẫu nhiên).</text>
+            <text x="28" y="280" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">• Đường tắt thám mã: Bỏ qua phân tích n chung, tấn công thẳng vào tham số yếu, thiếu đệm, oracle hoặc rò rỉ CRT!</text>
+          </svg>
+          <p class="diagram-caption">
+            <strong>Chứng minh tính đúng đắn:</strong> Vì \(ed \equiv 1 \pmod{\phi(n)}\), tồn tại \(k \in \mathbb{Z}\) sao cho \(ed = 1 + k(p-1)(q-1)\). Do đó \(c^d = (m^e)^d = m^{ed} \equiv m \pmod p\) và \(\pmod q\). Vì \(\gcd(p, q) = 1\), suy ra \(m^{ed} \equiv m \pmod n\).
+          </p>
+        </div>
+
+        <!-- Interactive 6-Layer Security Stack -->
+        <div class="figure-card">
+          <span class="mono-label">Sơ đồ tương tác · Ngăn xếp An toàn 6 Lớp RSA</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs);">Nhấp từng lớp để xem giả định &amp; điểm gãy</h3>
+
+          <div class="stack-list" id="security-stack">
+            <button type="button" class="stack-btn is-active" data-layer="6" onclick="selectStackLayer(6)">
+              <span class="index-num">Lớp 6</span>
+              <span class="layer-name">Bảo vệ khóa vận hành (Operational Key Protection)</span>
+              <span class="tag-chip slate">Vận hành</span>
+            </button>
+            <button type="button" class="stack-btn" data-layer="5" onclick="selectStackLayer(5)">
+              <span class="index-num">Lớp 5</span>
+              <span class="layer-name">Triển khai an toàn (Secure Implementation)</span>
+              <span class="tag-chip red">Kênh kề / Lỗi</span>
+            </button>
+            <button type="button" class="stack-btn" data-layer="4" onclick="selectStackLayer(4)">
+              <span class="index-num">Lớp 4</span>
+              <span class="layer-name">Tổ hợp giao thức (Protocol Composition)</span>
+              <span class="tag-chip slate">Giao thức</span>
+            </button>
+            <button type="button" class="stack-btn" data-layer="3" onclick="selectStackLayer(3)">
+              <span class="index-num">Lớp 3</span>
+              <span class="layer-name">Mã hóa &amp; Đệm chuẩn (Encoding / Padding)</span>
+              <span class="tag-chip">OAEP / PSS</span>
+            </button>
+            <button type="button" class="stack-btn" data-layer="2" onclick="selectStackLayer(2)">
+              <span class="index-num">Lớp 2</span>
+              <span class="layer-name">Mô-đun &amp; Tham số khóa (Modulus &amp; Parameters)</span>
+              <span class="tag-chip red">Tham số</span>
+            </button>
+            <button type="button" class="stack-btn" data-layer="1" onclick="selectStackLayer(1)">
+              <span class="index-num">Lớp 1</span>
+              <span class="layer-name">Giả định độ khó toán học (Hardness Assumption)</span>
+              <span class="tag-chip green">Nền tảng</span>
+            </button>
+          </div>
+
+          <div class="aside-box" style="margin-top: var(--space-md);" id="stack-detail" aria-live="polite">
+            <span class="mono-label">Chi tiết Lớp 6 · Bảo vệ khóa vận hành</span>
+            <p style="margin: var(--space-xs) 0 0; font-size:0.93rem;">
+              <strong>Giả định:</strong> Tệp khóa bí mật <code>private.pem</code> chứa trực tiếp các giá trị cửa sập \((d, p, q, d_P, d_Q, q^{-1}\bmod p)\) không bị rò rỉ ra log hoặc truy cập trái phép.<br>
+              <strong>Rủi ro &amp; Phòng thủ:</strong> Trong phòng lab có thể in thành phần khóa để học, nhưng trên hệ thống thật tuyệt đối cấm xuất khóa bí mật, phải lưu trong HSM hoặc quyền tệp nghiêm ngặt và tách biệt khóa giữa các vai trò.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: TEXTBOOK VS PRODUCTION RSA, OPENSSL & HYBRID -->
+    <section id="sec-real">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Phần 03</span>
+          <span class="dossier-meta">RSA Sách giáo khoa vs. Thực tế · OpenSSL · Mã hóa lai</span>
+        </div>
+        <span class="dossier-meta">OAEP ≠ PSS · TLS 1.2 vs. TLS 1.3</span>
+      </div>
+
+      <h2 class="section-title">Từ RSA Sách giáo khoa đến Kiến trúc Chuẩn hóa</h2>
+      <p class="prose-narrow">
+        Phép tính nguyên thủy \(c = m^e \bmod n\) là công cụ giảng dạy số học, <strong>không phải</strong> lược đồ triển khai được phép dùng ngoài thực tế. Nó mang tính tất định (cùng thông điệp luôn ra cùng bản mã) và cấu trúc đại số nhân. Hệ thống thực tế biến đổi thông điệp \(M \to EM\) bằng bộ đệm ngẫu nhiên trước khi lũy thừa.
+      </p>
+
+      <!-- Comparison Table: Textbook vs OAEP vs PSS -->
+      <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+        <table>
+          <thead>
+            <tr>
+              <th>Thuộc tính</th>
+              <th>Textbook RSA (Nguyên thủy)</th>
+              <th>RSA-OAEP (Mã hóa chuẩn)</th>
+              <th>RSA-PSS (Chữ ký số chuẩn)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mục tiêu bảo mật</strong></td>
+              <td>Chỉ minh họa toán học; không đạt an toàn hiện đại</td>
+              <td>Tính bí mật (Confidentiality) cho dữ liệu ngắn / khóa phiên</td>
+              <td>Tính xác thực &amp; toàn vẹn (Authenticity + Integrity)</td>
+            </tr>
+            <tr>
+              <td><strong>Luồng xử lý</strong></td>
+              <td><code>c = mᵉ mod n</code> / <code>s = mᵈ mod n</code></td>
+              <td><code>M → Encode(M; r) → EM → C = EMᵉ mod n</code></td>
+              <td><code>M → H(M) → PSS_Encode(salt) → EM → S = EMᵈ mod n</code></td>
+            </tr>
+            <tr>
+              <td><strong>Vai trò khóa</strong></td>
+              <td>Lẫn lộn giữa mã hóa và ký</td>
+              <td>Khóa công khai <code>PK</code> mã hóa · Khóa bí mật <code>SK</code> giải mã</td>
+              <td>Khóa bí mật <code>SK</code> ký · Khóa công khai <code>PK</code> xác minh</td>
+            </tr>
+            <tr>
+              <td><strong>Tính ngẫu nhiên</strong></td>
+              <td>Không có (tất định: \(M_1=M_2 \implies C_1=C_2\))</td>
+              <td>Bắt buộc (ngẫu nhiên tươi mỗi lần mã hóa: \(C_1 \neq C_2\))</td>
+              <td>Bắt buộc (sử dụng salt ngẫu nhiên trong PSS)</td>
+            </tr>
+            <tr>
+              <td><strong>Điểm yếu nếu sai</strong></td>
+              <td>Lộ mẫu lặp, tấn công đồng cấu, gửi nhiều người \(e=3\)</td>
+              <td>Lộ lỗi giải mã khác nhau tạo thành Padding Oracle</td>
+              <td>Chữ ký PKCS#1 v1.5 lỏng lẻo hoặc dùng chung khóa mã hóa</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="asymmetric-split">
+        <!-- Interactive OpenSSL 2048-bit Workflow -->
+        <div class="figure-card">
+          <span class="mono-label">Quy trình Thực hành Tuần 06 · OpenSSL + Python</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs);">Chuỗi lệnh sinh khóa, OAEP &amp; PSS thực tế</h3>
+
+          <div class="stepper-tabs" role="tablist" aria-label="Các bước quy trình OpenSSL">
+            <button type="button" class="step-tab is-active" onclick="selectOsslStep(1)">1. Sinh SK 2048-bit</button>
+            <button type="button" class="step-tab" onclick="selectOsslStep(2)">2. Tách PK &amp; Kiểm tra</button>
+            <button type="button" class="step-tab" onclick="selectOsslStep(3)">3. Mã hóa RSA-OAEP</button>
+            <button type="button" class="step-tab" onclick="selectOsslStep(4)">4. Kiểm chứng Ngẫu nhiên</button>
+            <button type="button" class="step-tab" onclick="selectOsslStep(5)">5. Ký &amp; Xác minh PSS</button>
+          </div>
+
+          <div id="ossl-panel" aria-live="polite">
+            <strong id="ossl-title">Bước 1: Sinh khóa bí mật RSA 2048-bit bằng CSPRNG</strong>
+            <div class="code-block" id="ossl-code">openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem</div>
+            <p id="ossl-note" style="margin:0; font-size:0.93rem; color: var(--on-surface-variant);">
+              Thư viện dùng bộ sinh số ngẫu nhiên mật mã học (CSPRNG) để chọn hai số nguyên tố lớn độc lập \(p, q\), tính \(n = pq\), rồi tính \(e, d\) và các tham số CRT. Không bao giờ tự chọn số nguyên tố nhỏ bằng tay.
+            </p>
+          </div>
+        </div>
+
+        <!-- Hybrid Encryption & TLS Role Diagram -->
+        <div class="figure-card">
+          <span class="mono-label">Sơ đồ kiến trúc · Mã hóa lai &amp; Vai trò trong TLS</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs);">Tại sao không mã hóa tệp lớn bằng RSA?</h3>
+          <svg class="diagram-svg" viewBox="0 0 440 235" role="img" aria-label="Sơ đồ mã hóa lai kết hợp RSA-OAEP và AEAD">
+            <defs>
+              <marker id="arr-hyb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)" />
+              </marker>
+            </defs>
+
+            <rect x="10" y="14" width="130" height="52" rx="5" fill="var(--warning-bg)" stroke="var(--data-2)" stroke-width="1.4" />
+            <text x="75" y="34" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--tertiary)" font-weight="600">KHÓA PHIÊN NGẪU NHIÊN</text>
+            <text x="75" y="52" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">Khóa đối xứng K</text>
+
+            <path d="M 144 40 L 184 40" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arr-hyb)" />
+
+            <rect x="188" y="14" width="242" height="52" rx="5" fill="var(--info-bg)" stroke="var(--data-1)" stroke-width="1.4" />
+            <text x="309" y="34" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--data-1)" font-weight="600">PHÂN PHỐI KHÓA (CHẬM, DỮ LIỆU NGẮN)</text>
+            <text x="309" y="52" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface)">C_key = RSA-OAEP_PK(K)</text>
+
+            <rect x="10" y="92" width="130" height="52" rx="5" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.4" />
+            <text x="75" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)" font-weight="600">DỮ LIỆU LỚN</text>
+            <text x="75" y="130" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">Thông điệp M bất kỳ</text>
+
+            <path d="M 144 118 L 184 118" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arr-hyb)" />
+            <path d="M 75 68 L 75 84 L 220 84 L 220 90" stroke="var(--data-2)" stroke-width="1.3" stroke-dasharray="3 3" fill="none" />
+
+            <rect x="188" y="92" width="242" height="52" rx="5" fill="var(--positive-bg)" stroke="var(--data-3)" stroke-width="1.4" />
+            <text x="309" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--positive)" font-weight="600">BẢO VỆ DỮ LIỆU (NHANH, TOÀN VẸN)</text>
+            <text x="309" y="130" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface)">C_data = AEAD.Enc_K(M)</text>
+
+            <!-- TLS note box -->
+            <rect x="10" y="164" width="420" height="62" rx="5" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.2" />
+            <text x="22" y="185" font-family="var(--font-label)" font-size="9.5" fill="var(--secondary)" font-weight="700">TIẾN HÓA TRONG TLS &amp; PKI</text>
+            <text x="22" y="203" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">• TLS cũ: Chuyển khóa bằng RSA → thiếu Bí mật Chuyển tiếp (Forward Secrecy).</text>
+            <text x="22" y="219" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">• TLS 1.3: Trao đổi khóa dùng (EC)DHE tạm thời; RSA chỉ ký xác thực qua PKI.</text>
+          </svg>
+          <p class="diagram-caption">
+            Toán học RSA không trả lời câu hỏi “Khóa công khai này thuộc về ai?” — đó là nhiệm vụ của chứng thư số PKI gắn kết danh tính với khóa công khai thông qua chữ ký của CA.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: 4 ATTACK FAMILIES & WORKED EXAMPLES -->
+    <section id="sec-attacks">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Phần 04</span>
+          <span class="dossier-meta">Bốn họ tấn công Thám mã RSA &amp; Ví dụ giải thích</span>
+        </div>
+        <span class="dossier-meta">Tài sản · Quan sát · Giả định bị phá · Phòng thủ</span>
+      </div>
+
+      <h2 class="section-title">Bốn Họ Tấn công Thám mã và Ví dụ Minh họa</h2>
+      <p class="prose-narrow">
+        Khi phân tích bất kỳ lỗ hổng RSA nào, luôn đi theo quy trình 5 câu hỏi: <strong>(1) Tài sản</strong> kẻ địch muốn lấy là gì? <strong>(2) Quan sát</strong> hay oracle nào đang mở? <strong>(3) Giả định</strong> nào của RSA bị vi phạm? <strong>(4) Cách khai thác</strong> chuyển điểm yếu thành lợi thế ra sao? <strong>(5) Phòng thủ</strong> ở lớp nào?
+      </p>
+
+      <div class="two-col">
+        <!-- 4.1 Factorization Attacks -->
+        <article class="attack-card">
+          <div class="attack-card-head">
+            <div>
+              <span class="mono-label">Họ 4.1 · Phân tích Thừa số &amp; Mô-đun</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0;">Tìm trực tiếp \((p, q)\) từ \(n\)</h3>
+            </div>
+            <span class="tag-chip red">Khôi phục Khóa bí mật</span>
+          </div>
+          <p style="margin:0; font-size:0.94rem;">
+            “\(n\) lớn” tự nó chưa đủ để chứng minh an toàn. Kích thước, phương pháp sinh ngẫu nhiên và cấu trúc toán học của \(p, q\) quyết định liệu các thuật toán chuyên biệt có bẻ gãy được \(n\) hay không.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phương pháp</th>
+                  <th>Cấu trúc bị khai thác</th>
+                  <th>Bài học</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Chia thử</strong></td>
+                  <td>Thừa số quá nhỏ</td>
+                  <td>\(p, q\) phải đủ lớn</td>
+                </tr>
+                <tr>
+                  <td><strong>Fermat</strong></td>
+                  <td>\(p \approx q\) (quá gần nhau)</td>
+                  <td>Tránh sinh \(p, q\) gần \(\sqrt{n}\)</td>
+                </tr>
+                <tr>
+                  <td><strong>Pollard \(\rho\)</strong></td>
+                  <td>Một thừa số tương đối nhỏ</td>
+                  <td>Sinh nguyên tố cân bằng</td>
+                </tr>
+                <tr>
+                  <td><strong>Pollard \(p-1\)</strong></td>
+                  <td>\(p-1\) trơn (chỉ gồm ước nhỏ)</td>
+                  <td>Tránh cấu trúc \(p-1\) trơn</td>
+                </tr>
+                <tr>
+                  <td><strong>GNFS</strong></td>
+                  <td>Hợp số tổng quát</td>
+                  <td>Cần \(n \ge 2048\) bit</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="example-callout red-line">
+            <strong>Ví dụ 1 — Tấn công Fermat (\(p \approx q\)):</strong><br>
+            Cho \(n = 10403\). Đặt \(a = \lceil \sqrt{10403} \rceil = 102\).<br>
+            Kiểm tra: \(a^2 - n = 102^2 - 10403 = 10404 - 10403 = 1 = 1^2\) (là số chính phương ngay bước đầu!).<br>
+            Suy ra: \(p = a - b = 102 - 1 = 101\), \(q = a + b = 102 + 1 = 103\).<br>
+            <strong>Ví dụ 2 — Lỗi Dùng chung Nguyên tố (Shared-Prime GCD):</strong><br>
+            Hai khóa độc lập \(n_1 = 101 \times 113 = 11413\) và \(n_2 = 101 \times 127 = 12827\) vô tình chia sẻ \(p=101\) do CSPRNG kém. Chỉ một phép tính \(\gcd(11413, 12827) = 101\) phá vỡ ngay cả hai khóa!
+          </div>
+        </article>
+
+        <!-- 4.2 Weak Parameters & Algebraic Attacks -->
+        <article class="attack-card">
+          <div class="attack-card-head">
+            <div>
+              <span class="mono-label">Họ 4.2 · Tham số Yếu &amp; Đại số</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0;">Đánh vào \(d\) nhỏ, \(e\) nhỏ &amp; Chung mô-đun</h3>
+            </div>
+            <span class="tag-chip red">Khóa hoặc Bản rõ</span>
+          </div>
+
+          <ul style="margin:0; padding-left: 1.2rem; font-size:0.93rem; display:grid; gap:var(--space-xs);">
+            <li><strong>Wiener’s Attack (\(d\) quá nhỏ):</strong> Để tăng tốc giải mã mà chọn \(d &lt; \frac{1}{3} n^{1/4}\), kẻ tấn công khai triển phân số liên tục của \(e/n\) để tìm đúng \(d\).</li>
+            <li><strong>Số mũ công khai nhỏ \(e = 3\):</strong> Bản thân \(e=3\) không sai khi đi cùng OAEP, nhưng cực nguy hiểm với bản rõ ngắn không đệm: nếu \(m^3 &lt; n\), \(c = m^3\) không tràn mô-đun nên \(m = \sqrt[3]{c}\).</li>
+            <li><strong>Broadcast Attack (Hastad):</strong> Gửi cùng thông điệp thô \(m\) cho 3 người dùng \(e=3\) với \(n_1, n_2, n_3\) nguyên tố cùng nhau \(\implies\) Định lý Số dư Trung Hoa (CRT) dựng lại \(m^3 \pmod{n_1 n_2 n_3} = m^3 \implies m = \sqrt[3]{m^3}\).</li>
+            <li><strong>Common-Modulus Misuse:</strong> Hai người dùng chung \(n\) nhưng khác \(e_1, e_2\) với \(\gcd(e_1, e_2) = 1\).</li>
+          </ul>
+
+          <div class="example-callout">
+            <strong>Ví dụ — Dùng chung Mô-đun (Common-Modulus + Bézout):</strong><br>
+            Alice và Bob dùng chung \(n = 3233\), số mũ \(e_1 = 17\), \(e_2 = 13\). Vì \(\gcd(17, 13) = 1\), theo đẳng thức Bézout ta tìm được \(a = -3, b = 4\) thỏa mãn:<br>
+            <code>(-3)·17 + 4·13 = -51 + 52 = 1</code>.<br>
+            Nếu thông điệp \(m = 42\) được gửi tới cả hai (\(c_1 = 42^{17} \bmod 3233 = 2925\), \(c_2 = 42^{13} \bmod 3233 = 2012\)), kẻ nghe lén không cần biết \(p, q, d\) vẫn khôi phục được:<br>
+            \(c_1^{-3} \cdot c_2^{4} \equiv m^{-51 + 52} \equiv 42 \pmod{3233}\).
+          </div>
+        </article>
+
+        <!-- 4.3 Encoding, Padding & Oracle Attacks -->
+        <article class="attack-card">
+          <div class="attack-card-head">
+            <div>
+              <span class="mono-label">Họ 4.3 · Đệm, Giao thức &amp; Padding Oracle</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0;">Rò rỉ 1 bit phá vỡ toàn bộ bản mã</h3>
+            </div>
+            <span class="tag-chip red">Giải mã thích nghi</span>
+          </div>
+          <p style="margin:0; font-size:0.94rem;">
+            Textbook RSA có tính chất đồng cấu nhân: \(\text{Enc}(m_1)\text{Enc}(m_2) \equiv (m_1 m_2)^e \pmod n\). Kẻ tấn công lợi dụng chính tính chất đại số này để biến đổi bản mã hợp lệ và dò hỏi máy chủ.
+          </p>
+
+          <!-- Bleichenbacher Padding Oracle SVG Flow -->
+          <svg class="diagram-svg" viewBox="0 0 480 155" role="img" aria-label="Sơ đồ luồng tấn công Padding Oracle">
+            <defs>
+              <marker id="arr-ora" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)" />
+              </marker>
+            </defs>
+            <rect x="8" y="20" width="128" height="58" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.3" />
+            <text x="72" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--error)" font-weight="700">KẺ TẤN CÔNG</text>
+            <text x="72" y="60" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">c' = c · sᵉ mod n</text>
+
+            <path d="M 140 38 L 204 38" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arr-ora)" />
+            <text x="172" y="30" text-anchor="middle" font-family="var(--font-body)" font-size="9.5" fill="var(--on-surface-variant)">Gửi c'</text>
+
+            <rect x="208" y="20" width="132" height="58" rx="5" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.3" />
+            <text x="274" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--secondary)" font-weight="700">MÁY CHỦ (ORACLE)</text>
+            <text x="274" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">Giải mã (c')ᵈ mod n</text>
+
+            <path d="M 204 64 L 140 64" stroke="var(--data-4)" stroke-width="1.5" marker-end="url(#arr-ora)" />
+            <text x="172" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="9.5" fill="var(--error)">Lệch 1 bit phản hồi</text>
+
+            <rect x="358" y="20" width="114" height="58" rx="5" fill="var(--warning-bg)" stroke="var(--data-2)" stroke-width="1.3" />
+            <text x="415" y="40" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--on-surface)">“Đệm hợp lệ”</text>
+            <text x="415" y="57" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">vs “Đệm sai / Thời gian”</text>
+
+            <rect x="8" y="96" width="464" height="48" rx="5" fill="var(--positive-bg)" stroke="var(--data-3)" stroke-width="1.2" />
+            <text x="20" y="116" font-family="var(--font-label)" font-size="9.5" fill="var(--positive)" font-weight="700">BÀI HỌC BLEICHENBACHER &amp; PHÒNG THỦ</text>
+            <text x="20" y="133" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">Thu hẹp dần khoảng giá trị của m qua hàng nghìn truy vấn. Phòng thủ: Dùng RSA-OAEP + xử lý lỗi đồng nhất (uniform).</text>
+          </svg>
+        </article>
+
+        <!-- 4.4 Implementation, Side-Channel & CRT Fault Attacks -->
+        <article class="attack-card">
+          <div class="attack-card-head">
+            <div>
+              <span class="mono-label">Họ 4.4 · Kênh kề &amp; Chèn lỗi CRT-RSA</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0;">Kẻ địch bỏ qua toán học, đánh thẳng vào phần cứng</h3>
+            </div>
+            <span class="tag-chip red">Rò rỉ &amp; Phân tích n</span>
+          </div>
+          <p style="margin:0; font-size:0.94rem;">
+            Ngay cả khi dùng khóa 2048-bit chuẩn và OAEP/PSS hoàn hảo, việc thực thi \(c^d \bmod n\) vẫn có thể bị khai thác qua thời gian chạy, điện năng tiêu thụ, bộ nhớ đệm (cache) hoặc bức xạ điện từ.
+          </p>
+
+          <div class="example-callout slate-line">
+            <strong>Phòng thủ kênh kề — Làm mù RSA (RSA Blinding):</strong><br>
+            Thay vì giải mã trực tiếp \(c\) (dễ tương quan với bit của \(d\)), trộn \(c\) với số ngẫu nhiên tươi \(r\):<br>
+            <code>c' = c · rᵉ mod n</code> \(\to\) tính <code>m' = (c')ᵈ mod n</code> \(\to\) khử \(r\): <code>m = m' · r⁻¹ mod n</code>.<br>
+            Phần cứng chỉ tính toán trên dữ liệu ngẫu nhiên hóa, triệt tiêu tương quan thời gian với đầu vào của kẻ tấn công.
+          </div>
+
+          <div class="example-callout red-line">
+            <strong>Tấn công Chèn lỗi CRT-RSA (Bellcore):</strong><br>
+            Để tăng tốc ~4 lần, phần cứng tính riêng hai nhánh \(m_p = c^{d_p} \bmod p\) và \(m_q = c^{d_q} \bmod q\) rồi ghép bằng CRT. Nếu một xung điện làm sai <em>duy nhất nhánh</em> \(q\), đầu ra lỗi \(\tilde{m}\) thỏa:<br>
+            \(\tilde{m} \equiv m \pmod p\) nhưng \(\tilde{m} \not\equiv m \pmod q\).<br>
+            Khi đó \(m - \tilde{m}\) chia hết cho \(p\) nhưng không chia hết cho \(q\) \(\implies\) <code>gcd(m - m̃, n) = p</code>!<br>
+            <em>Phòng thủ:</em> Kiểm tra lại kết quả (\(\tilde{m}^e \stackrel{?}{\equiv} c \pmod n\)) trước khi xuất.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 05: INTERACTIVE CRYPTOGRAPHIC SANDBOX -->
+    <section id="sec-lab">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Phần 05</span>
+          <span class="dossier-meta">Phòng thí nghiệm Số học Tương tác</span>
+        </div>
+        <span class="dossier-meta">Kiểm chứng trực tiếp bằng số liệu thực</span>
+      </div>
+
+      <h2 class="section-title">Thử nghiệm Trực quan Toán học &amp; Lỗ hổng RSA</h2>
+      <p class="prose-narrow">
+        Chọn một trong bốn kịch bản dưới đây để trực tiếp thay đổi tham số và quan sát ranh giới mong manh giữa vận hành đúng và sụp đổ bảo mật.
+      </p>
+
+      <div class="figure-card">
+        <div class="lab-tabs" role="tablist" aria-label="Chế độ phòng thí nghiệm RSA">
+          <button type="button" class="btn btn-secondary is-active" onclick="switchLabTab('normal', this)">1. Chuẩn RSA (p=61, q=53)</button>
+          <button type="button" class="btn btn-secondary" onclick="switchLabTab('smalle', this)">2. Bẫy e=3 &amp; m³ &lt; n</button>
+          <button type="button" class="btn btn-secondary" onclick="switchLabTab('fermat', this)">3. Tấn công Fermat (p ≈ q)</button>
+          <button type="button" class="btn btn-secondary" onclick="switchLabTab('crtfault', this)">4. Chèn lỗi CRT-RSA</button>
+        </div>
+
+        <!-- TAB 1: NORMAL RSA WALKTHROUGH -->
+        <div class="lab-panel is-active" id="lab-normal">
+          <div class="control-row">
+            <div class="field-group">
+              <label for="norm-preset">Chọn cặp số nguyên tố mẫu</label>
+              <select id="norm-preset" class="field-select" onchange="runNormalRsa()">
+                <option value="61,53,17">p = 61, q = 53, e = 17 (n = 3233, d = 2753)</option>
+                <option value="101,113,7">p = 101, q = 113, e = 7 (n = 11413, d = 1603)</option>
+                <option value="137,139,5">p = 137, q = 139, e = 5 (n = 19043, d = 11261)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="norm-msg">Thông điệp số nguyên m (2 ≤ m &lt; n)</label>
+              <input id="norm-msg" type="number" class="field-input" value="65" min="2" max="19000" oninput="runNormalRsa()">
+            </div>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-tile"><span class="r-label">Mô-đun công khai n = pq</span><span class="r-val" id="norm-n">3233</span></div>
+            <div class="readout-tile"><span class="r-label">Cửa sập φ(n) = (p-1)(q-1)</span><span class="r-val" id="norm-phi">3120</span></div>
+            <div class="readout-tile"><span class="r-label">Khóa bí mật d = e⁻¹ mod φ(n)</span><span class="r-val" id="norm-d">2753</span></div>
+            <div class="readout-tile"><span class="r-label">Bản mã c = mᵉ mod n</span><span class="r-val" id="norm-c">2790</span></div>
+            <div class="readout-tile"><span class="r-label">Giải mã cᵈ mod n</span><span class="r-val" id="norm-dec">65</span></div>
+          </div>
+          <div class="status-banner success" id="norm-status">
+            Khớp hoàn toàn: m = 65 → Mã hóa ra c = 2790 → Giải mã bằng d = 2753 thu lại đúng 65. Lưu ý: nếu gửi cùng m = 65 lần nữa với Textbook RSA này, bản mã luôn lặp lại là 2790!
+          </div>
+        </div>
+
+        <!-- TAB 2: SMALL e=3 NO WRAPAROUND -->
+        <div class="lab-panel" id="lab-smalle">
+          <div class="control-row">
+            <div class="field-group">
+              <label for="smalle-slider">Kéo chọn thông điệp thô m (e = 3, n = 3233)</label>
+              <input id="smalle-slider" type="range" min="2" max="40" value="11" oninput="syncSmallEFromSlider(this.value)">
+            </div>
+            <div class="field-group" style="max-width: 180px;">
+              <label for="smalle-num">Giá trị m trực tiếp</label>
+              <input id="smalle-num" type="number" class="field-input" min="2" max="40" value="11" oninput="syncSmallEFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-tile"><span class="r-label">Giá trị m³ (chưa mod n)</span><span class="r-val" id="se-cube">1331</span></div>
+            <div class="readout-tile"><span class="r-label">Ngưỡng mô-đun n</span><span class="r-val">3233</span></div>
+            <div class="readout-tile"><span class="r-label">Bản mã c = m³ mod 3233</span><span class="r-val" id="se-cipher">1331</span></div>
+            <div class="readout-tile"><span class="r-label">Kẻ địch tính ∛c</span><span class="r-val" id="se-root">11</span></div>
+          </div>
+          <div class="status-banner danger" id="se-status">
+            CẢNH BÁO PHÁ MÃ: Vì 11³ = 1331 &lt; 3233, phép chia lấy dư mod n không có tác dụng! Kẻ tấn công chỉ việc lấy căn bậc ba số nguyên ∛1331 = 11 mà hoàn toàn không cần khóa bí mật.
+          </div>
+        </div>
+
+        <!-- TAB 3: FERMAT FACTORIZATION -->
+        <div class="lab-panel" id="lab-fermat">
+          <div class="control-row">
+            <div class="field-group">
+              <label for="fermat-preset">Chọn mô-đun có p và q gần nhau</label>
+              <select id="fermat-preset" class="field-select" onchange="runFermatDemo()">
+                <option value="10403">n = 10403 (p = 101, q = 103 · 1 bước)</option>
+                <option value="1002629">n = 1002629 (p = 919, q = 1091 · 4 bước)</option>
+                <option value="99647">n = 99647 (p = 251, q = 397 · 9 bước)</option>
+                <option value="1005577">n = 1005577 (p = 829, q = 1213 · 19 bước)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runFermatDemo()">Chạy phân tích Fermat</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bước</th>
+                  <th>Thử a</th>
+                  <th>a² − n</th>
+                  <th>Có là số chính phương b²?</th>
+                  <th>Kết quả</th>
+                </tr>
+              </thead>
+              <tbody id="fermat-tbody"></tbody>
+            </table>
+          </div>
+          <div class="status-banner danger" id="fermat-status" style="margin-top:var(--space-md);"></div>
+        </div>
+
+        <!-- TAB 4: CRT FAULT ATTACK -->
+        <div class="lab-panel" id="lab-crtfault">
+          <div class="control-row">
+            <div class="field-group">
+              <label for="crt-msg">Thông điệp cần xử lý m (n = 61 × 53 = 3233)</label>
+              <input id="crt-msg" type="number" class="field-input" min="2" max="3200" value="123" oninput="runCrtFaultDemo()">
+            </div>
+            <button type="button" class="btn btn-primary" id="crt-fault-btn" onclick="toggleCrtFault()">Bơm 1 lỗi bit vào nhánh q</button>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-tile"><span class="r-label">Nhánh p (Đúng: m_p = m mod 61)</span><span class="r-val" id="crt-mp">1</span></div>
+            <div class="readout-tile"><span class="r-label">Nhánh q (m_q mod 53)</span><span class="r-val" id="crt-mq">17</span></div>
+            <div class="readout-tile"><span class="r-label">Kết quả CRT ghép lại (m̃)</span><span class="r-val" id="crt-out">123</span></div>
+            <div class="readout-tile"><span class="r-label">gcd(m − m̃, 3233)</span><span class="r-val" id="crt-gcd">3233</span></div>
+          </div>
+          <div class="status-banner success" id="crt-status">
+            Không có lỗi phần cứng: kết quả CRT tái tạo chính xác m = 123, phép gcd(0, 3233) = 3233 không lộ thừa số nào. Hãy bấm nút để chèn lỗi vào nhánh q!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: DEFENSE MATRIX, DIAGNOSTIC QUIZ & QUANTUM THREAT -->
+    <section id="sec-quantum">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">Phần 06</span>
+          <span class="dossier-meta">Ma trận Phòng thủ · Chẩn đoán 5 Tình huống · Kỷ nguyên Lượng tử</span>
+        </div>
+        <span class="dossier-meta">Attack → Weakness → Countermeasure</span>
+      </div>
+
+      <h2 class="section-title">Tổng hợp Phòng thủ, Chẩn đoán Lỗi &amp; Nguy cơ Lượng tử</h2>
+
+      <!-- Filterable Attack-Weakness-Countermeasure Matrix -->
+      <div style="margin-bottom: var(--space-xl);">
+        <h3 class="subhead">Bảng Ánh xạ: Tấn công → Giả định bị vi phạm → Biện pháp phòng thủ</h3>
+        <div class="filter-bar" role="group" aria-label="Lọc bảng theo lớp tấn công">
+          <button type="button" class="btn btn-secondary is-active" onclick="filterMatrix('all', this)">Tất cả (8)</button>
+          <button type="button" class="btn btn-secondary" onclick="filterMatrix('factor', this)">Phân tích Thừa số</button>
+          <button type="button" class="btn btn-secondary" onclick="filterMatrix('param', this)">Tham số &amp; Đại số</button>
+          <button type="button" class="btn btn-secondary" onclick="filterMatrix('protocol', this)">Đệm &amp; Giao thức</button>
+          <button type="button" class="btn btn-secondary" onclick="filterMatrix('impl', this)">Triển khai &amp; Lỗi</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="defense-matrix">
+            <thead>
+              <tr>
+                <th>Tấn công</th>
+                <th>Lớp</th>
+                <th>Giả định / Điểm yếu bị vi phạm</th>
+                <th>Biện pháp phòng thủ tương ứng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="factor">
+                <td><strong>Phân tích thừa số tổng quát</strong></td>
+                <td><span class="tag-chip green">Toán học</span></td>
+                <td>Cấp độ an toàn cổ điển của \(n\) không đủ lớn</td>
+                <td>Chọn mô-đun RSA đạt chuẩn (≥ 2048–3072 bit cho cổ điển)</td>
+              </tr>
+              <tr data-cat="factor">
+                <td><strong>Fermat Factorization</strong></td>
+                <td><span class="tag-chip red">Sinh khóa</span></td>
+                <td>Hai số nguyên tố \(p, q\) quá gần nhau (\(p \approx q\))</td>
+                <td>Sinh \(p, q\) độc lập, ngẫu nhiên với khoảng cách đủ lớn</td>
+              </tr>
+              <tr data-cat="factor">
+                <td><strong>Shared-Prime GCD</strong></td>
+                <td><span class="tag-chip red">Sinh khóa</span></td>
+                <td>CSPRNG lỗi làm nhiều khóa dùng chung thừa số \(p\)</td>
+                <td>Dùng CSPRNG tin cậy và kiểm tra chất lượng sinh khóa</td>
+              </tr>
+              <tr data-cat="param">
+                <td><strong>Wiener’s Attack</strong></td>
+                <td><span class="tag-chip">Tham số</span></td>
+                <td>Chọn khóa bí mật \(d\) quá nhỏ (\(d &lt; \frac{1}{3}n^{1/4}\)) để chạy nhanh</td>
+                <td>Dùng tham số tiêu chuẩn (\(e=65537\), \(d\) đủ lớn ngẫu nhiên)</td>
+              </tr>
+              <tr data-cat="param">
+                <td><strong>Broadcast (\(e=3\)) &amp; Chung \(n\)</strong></td>
+                <td><span class="tag-chip">Đại số</span></td>
+                <td>Cùng thông điệp thô, \(e\) nhỏ thiếu đệm, hoặc dùng lại \(n\)</td>
+                <td>Bắt buộc đệm ngẫu nhiên RSA-OAEP; không dùng chung mô-đun</td>
+              </tr>
+              <tr data-cat="protocol">
+                <td><strong>Padding Oracle (Bleichenbacher)</strong></td>
+                <td><span class="tag-chip slate">Giao thức</span></td>
+                <td>Phản hồi giải mã để lộ thông tin đệm hợp lệ hay không</td>
+                <td>Dùng RSA-OAEP và xử lý lỗi đồng nhất (không phân biệt thời gian/mã lỗi)</td>
+              </tr>
+              <tr data-cat="impl">
+                <td><strong>Rò rỉ Thời gian / Kênh kề</strong></td>
+                <td><span class="tag-chip red">Triển khai</span></td>
+                <td>Thời gian/điện năng tính \(c^d \bmod n\) phụ thuộc bit của \(d\)</td>
+                <td>Lập trình thời gian hằng (constant-time) và RSA Blinding</td>
+              </tr>
+              <tr data-cat="impl">
+                <td><strong>Chèn lỗi CRT-RSA</strong></td>
+                <td><span class="tag-chip red">Triển khai</span></td>
+                <td>Không kiểm tra tính nhất quán của phép tính CRT trước khi trả về</td>
+                <td>Kiểm chứng lại kết quả trước khi xuất (verify-before-output)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5-Scenario Interactive Diagnostic Activity -->
+      <div style="margin-bottom: var(--space-xl);">
+        <h3 class="subhead">Bài tập Chẩn đoán Tư duy Thám mã (5 Tình huống Tuần 06)</h3>
+        <p class="prose-narrow" style="font-size:0.94rem;">
+          Nguyên tắc cốt lõi: <em>“Đừng vội gọi tên cuộc tấn công — hãy xác định giả định nào đã bị vi phạm.”</em> Chọn giả định bị phá vỡ cho mỗi tình huống để xem phân tích 5 bước đầy đủ.
+        </p>
+
+        <div class="quiz-grid" id="diagnostic-quiz"></div>
+      </div>
+
+      <!-- Quantum Cryptanalysis: Shor & PQC -->
+      <div class="asymmetric-split">
+        <div class="figure-card">
+          <span class="mono-label">Biên giới Lượng tử · Thuật toán Shor</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs);">Vì sao nâng cỡ khóa RSA không chống được lượng tử?</h3>
+          <svg class="diagram-svg" viewBox="0 0 500 185" role="img" aria-label="Chuỗi tấn công của thuật toán Shor vào RSA">
+            <defs>
+              <marker id="arr-q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)" />
+              </marker>
+            </defs>
+            <rect x="8" y="20" width="112" height="58" rx="5" fill="var(--surface-container)" stroke="var(--data-1)" stroke-width="1.4" />
+            <text x="64" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--data-1)" font-weight="700">LƯỢNG TỬ (CRQC)</text>
+            <text x="64" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">Tìm chu kỳ (QPF)</text>
+
+            <path d="M 124 49 L 152 49" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arr-q)" />
+
+            <rect x="156" y="20" width="114" height="58" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.4" />
+            <text x="213" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--error)" font-weight="700">THỜI GIAN ĐA THỨC</text>
+            <text x="213" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">Phân tích n → p, q</text>
+
+            <path d="M 274 49 L 302 49" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arr-q)" />
+
+            <rect x="306" y="20" width="186" height="58" rx="5" fill="var(--error-bg)" stroke="var(--data-4)" stroke-width="1.4" />
+            <text x="399" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--error)" font-weight="700">SỤP ĐỔ CỬA SẬP</text>
+            <text x="399" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">φ(n) → Khôi phục d</text>
+
+            <rect x="8" y="98" width="484" height="74" rx="6" fill="var(--positive-bg)" stroke="var(--data-3)" stroke-width="1.3" />
+            <text x="22" y="120" font-family="var(--font-label)" font-size="9.5" fill="var(--positive)" font-weight="700">DI TRÚ SANG MẬT MÃ HẬU LƯỢNG TỬ (PQC) &amp; CRYPTO-AGILITY</text>
+            <text x="22" y="139" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface)">Câu hỏi không phải “RSA nên dài bao nhiêu bit?” mà là “Giả định toán học mới nào vẫn khó trước lượng tử?”</text>
+            <text x="22" y="157" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface)">Hướng chính: Mật mã dựa trên mạng tinh thể (Lattice), mã sửa lỗi (Code-based), chữ ký hàm băm (Hash-based).</text>
+          </svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th>Kẻ địch Cổ điển</th>
+                <th>Kẻ địch Lượng tử (CRQC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Phân tích thừa số</strong></td>
+                <td>Chưa có thuật toán đa thức tổng quát hiệu quả</td>
+                <td>Thuật toán Shor giải trong thời gian đa thức</td>
+              </tr>
+              <tr>
+                <td><strong>Tăng kích thước khóa</strong></td>
+                <td>Tăng mạnh chi phí tấn công cổ điển</td>
+                <td><strong>Không</strong> khôi phục được an toàn hậu lượng tử</td>
+              </tr>
+              <tr>
+                <td><strong>Trạng thái giả định RSA</strong></td>
+                <td>Vẫn hữu dụng thực tế nếu triển khai đúng 6 lớp</td>
+                <td>Bị đe dọa ở cấp độ nền tảng toán học</td>
+              </tr>
+              <tr>
+                <td><strong>Giải pháp dài hạn</strong></td>
+                <td>Tham số chuẩn, OAEP/PSS, chống kênh kề</td>
+                <td>Di trú sang chuẩn Hậu lượng tử (PQC)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Nguồn nội dung:</strong> Tài liệu bài giảng môn NT219 – Mật mã học, Tuần 6: <em>RSA and Cryptanalysis</em> (TS. Ngọc-Tú Nguyễn, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM).
+      </div>
+      <div class="mono-label">Mật mã học ứng dụng · Phân tích giả định &amp; phòng thủ đa tầng</div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script>
+    // === 1. INTERACTIVE KNOWLEDGE MAP DATA & HANDLER ===
+    const MAP_DATA = {
+      root: {
+        branch: `GỐC HỆ THỐNG`,
+        title: `Hệ mật RSA: Đúng toán học ≠ An toàn hệ thống`,
+        tags: [
+          { label: `Cấp 0 · Khái niệm Gốc`, cls: `` },
+          { label: `4 Trụ cột`, cls: `slate` }
+        ],
+        summary: `RSA dựa trên bài toán khó phân tích thừa số nguyên tố lớn. Tuy nhiên, một hệ thống RSA hoàn hảo về mặt chứng minh số học vẫn có thể bị phá vỡ hoàn toàn nếu vi phạm một giả định ở khâu sinh khóa, tham số, đệm thông điệp, giao thức hoặc triển khai phần cứng.`,
+        links: `Kết nối tới cả 4 nhánh: Nền tảng cửa sập n=pq, Chuẩn hóa OAEP/PSS, 4 Lớp thám mã và Đe dọa lượng tử Shor.`,
+        example: `Một khóa RSA 2048-bit đúng chuẩn toán học vẫn bị giải ngay lập tức bằng gcd(n1, n2) nếu lỗi CSPRNG khiến hai khóa dùng chung một số nguyên tố.`,
+        jump: `#sec-math`,
+        jumpLabel: `Xem Ngăn xếp 6 Lớp An toàn`
+      },
+      'pillar-math': {
+        branch: `TRỤ CỘT 01 · NỀN TẢNG`,
+        title: `Toán học & Cấu trúc Cửa sập (Trapdoor)`,
+        tags: [{ label: `Số học mô-đun`, cls: `slate` }],
+        summary: `Giải quyết bài toán trao đổi khóa công khai bằng tính bất đối xứng: nhân p·q rất dễ, nhưng tìm lại p, q từ n cực khó nếu không có bí mật cửa sập φ(n).`,
+        links: `Cung cấp định lý đúng đắn m^(ed) ≡ m (mod n) cho toàn bộ hệ mật, đồng thời đặt ra giả định cốt lõi cho Họ tấn công phân tích thừa số và lỗi CRT.`,
+        example: `Với p=61, q=53 ta có n=3233, φ(n)=3120, e=17, d=2753. Biết p, q thì tính d trong tích tắc; chỉ biết n=3233 (hoặc n 2048-bit) phải đi phân tích thừa số.`,
+        jump: `#sec-math`,
+        jumpLabel: `Xem Sơ đồ Cửa sập`
+      },
+      'pillar-real': {
+        branch: `TRỤ CỘT 02 · XÂY DỰNG`,
+        title: `Triển khai Chuẩn hóa & Giao thức Thực tế`,
+        tags: [{ label: `OAEP & PSS`, cls: `` }, { label: `Hybrid TLS`, cls: `slate` }],
+        summary: `Chuyển từ phép lũy thừa nguyên thủy sang hệ thống triển khai được: tách biệt hoàn toàn vai trò mã hóa (OAEP) và chữ ký (PSS), bọc khóa đối xứng trong kiến trúc lai và dựa vào PKI để xác thực danh tính.`,
+        links: `Là lớp phòng thủ trực tiếp chống lại tính tất định, tấn công đồng cấu và gửi đa người nhận e=3 của Textbook RSA.`,
+        example: `Trong thí nghiệm OpenSSL, mã hóa cùng một tệp message.txt hai lần bằng RSA-OAEP cho ra hai bản mã C1 ≠ C2 hoàn toàn khác nhau.`,
+        jump: `#sec-real`,
+        jumpLabel: `Xem Bảng OAEP vs PSS`
+      },
+      'pillar-atk': {
+        branch: `TRỤ CỘT 03 · THÁM MÃ`,
+        title: `Bốn Họ Tấn công Thám mã RSA`,
+        tags: [{ label: `Phá vỡ Giả định`, cls: `red` }],
+        summary: `Thám mã không đồng nghĩa với việc giải trực tiếp bài toán phân tích thừa số ngẫu nhiên. Kẻ tấn công tìm đường ngắn nhất qua tham số yếu, lỗi đệm, thông báo lỗi (oracle) hoặc rò rỉ vật lý.`,
+        links: `Mỗi họ tấn công nhắm thẳng vào một tầng riêng trong Ngăn xếp An toàn 6 Lớp.`,
+        example: `Tấn công Bleichenbacher chỉ cần quan sát máy chủ trả lời "đệm hợp lệ" hay "đệm sai" để giải mã thông điệp qua hàng nghìn truy vấn thích nghi.`,
+        jump: `#sec-attacks`,
+        jumpLabel: `Xem chi tiết 4 Họ Tấn công`
+      },
+      'pillar-pqc': {
+        branch: `TRỤ CỘT 04 · TƯƠNG LAI`,
+        title: `Thám mã Lượng tử & Di trú Hậu lượng tử`,
+        tags: [{ label: `Thuật toán Shor`, cls: `red` }, { label: `PQC`, cls: `green` }],
+        summary: `Máy tính lượng tử đủ khả năng chịu lỗi (CRQC) phá vỡ trực tiếp giả định gốc của RSA bằng thuật toán tìm chu kỳ lượng tử Shor, buộc các hệ thống dài hạn phải chuyển dịch sang mật mã hậu lượng tử.`,
+        links: `Tác động trực tiếp lên Lớp 1 (Giả định toán học), làm cho mọi biện pháp tăng kích thước khóa RSA cổ điển đều mất tác dụng lâu dài.`,
+        example: `Chuyển đổi từ RSA sang mật mã mạng tinh thể (Lattice), mã sửa lỗi (Code-based) hoặc chữ ký hàm băm với tính linh hoạt mật mã (Crypto-agility).`,
+        jump: `#sec-quantum`,
+        jumpLabel: `Xem So sánh Cổ điển vs Lượng tử`
+      },
+      'math-trapdoor': {
+        branch: `01.1 · CỬA SẬP SỐ HỌC`,
+        title: `Phân tích thừa số n = pq → φ(n) → d`,
+        tags: [{ label: `Cửa sập cốt lõi`, cls: `slate` }],
+        summary: `Sức mạnh lý thuyết của RSA nằm ở việc không thể tính hiệu quả φ(n) = (p-1)(q-1) nếu không biết p và q. Nếu kẻ địch phân tích được n, toàn bộ khóa bí mật d lộ ngay lập tức.`,
+        links: `Liên kết chéo trực tiếp với Họ tấn công 4.1 (Fermat, Shared-Prime GCD, GNFS) và thuật toán Shor.`,
+        example: `Thử thách RSA Factoring Challenge kiểm nghiệm độ khó thực tế của n với các độ dài bit tăng dần.`,
+        jump: `#sec-math`,
+        jumpLabel: `Xem Minh họa Cửa sập`
+      },
+      'math-proof': {
+        branch: `01.2 · TÍNH ĐÚNG ĐẮN & CRT`,
+        title: `Định lý m^(ed) ≡ m (mod n) & Tăng tốc CRT`,
+        tags: [{ label: `Chứng minh số học`, cls: `slate` }],
+        summary: `Đảm bảo giải mã khôi phục đúng bản rõ ban đầu. Trong thực tế, hàm giải mã thường tách thành m_p mod p và m_q mod q nhờ CRT để tăng tốc ~4 lần.`,
+        links: `Tối ưu CRT lại mở ra bề mặt tấn công chèn lỗi phần cứng (Họ 4.4); còn bản thân công thức nguyên thủy m^e mod n dẫn đến lỗ hổng nếu thiếu đệm (Họ 4.3).`,
+        example: `Biến thể CRT lưu d_P = d mod (p-1), d_Q = d mod (q-1) và q⁻¹ mod p trong tệp private.pem của OpenSSL.`,
+        jump: `#sec-lab`,
+        jumpLabel: `Thử nghiệm trong Lab Số học`
+      },
+      'enc-oaep': {
+        branch: `02.1 · ĐỆM CHUẨN HÓA`,
+        title: `RSA-OAEP (Mã hóa) vs. RSA-PSS (Chữ ký)`,
+        tags: [{ label: `Tiêu chuẩn Bắt buộc`, cls: `green` }],
+        summary: `Cả hai đều đưa tính ngẫu nhiên vào bước mã hóa bản tin (r trong OAEP, salt trong PSS) để phá vỡ cấu trúc đại số và tính tất định của Textbook RSA. Tuyệt đối không dùng lẫn khóa cho hai vai trò.`,
+        links: `Ngăn chặn tấn công đồng cấu, gửi đa người nhận e=3, nhưng vẫn cần xử lý lỗi đồng nhất để tránh Padding Oracle.`,
+        example: `OpenSSL dùng -pkeyopt rsa_padding_mode:oaep cho mã hóa và -sigopt rsa_padding_mode:pss cho ký số.`,
+        jump: `#sec-real`,
+        jumpLabel: `Xem Bảng So sánh & OpenSSL`
+      },
+      'enc-hybrid': {
+        branch: `02.2 · KIẾN TRÚC HỆ THỐNG`,
+        title: `Mã hóa Lai (Hybrid AEAD) · PKI · TLS 1.3`,
+        tags: [{ label: `Ứng dụng Thực tế`, cls: `` }],
+        summary: `RSA chậm và giới hạn kích thước đầu vào, nên chỉ dùng để bảo vệ khóa phiên đối xứng K (hoặc xác thực danh tính qua chữ ký chứng thư PKI), còn dữ liệu lớn được mã hóa bằng AEAD.`,
+        links: `Trong TLS 1.3, trao đổi khóa chuyển sang (EC)DHE tạm thời để có Forward Secrecy; RSA giữ vai trò chữ ký xác thực máy chủ.`,
+        example: `Mô hình chuẩn: C_key = RSA-OAEP(K) đi kèm C_data = AEAD.Enc_K(M).`,
+        jump: `#sec-real`,
+        jumpLabel: `Xem Sơ đồ Mã hóa Lai`
+      },
+      'atk-factor': {
+        branch: `03.1 · HỌ THÁM MÃ 1`,
+        title: `Tấn công Phân tích Thừa số (Fermat, GCD, GNFS)`,
+        tags: [{ label: `Đánh vào Lớp 1–2`, cls: `red` }],
+        summary: `Bao gồm tấn công tổng quát (GNFS) khi n nhỏ và các thuật toán khai thác cấu trúc yếu của p, q: Fermat khi p ≈ q, Pollard p-1 khi p-1 trơn, và GCD khi hai khóa dùng chung một thừa số.`,
+        links: `Cho thấy một bộ sinh số ngẫu nhiên CSPRNG yếu có thể làm sụp đổ hoàn toàn khóa RSA 2048-bit.`,
+        example: `n1 = 101×113, n2 = 101×127 ⇒ gcd(n1, n2) = 101 giải mã cả hai khóa ngay lập tức.`,
+        jump: `#sec-attacks`,
+        jumpLabel: `Xem Ví dụ Fermat & GCD`
+      },
+      'atk-param': {
+        branch: `03.2 · HỌ THÁM MÃ 2`,
+        title: `Tham số Yếu & Đại số (Wiener, Broadcast, Chung n)`,
+        tags: [{ label: `Đánh vào Lớp 2–4`, cls: `red` }],
+        summary: `Khai thác các lựa chọn tối ưu hóa hoặc tái sử dụng sai lầm: d quá nhỏ (Wiener dùng phân số liên tục), gửi thông điệp thô e=3 cho 3 người (CRT + căn bậc 3), hoặc dùng chung n với khác e1, e2 (Bézout).`,
+        links: `Khẳng định không thể đánh giá tham số (như e=3) tách rời khỏi sơ đồ đệm và giao thức sử dụng.`,
+        example: `Với e1=17, e2=13 cùng mô-đun n=3233, tổ hợp (-3)·17 + 4·13 = 1 khôi phục m mà không cần d.`,
+        jump: `#sec-lab`,
+        jumpLabel: `Thử Bẫy e=3 trong Lab`
+      },
+      'atk-pad': {
+        branch: `03.3 · HỌ THÁM MÃ 3`,
+        title: `Đệm Lỏng lẻo & Padding Oracle (Bleichenbacher)`,
+        tags: [{ label: `Đánh vào Lớp 3–4`, cls: `red` }],
+        summary: `Ngay cả một bit thông tin rò rỉ về việc bản mã giải ra có đúng định dạng đệm hay không (qua mã lỗi hoặc thời gian phản hồi) cũng đủ để kẻ tấn công dò dần ra toàn bộ bản rõ.`,
+        links: `Chứng minh an toàn không chỉ nằm ở thuật toán toán học mà còn ở cách giao thức xử lý và trả về lỗi.`,
+        example: `Gửi lặp đi lặp lại c' = c·sᵉ mod n và quan sát phản hồi "valid encoding" hay "invalid encoding" của máy chủ.`,
+        jump: `#sec-attacks`,
+        jumpLabel: `Xem Sơ đồ Bleichenbacher`
+      },
+      'atk-impl': {
+        branch: `03.4 · HỌ THÁM MÃ 4`,
+        title: `Kênh kề Thời gian & Chèn lỗi CRT-RSA`,
+        tags: [{ label: `Đánh vào Lớp 5`, cls: `red` }],
+        summary: `Khai thác hành vi vật lý của thiết bị thực thi cᵈ mod n: thời gian chạy/tiêu thụ điện phụ thuộc bit của d, hoặc chèn 1 lỗi vào một nhánh CRT để tính gcd(m - m̃, n) = p.`,
+        links: `Chống lại bằng lập trình constant-time, làm mù RSA Blinding (c' = c·rᵉ mod n) và kiểm chứng đầu ra trước khi trả kết quả.`,
+        example: `Thử nghiệm bơm 1 lỗi nhánh q trong Lab Số học ở Phần 05 để thấy gcd tách ngay thừa số p = 61.`,
+        jump: `#sec-lab`,
+        jumpLabel: `Thử Bơm lỗi CRT trong Lab`
+      },
+      'pqc-shor': {
+        branch: `04.1 · BIÊN GIỚI LƯỢNG TỬ`,
+        title: `Thuật toán Shor → Phá RSA → Chuyển dịch PQC`,
+        tags: [{ label: `Hậu lượng tử`, cls: `green` }],
+        summary: `Thuật toán Shor quy bài toán phân tích thừa số n=pq về tìm chu kỳ lượng tử và giải trong thời gian đa thức. Điều này đánh sập trực tiếp giả định toán học gốc của RSA.`,
+        links: `Tăng độ dài khóa RSA lên 4096 hay 8192 bit không giải quyết được mối đe dọa lượng tử; giải pháp duy nhất là chuyển sang PQC.`,
+        example: `Chuỗi sụp đổ: Tìm chu kỳ lượng tử → Phân tích n → p, q → φ(n) → Khôi phục hoàn toàn khóa bí mật d.`,
+        jump: `#sec-quantum`,
+        jumpLabel: `Xem Lộ trình Chuyển dịch PQC`
+      }
+    };
+
+    function selectMapNode(nodeId) {
+      const data = MAP_DATA[nodeId];
+      if (!data) return;
+
+      const nodes = document.querySelectorAll('.kmap-node');
+      nodes.forEach(function (n) {
+        if (n.getAttribute('data-node') === nodeId) {
+          n.classList.add('is-selected');
+        } else {
+          n.classList.remove('is-selected');
+        }
+      });
+
+      const edges = document.querySelectorAll('.kmap-edge');
+      edges.forEach(function (edge) {
+        const list = (edge.getAttribute('data-nodes') || '').split(',');
+        if (nodeId === 'root' || list.includes(nodeId)) {
+          edge.classList.remove('dimmed');
+          edge.classList.add('highlighted');
+        } else {
+          edge.classList.remove('highlighted');
+          edge.classList.add('dimmed');
+        }
+      });
+
+      const elBranch = document.getElementById('insp-branch');
+      const elTitle = document.getElementById('insp-title');
+      const elTags = document.getElementById('insp-tags');
+      const elSum = document.getElementById('insp-summary');
+      const elLinks = document.getElementById('insp-links');
+      const elEx = document.getElementById('insp-example');
+      const elJump = document.getElementById('insp-jump');
+
+      if (elBranch) elBranch.textContent = data.branch;
+      if (elTitle) elTitle.textContent = data.title;
+      if (elSum) elSum.textContent = data.summary;
+      if (elLinks) elLinks.textContent = data.links;
+      if (elEx) elEx.textContent = data.example;
+      if (elJump) {
+        elJump.setAttribute('href', data.jump);
+        elJump.textContent = data.jumpLabel;
+      }
+      if (elTags) {
+        elTags.innerHTML = data.tags.map(function (t) {
+          return `<span class="tag-chip ${t.cls}">${t.label}</span>`;
+        }).join('');
+      }
+    }
+
+    // Keyboard support for SVG nodes
+    document.querySelectorAll('.kmap-node').forEach(function (node) {
+      node.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const id = node.getAttribute('data-node');
+          if (id) selectMapNode(id);
+        }
+      });
+    });
+
+    // === 2. INTERACTIVE 6-LAYER SECURITY STACK ===
+    const STACK_DATA = {
+      6: {
+        label: `Chi tiết Lớp 6 · Bảo vệ khóa vận hành`,
+        assumption: `Tệp khóa bí mật private.pem chứa thành phần cửa sập (d, p, q, d_P, d_Q, q⁻¹ mod p) được lưu giữ cô lập, không bị lộ qua log hoặc sao lưu bất cẩn.`,
+        defense: `Tuyệt đối không in thành phần khóa bí mật trên hệ thống thật; lưu trong HSM hoặc phân quyền chặt chẽ và tách biệt khóa giữa các vai trò.`
+      },
+      5: {
+        label: `Chi tiết Lớp 5 · Triển khai an toàn`,
+        assumption: `Thời gian chạy, điện năng tiêu thụ, bộ nhớ đệm (cache) không tương quan với bit bí mật của d; các phép tính CRT không bị lỗi phần cứng âm thầm.`,
+        defense: `Viết mã constant-time, áp dụng làm mù RSA Blinding (c' = c·rᵉ mod n) và luôn xác minh lại chữ ký/kết quả trước khi xuất (verify-before-output).`
+      },
+      4: {
+        label: `Chi tiết Lớp 4 · Tổ hợp giao thức`,
+        assumption: `Thông báo lỗi không tạo Padding Oracle; không dùng chung mô-đun n cho nhiều cặp khóa; không chuyển khóa RSA trực tiếp khi cần Forward Secrecy.`,
+        defense: `Xử lý lỗi giải mã đồng nhất, chỉ dùng RSA cho chữ ký/xác thực PKI trong TLS 1.3 (dùng ECDHE để trao đổi khóa phiên).`
+      },
+      3: {
+        label: `Chi tiết Lớp 3 · Mã hóa & Đệm chuẩn`,
+        assumption: `Thông điệp phải được biến đổi ngẫu nhiên trước lũy thừa mô-đun để xóa bỏ tính tất định và tính đồng cấu nhân của Textbook RSA.`,
+        defense: `Luôn sử dụng RSA-OAEP để mã hóa và RSA-PSS để ký số; không bao giờ triển khai trực tiếp mᵉ mod n hoặc mᵈ mod n.`
+      },
+      2: {
+        label: `Chi tiết Lớp 2 · Mô-đun & Tham số khóa`,
+        assumption: `p và q được sinh từ CSPRNG tốt, không quá gần nhau, không chia sẻ giữa các khóa; số mũ bí mật d không quá nhỏ.`,
+        defense: `Dùng thư viện chuẩn (OpenSSL) sinh khóa ≥ 2048-bit, chọn e=65537, kiểm tra chất lượng bộ sinh số ngẫu nhiên.`
+      },
+      1: {
+        label: `Chi tiết Lớp 1 · Giả định độ khó toán học`,
+        assumption: `Bài toán phân tích mô-đun n = pq thành (p, q) vượt quá năng lực tính toán của kẻ tấn công trong suốt vòng đời dữ liệu.`,
+        defense: `Sử dụng tham số đủ lớn cho kẻ địch cổ điển và lập kế hoạch di trú sang Mật mã Hậu lượng tử (PQC) trước nguy cơ thuật toán Shor.`
+      }
+    };
+
+    function selectStackLayer(layerNum) {
+      const info = STACK_DATA[layerNum];
+      if (!info) return;
+      document.querySelectorAll('.stack-btn').forEach(function (btn) {
+        if (Number(btn.getAttribute('data-layer')) === layerNum) {
+          btn.classList.add('is-active');
+        } else {
+          btn.classList.remove('is-active');
+        }
+      });
+      const detail = document.getElementById('stack-detail');
+      if (detail) {
+        detail.innerHTML = `<span class="mono-label">${info.label}</span>
+          <p style="margin: var(--space-xs) 0 0; font-size:0.93rem;">
+            <strong>Giả định:</strong> ${info.assumption}<br>
+            <strong>Phòng thủ:</strong> ${info.defense}
+          </p>`;
+      }
+    }
+
+    // === 3. OPENSSL PIPELINE STEPPER ===
+    const OSSL_STEPS = {
+      1: {
+        title: `Bước 1: Sinh khóa bí mật RSA 2048-bit bằng CSPRNG`,
+        code: `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem`,
+        note: `OpenSSL dùng bộ sinh số ngẫu nhiên an toàn để chọn p, q lớn, tính n = pq, e, d và bộ tham số CRT. Tệp private.pem chứa toàn bộ cửa sập và phải được bảo vệ tuyệt đối.`
+      },
+      2: {
+        title: `Bước 2: Trích xuất Khóa công khai PK = (n, e) & Kiểm tra trong lab`,
+        code: `openssl pkey -in private.pem -pubout -out public.pem\nopenssl pkey -in private.pem -text -noout   # Chỉ dùng trong phòng lab!`,
+        note: `Tệp public.pem chỉ chứa (n, e) — tương ứng với "ổ khóa công khai". Lệnh -text phơi bày n, e, d, p, q, dP, dQ, q⁻¹ mod p để sinh viên đối chiếu lý thuyết, nghiêm cấm dùng trên khóa thật.`
+      },
+      3: {
+        title: `Bước 3: Mã hóa thông điệp ngắn bằng RSA-OAEP (SHA-256)`,
+        code: `openssl pkeyutl -encrypt -pubin -inkey public.pem -in message.txt \\\n  -out ciphertext.bin -pkeyopt rsa_padding_mode:oaep \\\n  -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256`,
+        note: `Chỉ cần khóa công khai để mã hóa. OAEP đệm thêm thành phần ngẫu nhiên trước khi lũy thừa mô-đun; phù hợp bảo vệ khóa phiên hoặc bí mật ngắn, không dùng cho dữ liệu lớn.`
+      },
+      4: {
+        title: `Bước 4: Kiểm chứng tính ngẫu nhiên hóa của OAEP (C1 ≠ C2)`,
+        code: `# Chạy lệnh mã hóa 2 lần liên tiếp trên cùng message.txt và public.pem:\npython -c "print(open('cipher1.bin','rb').read() == open('cipher2.bin','rb').read())"\n# Kết quả: False`,
+        note: `Cùng bản rõ M và cùng khóa công khai PK nhưng thu được hai bản mã hoàn toàn khác nhau. Đây là bằng chứng thực nghiệm giải thích vì sao OAEP khắc phục được tính tất định của Textbook RSA.`
+      },
+      5: {
+        title: `Bước 5: Ký số & Xác minh bằng RSA-PSS (Không phải "mã hóa bằng SK")`,
+        code: `openssl dgst -sha256 -sign private.pem -sigopt rsa_padding_mode:pss \\\n  -sigopt rsa_pss_saltlen:digest -out signature.bin message.txt\nopenssl dgst -sha256 -verify public.pem -signature signature.bin \\\n  -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:digest message.txt`,
+        note: `Ký số dùng khóa bí mật SK trên giá trị băm SHA-256 kết hợp salt ngẫu nhiên PSS. Bất kỳ ai có PK đều xác minh được tính toàn vẹn, nhưng không ai ngoài chủ sở hữu SK tạo được chữ ký hợp lệ.`
+      }
+    };
+
+    function selectOsslStep(stepNum) {
+      const s = OSSL_STEPS[stepNum];
+      if (!s) return;
+      document.querySelectorAll('.step-tab').forEach(function (t, idx) {
+        if (idx + 1 === stepNum) {
+          t.classList.add('is-active');
+        } else {
+          t.classList.remove('is-active');
+        }
+      });
+      const titleEl = document.getElementById('ossl-title');
+      const codeEl = document.getElementById('ossl-code');
+      const noteEl = document.getElementById('ossl-note');
+      if (titleEl) titleEl.textContent = s.title;
+      if (codeEl) codeEl.textContent = s.code;
+      if (noteEl) noteEl.textContent = s.note;
+    }
+
+    // === 4. INTERACTIVE CRYPTOGRAPHIC LAB ===
+    function modPowBig(base, exp, mod) {
+      let res = 1n;
+      let b = ((base % mod) + mod) % mod;
+      let e = exp;
+      while (e > 0n) {
+        if (e & 1n) res = (res * b) % mod;
+        b = (b * b) % mod;
+        e >>= 1n;
+      }
+      return res;
+    }
+
+    function gcdBig(a, b) {
+      let x = a < 0n ? -a : a;
+      let y = b < 0n ? -b : b;
+      while (y !== 0n) {
+        const t = x % y;
+        x = y;
+        y = t;
+      }
+      return x;
+    }
+
+    function modInvBig(a, m) {
+      let m0 = m;
+      let x0 = 0n;
+      let x1 = 1n;
+      let aa = ((a % m) + m) % m;
+      if (m === 1n) return 0n;
+      while (aa > 1n) {
+        const q = aa / m;
+        let t = m;
+        m = aa % m;
+        aa = t;
+        t = x0;
+        x0 = x1 - q * x0;
+        x1 = t;
+      }
+      if (x1 < 0n) x1 += m0;
+      return x1;
+    }
+
+    function switchLabTab(tabName, btnEl) {
+      document.querySelectorAll('.lab-tabs .btn').forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      if (btnEl) btnEl.classList.add('is-active');
+      document.querySelectorAll('.lab-panel').forEach(function (p) {
+        p.classList.remove('is-active');
+      });
+      const target = document.getElementById('lab-' + tabName);
+      if (target) target.classList.add('is-active');
+    }
+
+    // Lab 1: Normal RSA
+    function runNormalRsa() {
+      const sel = document.getElementById('norm-preset');
+      const msgEl = document.getElementById('norm-msg');
+      if (!sel || !msgEl) return;
+      const parts = sel.value.split(',').map(function (v) { return BigInt(v); });
+      const p = parts[0];
+      const q = parts[1];
+      const e = parts[2];
+      const n = p * q;
+      const phi = (p - 1n) * (q - 1n);
+      const d = modInvBig(e, phi);
+
+      let mVal = parseInt(msgEl.value, 10);
+      if (isNaN(mVal) || mVal < 2) mVal = 2;
+      if (BigInt(mVal) >= n) mVal = Number(n - 1n);
+      const m = BigInt(mVal);
+
+      const c = modPowBig(m, e, n);
+      const dec = modPowBig(c, d, n);
+
+      const elN = document.getElementById('norm-n');
+      const elPhi = document.getElementById('norm-phi');
+      const elD = document.getElementById('norm-d');
+      const elC = document.getElementById('norm-c');
+      const elDec = document.getElementById('norm-dec');
+      const elStatus = document.getElementById('norm-status');
+
+      if (elN) elN.textContent = n.toString();
+      if (elPhi) elPhi.textContent = phi.toString();
+      if (elD) elD.textContent = d.toString();
+      if (elC) elC.textContent = c.toString();
+      if (elDec) elDec.textContent = dec.toString();
+      if (elStatus) {
+        elStatus.textContent = `Khớp hoàn toàn: m = ${m} → Mã hóa c = ${m}^${e} mod ${n} = ${c} → Giải mã c^${d} mod ${n} = ${dec}. Lưu ý: cùng m = ${m} luôn ra cùng bản mã ${c} nếu thiếu đệm ngẫu nhiên OAEP!`;
+      }
+    }
+
+    // Lab 2: Small e=3 (dedicated dual-input handlers)
+    function updateSmallECalc(rawVal) {
+      let m = parseInt(rawVal, 10);
+      if (isNaN(m) || m < 2) m = 2;
+      if (m > 40) m = 40;
+      const n = 3233;
+      const cube = m * m * m;
+      const cipher = cube % n;
+      const approxRoot = Math.round(Math.cbrt(cipher));
+
+      const elCube = document.getElementById('se-cube');
+      const elCipher = document.getElementById('se-cipher');
+      const elRoot = document.getElementById('se-root');
+      const elStatus = document.getElementById('se-status');
+
+      if (elCube) elCube.textContent = cube.toString();
+      if (elCipher) elCipher.textContent = cipher.toString();
+      if (elRoot) {
+        elRoot.textContent = cube < n ? `${approxRoot} (Chính xác!)` : `${approxRoot} (Sai — đã tràn mod n)`;
+      }
+      if (elStatus) {
+        if (cube < n) {
+          elStatus.className = `status-banner danger`;
+          elStatus.textContent = `CẢNH BÁO PHÁ MÃ: Vì ${m}³ = ${cube} < ${n}, phép chia dư mod n không hoạt động! Kẻ tấn công tính ngay căn bậc ba số nguyên ∛${cipher} = ${m} mà không cần khóa bí mật.`;
+        } else {
+          elStatus.className = `status-banner warning`;
+          elStatus.textContent = `Đã có tràn mô-đun (${m}³ = ${cube} ≥ ${n}), căn bậc ba trực tiếp không còn khớp ngay lập tức. Tuy nhiên nếu gửi cùng bản rõ thô này tới 3 người nhận (n1, n2, n3), tấn công Broadcast CRT vẫn giải ra được m!`;
+        }
+      }
+    }
+    function syncSmallEFromSlider(val) {
+      const numEl = document.getElementById('smalle-num');
+      if (numEl) numEl.value = val;
+      updateSmallECalc(val);
+    }
+    function syncSmallEFromNumber(val) {
+      const sliderEl = document.getElementById('smalle-slider');
+      if (sliderEl) sliderEl.value = val;
+      updateSmallECalc(val);
+    }
+
+    // Lab 3: Fermat Factorization
+    function runFermatDemo() {
+      const sel = document.getElementById('fermat-preset');
+      const tbody = document.getElementById('fermat-tbody');
+      const status = document.getElementById('fermat-status');
+      if (!sel || !tbody || !status) return;
+
+      let nVal = 10403;
+      if (sel.value === '10403') nVal = 10403;
+      else if (sel.value === '1002629') nVal = 1002629;
+      else if (sel.value === '99647') nVal = 99647;
+      else nVal = 1005577;
+
+      let a = Math.ceil(Math.sqrt(nVal));
+      let rowsHtml = ``;
+      let foundP = 0;
+      let foundQ = 0;
+      let steps = 0;
+
+      for (let i = 1; i <= 25; i++) {
+        const diff = a * a - nVal;
+        const b = Math.round(Math.sqrt(diff));
+        const isSquare = (b * b === diff);
+        steps = i;
+        if (isSquare) {
+          foundP = a - b;
+          foundQ = a + b;
+          rowsHtml += `<tr style="background: var(--error-bg);">
+            <td><strong>${i}</strong></td>
+            <td><code>${a}</code></td>
+            <td><code>${diff}</code></td>
+            <td><strong>Có (${b}²)</strong></td>
+            <td><strong>p = ${foundP}, q = ${foundQ}</strong></td>
+          </tr>`;
+          break;
+        } else {
+          rowsHtml += `<tr>
+            <td>${i}</td>
+            <td><code>${a}</code></td>
+            <td><code>${diff}</code></td>
+            <td>Không</td>
+            <td>Thử tiếp a + 1</td>
+          </tr>`;
+        }
+        a += 1;
+      }
+      tbody.innerHTML = rowsHtml;
+      status.textContent = `Phân tích thành công n = ${nVal} = ${foundP} × ${foundQ} chỉ sau ${steps} bước lặp Fermat vì p và q nằm quá gần √n!`;
+    }
+
+    // Lab 4: CRT Fault Attack
+    let crtFaultInjected = false;
+    function toggleCrtFault() {
+      crtFaultInjected = !crtFaultInjected;
+      const btn = document.getElementById('crt-fault-btn');
+      if (btn) {
+        btn.textContent = crtFaultInjected ? `Khôi phục tính toán đúng` : `Bơm 1 lỗi bit vào nhánh q`;
+      }
+      runCrtFaultDemo();
+    }
+
+    function runCrtFaultDemo() {
+      const msgEl = document.getElementById('crt-msg');
+      if (!msgEl) return;
+      let mVal = parseInt(msgEl.value, 10);
+      if (isNaN(mVal) || mVal < 2) mVal = 2;
+      if (mVal >= 3233) mVal = 3200;
+
+      const p = 61n;
+      const q = 53n;
+      const n = p * q;
+      const m = BigInt(mVal);
+
+      const mp = m % p;
+      let mq = m % q;
+      if (crtFaultInjected) {
+        mq = (mq + 1n) % q; // Inject single-unit fault in branch q
+      }
+
+      const qInvModP = modInvBig(q, p); // 53^-1 mod 61 = 23
+      const h = (qInvModP * ((mp - mq + p) % p)) % p;
+      const mOut = (mq + h * q) % n;
+      const g = gcdBig(m - mOut, n);
+
+      const elMp = document.getElementById('crt-mp');
+      const elMq = document.getElementById('crt-mq');
+      const elOut = document.getElementById('crt-out');
+      const elGcd = document.getElementById('crt-gcd');
+      const elStatus = document.getElementById('crt-status');
+
+      if (elMp) elMp.textContent = mp.toString();
+      if (elMq) elMq.textContent = crtFaultInjected ? `${mq} (Bị lỗi +1!)` : mq.toString();
+      if (elOut) elOut.textContent = mOut.toString();
+      if (elGcd) elGcd.textContent = g.toString();
+
+      if (elStatus) {
+        if (crtFaultInjected) {
+          elStatus.className = `status-banner danger`;
+          elStatus.textContent = `LỖI CRT PHÁT SINH LỘ KHÓA: Nhánh p đúng (${mp}) nhưng nhánh q sai, tạo ra m̃ = ${mOut} ≠ ${m}. Kẻ địch chỉ cần tính gcd(${m} − ${mOut}, 3233) = ${g} (= p) là tách được ngay thừa số bí mật!`;
+        } else {
+          elStatus.className = `status-banner success`;
+          elStatus.textContent = `Không có lỗi phần cứng: kết quả CRT tái tạo chính xác m = ${m}, phép gcd(0, 3233) = 3233 không lộ thừa số nào. Bấm nút để bơm lỗi vào nhánh q!`;
+        }
+      }
+    }
+
+    // === 5. MATRIX FILTER ===
+    function filterMatrix(cat, btnEl) {
+      document.querySelectorAll('.filter-bar .btn').forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      document.querySelectorAll('#defense-matrix tbody tr').forEach(function (row) {
+        if (cat === 'all' || row.getAttribute('data-cat') === cat) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // === 6. DIAGNOSTIC QUIZ (5 CLASSROOM SCENARIOS FROM WEEK 6) ===
+    const QUIZ_ITEMS = [
+      {
+        id: 1,
+        prompt: `Tình huống 1: Hai khóa công khai RSA khác nhau trên mạng lại có gcd(n₁, n₂) > 1.`,
+        options: [
+          `Lỗi bộ sinh số ngẫu nhiên (CSPRNG) làm lặp thừa số nguyên tố`,
+          `Số mũ công khai e quá nhỏ`,
+          `Thiếu đệm ngẫu nhiên OAEP`
+        ],
+        correct: 0,
+        explanation: `<strong>Phân tích 5 bước:</strong> Tài sản là khóa bí mật (p, q, d). Quan sát từ hai mô-đun công khai n₁, n₂. Giả định bị vi phạm: hai số nguyên tố phải được sinh độc lập ngẫu nhiên. Khi chia sẻ p, phép gcd(n₁, n₂) = p tách ngay cả hai khóa. Phòng thủ: Dùng CSPRNG chuẩn và kiểm tra quá trình sinh khóa.`
+      },
+      {
+        id: 2,
+        prompt: `Tình huống 2: Cùng một thông điệp thô được mã hóa bằng e = 3 gửi tới ba người nhận khác nhau mà không có đệm ngẫu nhiên.`,
+        options: [
+          `Thời gian giải mã không đồng nhất`,
+          `Thiếu tính ngẫu nhiên hóa bản mã + số mũ nhỏ (Broadcast Attack)`,
+          `Chèn lỗi trên phần cứng CRT`
+        ],
+        correct: 1,
+        explanation: `<strong>Phân tích 5 bước:</strong> Tài sản là bản rõ m. Quan sát được ba bản mã c₁, c₂, c₃. Giả định bị vi phạm: không được mã hóa trực tiếp cùng bản rõ thô bằng Textbook RSA. Kẻ địch dùng Định lý Số dư Trung Hoa (CRT) dựng m³ rồi lấy căn bậc 3 số nguyên. Phòng thủ: Dùng RSA-OAEP (hoặc mã hóa lai với khóa phiên khác nhau).`
+      },
+      {
+        id: 3,
+        prompt: `Tình huống 3: Thông báo lỗi giải mã của máy chủ tiết lộ liệu một bản mã có định dạng đệm hợp lệ hay không.`,
+        options: [
+          `Mô-đun RSA chưa đủ 2048 bit`,
+          `Hai thừa số p và q quá gần nhau`,
+          `Phản hồi giao thức tạo Padding Oracle (rò rỉ 1 bit thông tin)`
+        ],
+        correct: 2,
+        explanation: `<strong>Phân tích 5 bước:</strong> Tài sản là bản rõ m. Quan sát được 1 bit phản hồi hợp lệ/không hợp lệ. Giả định bị vi phạm: máy chủ không được phép rò rỉ trạng thái giải mã từng phần (Bleichenbacher). Phòng thủ: Dùng RSA-OAEP kèm xử lý lỗi đồng nhất (uniform failure handling).`
+      },
+      {
+        id: 4,
+        prompt: `Tình huống 4: Thời gian giải mã RSA của dịch vụ thay đổi theo giá trị các bit bí mật của d.`,
+        options: [
+          `Rò rỉ kênh kề (Timing Side-Channel) trong triển khai`,
+          `Tấn công phân tích thừa số Wiener`,
+          `Dùng chung mô-đun n với số mũ khác`
+        ],
+        correct: 0,
+        explanation: `<strong>Phân tích 5 bước:</strong> Tài sản là khóa bí mật d. Quan sát thời gian thực thi bên ngoài. Giả định bị vi phạm: phép tính lũy thừa mô-đun phải độc lập với dữ liệu bí mật. Phòng thủ: Lập trình thời gian hằng (constant-time) và làm mù RSA Blinding (c' = c·rᵉ mod n).`
+      },
+      {
+        id: 5,
+        prompt: `Tình huống 5: Một phép ký dùng tăng tốc CRT-RSA bị cố tình gây nhiễu làm hỏng kết quả của duy nhất một nhánh.`,
+        options: [
+          `Lỗi chọn tham số e = 65537`,
+          `Thiếu kiểm chứng đầu ra CRT (CRT Fault Attack)`,
+          `Thuật toán tìm chu kỳ lượng tử Shor`
+        ],
+        correct: 1,
+        explanation: `<strong>Phân tích 5 bước:</strong> Tài sản là thừa số bí mật p, q. Quan sát một chữ ký lỗi σ̃. Giả định bị vi phạm: kết quả tính toán CRT không được kiểm tra tính nhất quán trước khi xuất. Phép tính gcd(σ̃ᵉ − m, n) = p lộ ngay khóa bí mật. Phòng thủ: Verify-before-output trước khi trả chữ ký.`
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('diagnostic-quiz');
+      if (!container) return;
+      container.innerHTML = QUIZ_ITEMS.map(function (item) {
+        const optsHtml = item.options.map(function (opt, idx) {
+          return `<button type="button" class="quiz-opt" onclick="answerQuiz(${item.id}, ${idx}, this)">${opt}</button>`;
+        }).join('');
+        return `<div class="quiz-card" id="quiz-card-${item.id}">
+          <div style="font-weight:600; font-size:0.98rem;">${item.prompt}</div>
+          <div class="quiz-options">${optsHtml}</div>
+          <div class="quiz-feedback" id="quiz-fb-${item.id}"></div>
+        </div>`;
+      }).join('');
+    }
+
+    function answerQuiz(qId, optIdx, btnEl) {
+      const item = QUIZ_ITEMS.find(function (q) { return q.id === qId; });
+      if (!item) return;
+      const card = document.getElementById('quiz-card-' + qId);
+      const fb = document.getElementById('quiz-fb-' + qId);
+      if (!card || !fb) return;
+
+      card.querySelectorAll('.quiz-opt').forEach(function (b, i) {
+        b.classList.remove('is-picked-right', 'is-picked-wrong');
+        if (i === item.correct) {
+          b.classList.add('is-picked-right');
+        } else if (i === optIdx && optIdx !== item.correct) {
+          b.classList.add('is-picked-wrong');
+        }
+      });
+
+      const verdict = optIdx === item.correct
+        ? `<span class="tag-chip green" style="margin-bottom:var(--space-xs);">Chính xác — Đã nhận diện đúng giả định bị vi phạm</span><br>`
+        : `<span class="tag-chip red" style="margin-bottom:var(--space-xs);">Chưa đúng — Hãy đối chiếu lại giả định bị phá vỡ</span><br>`;
+      fb.innerHTML = verdict + item.explanation;
+      fb.classList.add('is-open');
+    }
+
+    // === INITIALIZE ON LOAD ===
+    document.addEventListener('DOMContentLoaded', function () {
+      selectMapNode('root');
+      runNormalRsa();
+      updateSmallECalc(11);
+      runFermatDemo();
+      runCrtFaultDemo();
+      renderQuiz();
+
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `\\(`, right: `\\)`, display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          // Graceful fallback if KaTeX fails
+        }
+      }
+    });
+  </script>
+</body>
+</html>

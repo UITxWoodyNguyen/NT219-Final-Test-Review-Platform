@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>TLS &amp; Truyền thông An toàn — Bản đồ Kiến thức Trực quan (Week 13)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Semantic & Soft Tints */
+      --positive: #2b6e52;
+      --warning: #8f5600;
+      --focus: #1f4e5f;
+      --tint-gold: #f5e6c4;
+      --tint-slate: #e6eff2;
+      --tint-pine: #e5f1eb;
+      --tint-red: #fbeae8;
+      --tint-stone: #ece9df;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.06em;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.15rem, 1.35rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Dossier Bars & Headings */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.02em;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.5;
+      margin: var(--space-sm) 0 0 0;
+      max-width: 72ch;
+    }
+    .prose-lead {
+      max-width: 68ch;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 var(--space-md) 0;
+    }
+    .caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-size: 0.88em;
+    }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.86em;
+      background: var(--surface-container);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--badge-radius);
+      color: var(--secondary);
+    }
+
+    /* Navigation Strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0;
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+      background: var(--background);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline-variant);
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Cards & Grids */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .kpi-stack {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--secondary);
+      line-height: 1.1;
+      margin: var(--space-xs) 0;
+    }
+    .formula-box {
+      background: var(--surface-container);
+      border-left: 4px solid var(--primary-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: clamp(0.84rem, 0.8rem + 0.25vw, 0.96rem);
+      color: var(--on-surface);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-asymmetric-rev {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Badges & Tags */
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--tint-slate);
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.5rem;
+      border-radius: var(--rounded);
+      background: var(--tint-gold);
+      color: var(--tertiary);
+    }
+    .tag-pine { background: var(--tint-pine); color: var(--positive); }
+    .tag-red { background: var(--tint-red); color: var(--error); }
+    .tag-slate { background: var(--tint-slate); color: var(--secondary); }
+    .tag-stone { background: var(--surface-container-high); color: var(--on-surface); }
+
+    /* Interactive Buttons & Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .btn {
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--outline-variant);
+      border-bottom: 1.5px solid var(--on-surface);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      width: 100%;
+    }
+    .field-select { padding-right: 2rem; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: 0.75rem 0.9rem;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--background); }
+
+    /* Interactive SVG Diagrams */
+    .svg-stage {
+      width: 100%;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 640px;
+    }
+    .svg-node {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .svg-node rect.node-box {
+      transition: stroke var(--dur-micro) var(--ease-out), fill var(--dur-micro) var(--ease-out), stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .svg-node:hover rect.node-box {
+      stroke: var(--secondary);
+      stroke-width: 2;
+    }
+    .svg-node.is-selected rect.node-box {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      fill: var(--tint-gold);
+    }
+    .svg-node.is-dimmed {
+      opacity: 0.35;
+    }
+    .svg-edge {
+      transition: opacity var(--dur-short) var(--ease-out), stroke var(--dur-short) var(--ease-out);
+    }
+    .svg-edge.is-dimmed { opacity: 0.16; }
+    .svg-edge.is-highlighted {
+      stroke: var(--secondary);
+      stroke-width: 2.5;
+      opacity: 1;
+    }
+
+    /* Interactive Code / Directive Inspector */
+    .code-block {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .directive-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--badge-radius);
+      padding: 0.25rem 0.5rem;
+      margin: 0.1rem 0;
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 36px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .directive-btn:hover { background: var(--surface-container-high); }
+    .directive-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Handshake Message Rows */
+    .hs-msg {
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      background: var(--surface-container-low);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .hs-msg.is-current {
+      border-color: var(--secondary);
+      background: var(--tint-slate);
+      box-shadow: inset 3px 0 0 var(--secondary);
+    }
+    .hs-msg.is-future { opacity: 0.42; }
+    .hs-msg.is-encrypted-hs { border-left: 3px solid var(--data-2); }
+    .hs-msg.is-encrypted-ap { border-left: 3px solid var(--positive); }
+
+    /* Stepper / Decision Tree / Accordion */
+    .details-box {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+    .details-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--on-surface);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .details-box[open] summary {
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--secondary);
+    }
+
+    /* Checklist items */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--secondary);
+      flex-shrink: 0;
+    }
+    .check-item.is-done {
+      background: var(--tint-pine);
+      border-color: var(--positive);
+    }
+
+    /* Reveal animation */
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-pending {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .hero-grid, .grid-asymmetric, .grid-asymmetric-rev, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .grid-2, .kpi-stack {
+        grid-template-columns: 1fr;
+      }
+      .figure-card, .aside-box {
+        padding: var(--space-md);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- ==================== HERO & THESIS ==================== -->
+    <header class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Bản đồ Kiến thức • Week 13</span>
+          <span class="dossier-meta">NT219 Mật mã học • RFC 8446 / RFC 9525 / RFC 8555</span>
+        </div>
+        <span class="dossier-meta">Cập nhật: 2026</span>
+      </div>
+
+      <h1 class="title">TLS &amp; Truyền thông An toàn: Từ Tên Miền đến Kênh Truyền Được Bảo Vệ</h1>
+      <p class="standfirst">
+        Mã hóa mà không có xác thực chính là thiết lập một kênh truyền an toàn… nối thẳng tới kẻ tấn công.
+        Tài liệu này tổ chức toàn bộ kiến thức về TLS 1.2/1.3, chuỗi chứng thư X.509, vận hành ACME/HTTPS và kiểm thử phủ định thành một hệ thống phân cấp liên kết chặt chẽ.
+      </p>
+
+      <div class="hero-grid">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">LUẬN ĐIỂM CỐT LÕI</span>
+            <span class="dossier-meta">Ba trụ cột của một kênh an toàn</span>
+          </div>
+          <div class="formula-box" role="region" aria-label="Công thức kênh an toàn TLS">
+            Secure(ch) &lArr; AEAD(k<sub>ch</sub>) &and; k<sub>ch</sub> = KDF(ECDHE / ML-KEM, transcript) &and; Auth(server, name)
+          </div>
+          <p class="caption" style="margin-top: var(--space-sm); margin-bottom: 0;">
+            <strong>Giải nghĩa liên kết:</strong> Kênh truyền <code>ch</code> chỉ an toàn khi thỏa mãn đồng thời 3 điều kiện phụ thuộc nhau:
+            (1) Dữ liệu được bảo vệ bằng <strong>AEAD</strong> chống đọc trộm và sửa đổi,
+            (2) Khóa phiên <code>k<sub>ch</sub></code> được dẫn xuất qua <strong>HKDF</strong> từ thỏa thuận khóa tạm thời <strong>ECDHE/ML-KEM</strong> gắn chặt với toàn bộ bản ghi hội thoại (transcript), và
+            (3) Máy chủ chứng minh được quyền sở hữu khóa riêng ứng với <strong>tên miền người dùng yêu cầu</strong> qua chuỗi chứng thư tin cậy.
+          </p>
+        </div>
+
+        <div class="kpi-stack">
+          <div class="kpi-tile">
+            <span class="dossier-meta">Tốc độ TLS 1.3</span>
+            <div class="kpi-value">1-RTT</div>
+            <span class="caption">Dữ liệu ứng dụng gửi ngay sau 1 vòng trao đổi; chứng thư được mã hóa.</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="dossier-meta">Mục tiêu &amp; Đe dọa</span>
+            <div class="kpi-value">G1–G7</div>
+            <span class="caption">7 bảo đảm RFC 8446 đối ứng trực tiếp với 10 mối đe dọa T1–T10.</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="dossier-meta">Xác thực &amp; Kiểm chứng</span>
+            <div class="kpi-value">9 Bước</div>
+            <span class="caption">Thẩm định X.509 + SAN và chứng minh bằng 10 phép thử phủ định F1–F10.</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="toc-strip" aria-label="Mục lục bản đồ kiến thức">
+        <a class="toc-link" href="#sec-map"><span class="toc-num">00</span> Bản đồ Phân cấp</a>
+        <a class="toc-link" href="#sec-threats"><span class="toc-num">01</span> Mô hình Đe dọa &amp; G1–G7</a>
+        <a class="toc-link" href="#sec-protocol"><span class="toc-num">02</span> Handshake, HKDF &amp; PQC</a>
+        <a class="toc-link" href="#sec-pki"><span class="toc-num">03</span> Chuỗi Chứng thư &amp; SAN</a>
+        <a class="toc-link" href="#sec-ops"><span class="toc-num">04</span> ACME, NGINX/Apache &amp; HSTS</a>
+        <a class="toc-link" href="#sec-testing"><span class="toc-num">05</span> Chẩn đoán &amp; Phép thử F1–F10</a>
+        <a class="toc-link" href="#sec-bridge"><span class="toc-num">06</span> Thực hành &amp; Cầu nối mTLS</a>
+      </nav>
+    </header>
+
+    <!-- ==================== SECTION 00: INTERACTIVE KNOWLEDGE MAP ==================== -->
+    <section id="sec-map" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">00 • Tổng quan Cấu trúc</span>
+          <span class="dossier-meta">Hệ thống phân cấp &amp; luồng tác động nhân quả</span>
+        </div>
+        <span class="dossier-meta">Bấm vào nút bất kỳ để xem quan hệ phụ thuộc</span>
+      </div>
+
+      <h2 class="section-title">Bản đồ Kiến thức Phân cấp: Các Tầng TLS Tác động Lẫn nhau Như thế nào?</h2>
+      <p class="prose-lead">
+        TLS không phải một thuật toán đơn lẻ mà là một kiến trúc gồm 5 tầng phụ thuộc lẫn nhau theo chuỗi nhân quả.
+        Chọn một <strong>trụ cột</strong> trên sơ đồ hoặc lọc theo <strong>luồng bảo đảm</strong> để quan sát cơ chế vận hành và hiệu ứng domino khi một mắt xích bị phá vỡ.
+      </p>
+
+      <div class="btn-row" style="margin-bottom: var(--space-md);">
+        <button type="button" class="btn is-active" id="map-filter-all" onclick="filterKnowledgeMap('all')">Toàn bộ hệ thống (5 Tầng)</button>
+        <button type="button" class="btn" id="map-filter-confidentiality" onclick="filterKnowledgeMap('conf')">Luồng Bí mật &amp; Forward Secrecy (G1, G2, G5, G7)</button>
+        <button type="button" class="btn" id="map-filter-auth" onclick="filterKnowledgeMap('auth')">Luồng Xác thực Danh tính (G3, G6)</button>
+        <button type="button" class="btn" id="map-filter-ops" onclick="filterKnowledgeMap('ops')">Luồng Vận hành &amp; Phủ định (T5, T8)</button>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="svg-stage">
+          <svg id="knowledge-map-svg" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ phân cấp 5 tầng kiến thức TLS và các đường liên kết tác động">
+            <defs>
+              <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface-variant)" />
+              </marker>
+              <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)" />
+              </marker>
+            </defs>
+
+            <!-- Causal Arrows between Pillars -->
+            <path id="edge-1-2" class="svg-edge" d="M 230 78 L 285 78" stroke="var(--on-surface-variant)" stroke-width="1.6" fill="none" marker-end="url(#arrow-ink)" />
+            <path id="edge-2-3" class="svg-edge" d="M 485 78 L 535 78" stroke="var(--on-surface-variant)" stroke-width="1.6" fill="none" marker-end="url(#arrow-ink)" />
+            <path id="edge-2-4" class="svg-edge" d="M 385 128 L 385 182 L 265 182 L 265 215" stroke="var(--on-surface-variant)" stroke-width="1.6" fill="none" marker-end="url(#arrow-ink)" />
+            <path id="edge-3-4" class="svg-edge" d="M 640 128 L 640 182 L 295 182 L 295 215" stroke="var(--on-surface-variant)" stroke-width="1.6" fill="none" marker-end="url(#arrow-ink)" />
+            <path id="edge-3-5" class="svg-edge" d="M 660 128 L 660 295 L 555 295" stroke="var(--on-surface-variant)" stroke-width="1.6" fill="none" marker-end="url(#arrow-ink)" />
+            <path id="edge-4-5" class="svg-edge" d="M 275 330 L 275 365 L 520 365 L 520 338" stroke="var(--on-surface-variant)" stroke-width="1.6" fill="none" marker-end="url(#arrow-ink)" />
+            <path id="edge-1-5" class="svg-edge" d="M 120 128 L 120 405 L 620 405 L 620 338" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow-ink)" />
+
+            <!-- Edge Labels -->
+            <text x="257" y="69" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">quy định</text>
+            <text x="510" y="69" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">gắn khóa</text>
+            <text x="415" y="175" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">cần triển khai đúng</text>
+            <text x="395" y="382" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">bắt buộc kiểm chứng</text>
+            <text x="370" y="422" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">đối chiếu từng mối đe dọa T1–T10</text>
+
+            <!-- Tầng 1 -->
+            <g id="node-t1" class="svg-node is-selected" onclick="selectMapNode('t1')" tabindex="0" role="button" aria-label="Tầng 1: Mô hình Đe dọa và Mục tiêu">
+              <rect class="node-box" x="15" y="22" width="215" height="106" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+              <rect x="25" y="32" width="54" height="18" rx="2" fill="var(--primary-container)" />
+              <text x="52" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--on-surface)">TẦNG 01</text>
+              <text x="25" y="69" font-family="var(--font-headline)" font-size="15" font-weight="600" fill="var(--on-surface)">Đe dọa &amp; Mục tiêu</text>
+              <text x="25" y="88" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Dolev–Yao • G1–G7 • T1–T10</text>
+              <text x="25" y="106" font-family="var(--font-label)" font-size="10" fill="var(--secondary)">Enc &ne; Auth &ne; AuthZ</text>
+            </g>
+
+            <!-- Tầng 2 -->
+            <g id="node-t2" class="svg-node" onclick="selectMapNode('t2')" tabindex="0" role="button" aria-label="Tầng 2: Giao thức Handshake và HKDF">
+              <rect class="node-box" x="285" y="22" width="200" height="106" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+              <rect x="295" y="32" width="54" height="18" rx="2" fill="var(--tint-slate)" />
+              <text x="322" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">TẦNG 02</text>
+              <text x="295" y="69" font-family="var(--font-headline)" font-size="15" font-weight="600" fill="var(--on-surface)">Giao thức &amp; Khóa</text>
+              <text x="295" y="88" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">TLS 1.3 (1-RTT) • HKDF</text>
+              <text x="295" y="106" font-family="var(--font-label)" font-size="10" fill="var(--secondary)">AEAD + X25519MLKEM768</text>
+            </g>
+
+            <!-- Tầng 3 -->
+            <g id="node-t3" class="svg-node" onclick="selectMapNode('t3')" tabindex="0" role="button" aria-label="Tầng 3: Chuỗi Chứng thư và SAN">
+              <rect class="node-box" x="535" y="22" width="210" height="106" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+              <rect x="545" y="32" width="54" height="18" rx="2" fill="var(--tint-slate)" />
+              <text x="572" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">TẦNG 03</text>
+              <text x="545" y="69" font-family="var(--font-headline)" font-size="15" font-weight="600" fill="var(--on-surface)">Chứng thư &amp; PKI</text>
+              <text x="545" y="88" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Leaf &rarr; Interm &rarr; Root</text>
+              <text x="545" y="106" font-family="var(--font-label)" font-size="10" fill="var(--secondary)">9 Bước • SAN • CRL &amp; CT</text>
+            </g>
+
+            <!-- Tầng 4 -->
+            <g id="node-t4" class="svg-node" onclick="selectMapNode('t4')" tabindex="0" role="button" aria-label="Tầng 4: Vận hành ACME và Gia cố Server">
+              <rect class="node-box" x="155" y="216" width="240" height="114" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+              <rect x="165" y="226" width="54" height="18" rx="2" fill="var(--tint-pine)" />
+              <text x="192" y="238" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--positive)">TẦNG 04</text>
+              <text x="165" y="263" font-family="var(--font-headline)" font-size="15" font-weight="600" fill="var(--on-surface)">Vận hành &amp; Gia cố</text>
+              <text x="165" y="282" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">ACME (HTTP-01 / DNS-01)</text>
+              <text x="165" y="300" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">NGINX / Apache • 301 + HSTS</text>
+              <text x="165" y="317" font-family="var(--font-label)" font-size="10" fill="var(--positive)">Tắt tickets &amp; 0-RTT</text>
+            </g>
+
+            <!-- Tầng 5 -->
+            <g id="node-t5" class="svg-node" onclick="selectMapNode('t5')" tabindex="0" role="button" aria-label="Tầng 5: Kiểm chứng Phủ định và mTLS">
+              <rect class="node-box" x="480" y="216" width="260" height="120" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+              <rect x="490" y="226" width="54" height="18" rx="2" fill="var(--tint-red)" />
+              <text x="517" y="238" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--error)">TẦNG 05</text>
+              <text x="490" y="263" font-family="var(--font-headline)" font-size="15" font-weight="600" fill="var(--on-surface)">Kiểm chứng &amp; mTLS</text>
+              <text x="490" y="282" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">OpenSSL • Wireshark • tls_probe</text>
+              <text x="490" y="300" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Kiểm tra C1–C11 • Phá thử F1–F10</text>
+              <text x="490" y="318" font-family="var(--font-label)" font-size="10" fill="var(--error)">Cầu nối Cloud mTLS (PQC thuần)</text>
+            </g>
+
+            <!-- Mini Sub-node Chips inside canvas -->
+            <rect x="15" y="216" width="120" height="114" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1" />
+            <text x="25" y="238" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--tertiary)">QUY TẮC VÀNG</text>
+            <text x="25" y="258" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">Mỗi kiểm soát</text>
+            <text x="25" y="274" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">phải quan sát</text>
+            <text x="25" y="290" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">được. Cấu hình</text>
+            <text x="25" y="306" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">chưa test chỉ là</text>
+            <text x="25" y="322" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--error)">giả định suông.</text>
+          </svg>
+        </div>
+
+        <aside class="figure-card" id="map-inspector" aria-live="polite">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num" id="inspector-badge">TẦNG 01</span>
+            <span class="dossier-meta">Chi tiết khái niệm &amp; tác động</span>
+          </div>
+          <h3 class="subhead" id="inspector-title">Mô hình Đe dọa Dolev–Yao &amp; 7 Mục tiêu (G1–G7)</h3>
+          <p class="caption" id="inspector-summary" style="color: var(--on-surface); font-size: 0.9375rem;"></p>
+
+          <div class="aside-box" style="margin: var(--space-md) 0; padding: var(--space-sm) var(--space-md);">
+            <div class="dossier-meta" style="color: var(--tertiary); font-weight: 600;">HIỆU ỨNG DOMINO NẾU MẮT XÍCH NÀY ĐỨT</div>
+            <p class="caption" id="inspector-impact" style="margin: var(--space-xs) 0 0 0; color: var(--on-surface);"></p>
+          </div>
+
+          <div style="margin-bottom: var(--space-md);">
+            <div class="dossier-meta" style="margin-bottom: var(--space-xs);">KHÁI NIỆM CON TRỰC THUỘC</div>
+            <div id="inspector-children" style="display: flex; flex-wrap: wrap; gap: var(--space-xs);"></div>
+          </div>
+
+          <a id="inspector-jump" href="#sec-threats" class="btn btn-primary" style="text-decoration: none;">Đi tới phần phân tích chi tiết &rarr;</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 01: THREAT MODEL & GOALS ==================== -->
+    <section id="sec-threats" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">01 • Mục tiêu &amp; Kẻ tấn công</span>
+          <span class="dossier-meta">RFC 8446 Appendix E • Mô hình Dolev–Yao</span>
+        </div>
+        <span class="dossier-meta">Ví dụ: Truy cập mua sắm tại quán cà phê</span>
+      </div>
+
+      <h2 class="section-title">Kịch bản Quán Cà phê: TLS Hứa hẹn Gì và Không Hứa hẹn Gì?</h2>
+      <p class="prose-lead">
+        Hình dung một khách hàng ngồi tại quán cà phê truy cập <code>https://example.com/shop</code>. Wi-Fi, router, ISP và mọi chặng mạng trung gian đều có thể do kẻ tấn công kiểm soát (mô hình <strong>Dolev–Yao</strong>: kẻ thù đọc, chặn, sửa, chèn và phát lại mọi gói tin, giả mạo DNS và chuyển hướng <code>http://</code>).
+      </p>
+
+      <!-- Distinction 3 cards -->
+      <div class="grid-3" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <span class="index-num">01 • MÃ HÓA (ENCRYPTION)</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Che giấu nội dung</h3>
+          <p class="caption" style="margin-bottom: 0;">
+            Biến mật khẩu và số thẻ thành bản mã AEAD. Nhưng nếu không xác thực danh tính, bạn đang mã hóa dữ liệu bằng khóa công khai của kẻ tấn công (<code>curl -k</code>, <code>verify=False</code>).
+          </p>
+        </div>
+        <div class="figure-card">
+          <span class="index-num">02 • XÁC THỰC (AUTHN)</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Đúng chủ thể tên miền</h3>
+          <p class="caption" style="margin-bottom: 0;">
+            TLS xác thực máy chủ thực sự giữ khóa riêng tương ứng với chứng thư hợp lệ cho đúng tên miền <code>example.com</code> — nhưng không đảm bảo trang đó lương thiện (trang lừa đảo vẫn có thể xin chứng thư DV hợp lệ).
+          </p>
+        </div>
+        <div class="figure-card">
+          <span class="index-num">03 • PHÂN QUYỀN (AUTHZ)</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Ngoài phạm vi TLS</h3>
+          <p class="caption" style="margin-bottom: 0;">
+            TLS cho biết <em>bạn đang nói chuyện với ai</em> qua một đường ống bảo vệ, nhưng tuyệt đối không quyết định <em>bên đó được phép làm gì</em> (đó là việc của OAuth, JWT, chính sách ứng dụng).
+          </p>
+        </div>
+      </div>
+
+      <!-- G1-G7 vs Non-goals -->
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="tag tag-pine">ĐƯỢC BẢO ĐẢM</span>
+            <span class="dossier-meta">7 Mục tiêu Kênh an toàn (G1–G7)</span>
+          </div>
+          <div style="display: grid; gap: var(--space-sm);">
+            <div><span class="index-num">G1</span> <strong>Bí mật (Confidentiality):</strong> Chỉ hai đầu cuối đọc được dữ liệu ứng dụng.</div>
+            <div><span class="index-num">G2</span> <strong>Toàn vẹn (Integrity):</strong> Mọi thay đổi, đảo thứ tự, đánh rơi hay phát lại bản ghi đều bị phát hiện và ngắt kết nối.</div>
+            <div><span class="index-num">G3</span> <strong>Xác thực máy chủ (Server Auth):</strong> Client chắc chắn đang giao tiếp với chủ sở hữu khóa chứng nhận cho đúng tên miền đã hỏi.</div>
+            <div><span class="index-num">G4</span> <strong>Xác thực máy khách (tùy chọn):</strong> Chiều ngược lại cho client — chính là mTLS cho dịch vụ nội bộ.</div>
+            <div><span class="index-num">G5</span> <strong>Bí mật chuyển tiếp (Forward Secrecy):</strong> Kẻ thù đánh cắp khóa riêng dài hạn của server hôm sau cũng không giải mã được lưu lượng đã ghi hôm nay.</div>
+            <div><span class="index-num">G6</span> <strong>Chống hạ cấp (Downgrade Resistance):</strong> Kẻ tấn công không thể ép hai bên dùng phiên bản hoặc bộ mã yếu hơn mức cả hai cùng hỗ trợ.</div>
+            <div><span class="index-num">G7</span> <strong>Tách biệt khóa (Key Separation):</strong> Mỗi chiều truyền, mỗi pha (handshake/app) và mỗi phiên dùng bộ khóa riêng biệt.</div>
+          </div>
+        </div>
+
+        <div class="aside-box">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="tag tag-red">NGOÀI PHẠM VI</span>
+            <span class="dossier-meta">5 Điều TLS không bảo vệ</span>
+          </div>
+          <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: var(--space-sm);">
+            <li><strong>An toàn thiết bị đầu cuối:</strong> Máy chủ bị hack hoặc trình duyệt dính mã độc vẫn đọc được dữ liệu trước khi mã hóa.</li>
+            <li><strong>Ẩn siêu dữ liệu (Metadata):</strong> Địa chỉ IP, thời điểm, kích thước gói tin và tên máy chủ (<strong>SNI</strong>) vẫn lộ nếu không bật Encrypted Client Hello (ECH).</li>
+            <li><strong>Phân quyền (Authorization):</strong> Không kiểm soát quyền truy cập API bên trong đường ống.</li>
+            <li><strong>Chống chối bỏ (Non-repudiation):</strong> Khóa AEAD đối xứng dùng chung không chứng minh được với bên thứ ba ai đã gửi dữ liệu.</li>
+            <li><strong>CA tin cậy cấp nhầm:</strong> Nếu một CA trong trust store bị xâm nhập và ký bậy, Certificate Transparency (CT) chỉ giúp <em>phát hiện</em> chứ không tự động ngăn chặn tức thời.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Threat Matrix T1-T10 -->
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">MA TRẬN T1–T10</span>
+            <span class="dossier-meta">Mối đe dọa &rarr; Cơ chế kiểm soát &rarr; Cách kiểm chứng</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="tf-all" onclick="filterThreats('all')">Tất cả (10)</button>
+            <button type="button" class="btn" id="tf-crypto" onclick="filterThreats('crypto')">Nghe lén &amp; Hậu lượng tử</button>
+            <button type="button" class="btn" id="tf-identity" onclick="filterThreats('identity')">Giả mạo Danh tính</button>
+            <button type="button" class="btn" id="tf-protocol" onclick="filterThreats('protocol')">Hạ cấp &amp; Chuyển hướng</button>
+            <button type="button" class="btn" id="tf-ops" onclick="filterThreats('ops')">Vận hành &amp; Hết hạn</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="border: none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Mối đe dọa thực tế</th>
+                <th>Cơ chế kiểm soát trong TLS / HTTPS</th>
+                <th>Phép thử chứng minh</th>
+              </tr>
+            </thead>
+            <tbody id="threat-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: PROTOCOL, HANDSHAKE, HKDF, CIPHERS ==================== -->
+    <section id="sec-protocol" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">02 • Kiến trúc Giao thức</span>
+          <span class="dossier-meta">Lịch sử 25 năm • Handshake 1.2 vs 1.3 • HKDF &amp; AEAD • PQC</span>
+        </div>
+        <span class="dossier-meta">RFC 5246 &rarr; RFC 8446</span>
+      </div>
+
+      <h2 class="section-title">Bên trong Động cơ TLS: Từ Lịch sử Tấn công đến Handshake 1-RTT &amp; Khóa Lai Hậu lượng tử</h2>
+      <p class="prose-lead">
+        TLS nằm giữa TCP và giao thức ứng dụng (HTTP/1.1, HTTP/2 qua phần mở rộng <strong>ALPN</strong>; hoặc nằm gọn trong QUIC/UDP với HTTP/3), gồm 3 giao thức con: <strong>Handshake</strong> (thỏa thuận &amp; dẫn xuất khóa), <strong>Record</strong> (phân mảnh, đóng gói AEAD với số thứ tự), và <strong>Alert</strong> (báo lỗi như <code>handshake_failure=40</code>, <code>unknown_ca=48</code>, <code>protocol_version=70</code>).
+      </p>
+
+      <!-- 25-year attack lessons -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+          <span class="index-num">TIẾN HÓA 1995–2026</span>
+          <span class="dossier-meta">Vì sao SSL 2/3, TLS 1.0/1.1 bị khai tử (RFC 8996) và TLS 1.3 ra đời</span>
+        </div>
+        <div class="card-grid">
+          <div class="aside-box" style="border-top-color: var(--error);">
+            <span class="tag tag-red">BEAST • Lucky13 • POODLE</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0;">
+              <strong>Nguyên nhân:</strong> Chế độ CBC, MAC-then-Encrypt, IV dự đoán được và Padding Oracle.<br>
+              <strong>TLS 1.3 khắc phục:</strong> Chỉ cho phép <strong>AEAD</strong> (AES-GCM, ChaCha20-Poly1305, CCM); loại bỏ hoàn toàn CBC.
+            </p>
+          </div>
+          <div class="aside-box" style="border-top-color: var(--data-2);">
+            <span class="tag">FREAK • Logjam</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0;">
+              <strong>Nguyên nhân:</strong> Kẻ tấn công ép hạ cấp xuống tham số Diffie-Hellman yếu / chuẩn xuất khẩu.<br>
+              <strong>TLS 1.3 khắc phục:</strong> Xóa bộ mã xuất khẩu, chỉ dùng nhóm chuẩn định danh (named groups) và ký toàn bộ transcript.
+            </p>
+          </div>
+          <div class="aside-box" style="border-top-color: var(--error);">
+            <span class="tag tag-red">ROBOT • DROWN</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0;">
+              <strong>Nguyên nhân:</strong> Trao đổi khóa bằng RSA tĩnh (PKCS#1 v1.5 oracle), không có Forward Secrecy.<br>
+              <strong>TLS 1.3 khắc phục:</strong> Loại bỏ hoàn toàn RSA key transport; bắt buộc dùng <strong>(EC)DHE hoặc KEM</strong>.
+            </p>
+          </div>
+          <div class="aside-box" style="border-top-color: var(--secondary);">
+            <span class="tag tag-slate">CRIME &amp; Renegotiation</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0;">
+              <strong>Nguyên nhân:</strong> Nén dữ liệu tầng TLS làm lộ bí mật qua độ dài bản mã; tái thương lượng không ràng buộc transcript.<br>
+              <strong>TLS 1.3 khắc phục:</strong> Gỡ bỏ nén TLS và gỡ bỏ cơ chế renegotiation (TLS 1.2 vá bằng EMS RFC 7627).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Handshake Stepper -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">MÔ PHỎNG TƯƠNG TÁC</span>
+            <span class="dossier-meta">So sánh luồng bắt tay TLS 1.2 (2-RTT) vs TLS 1.3 (1-RTT)</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="hs-mode-13" onclick="setHandshakeMode('13')">TLS 1.3 (1-RTT • Khuyên dùng)</button>
+            <button type="button" class="btn" id="hs-mode-12" onclick="setHandshakeMode('12')">TLS 1.2 ECDHE (2-RTT)</button>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div>
+            <div class="btn-row" style="margin-bottom: var(--space-sm); justify-content: space-between;">
+              <div class="btn-row">
+                <button type="button" class="btn" id="hs-prev" onclick="stepHandshake(-1)">&larr; Bước trước</button>
+                <button type="button" class="btn btn-primary" id="hs-next" onclick="stepHandshake(1)">Bước tiếp &rarr;</button>
+                <button type="button" class="btn" onclick="resetHandshake()">Từ đầu</button>
+              </div>
+              <span class="dossier-meta" id="hs-step-counter">Bước 1 / 6</span>
+            </div>
+            <div id="hs-timeline" style="display: grid; gap: var(--space-xs);"></div>
+          </div>
+
+          <div class="aside-box" id="hs-detail-panel" aria-live="polite">
+            <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+              <span class="tag" id="hs-detail-direction">CLIENT &rarr; SERVER</span>
+              <span class="dossier-meta" id="hs-detail-crypto">Bản rõ (Cleartext)</span>
+            </div>
+            <h3 class="subhead" id="hs-detail-title">ClientHello</h3>
+            <p class="caption" id="hs-detail-desc" style="color: var(--on-surface); font-size: 0.9375rem;"></p>
+            <div style="margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--outline-variant);">
+              <span class="dossier-meta" style="color: var(--secondary); font-weight: 600;">Ý NGHĨA BẢO MẬT</span>
+              <p class="caption" id="hs-detail-why" style="margin: var(--space-xs) 0 0 0; color: var(--on-surface);"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table TLS 1.2 vs TLS 1.3 -->
+      <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí kỹ thuật</th>
+              <th>TLS 1.2 (RFC 5246 — Tạm chấp nhận với AEAD+ECDHE)</th>
+              <th>TLS 1.3 (RFC 8446 — Tiêu chuẩn ưu tiên)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Độ trễ tới dữ liệu đầu tiên</strong></td>
+              <td>2 vòng khứ hồi (<strong>2-RTT</strong>)</td>
+              <td>1 vòng khứ hồi (<strong>1-RTT</strong>); tùy chọn 0-RTT (có rủi ro replay)</td>
+            </tr>
+            <tr>
+              <td><strong>Trao đổi khóa (Key Exchange)</strong></td>
+              <td>RSA transport (kém), DHE, ECDHE — ghi trực tiếp trong cipher suite</td>
+              <td>Chỉ còn <strong>(EC)DHE hoặc KEM</strong> qua <code>supported_groups / key_share</code> (+ PSK), luôn tạm thời (ephemeral)</td>
+            </tr>
+            <tr>
+              <td><strong>Cấu trúc Cipher Suite</strong></td>
+              <td>Gồm đủ 4 phần: Kex + Auth + Cipher + Hash</td>
+              <td>Chỉ còn <strong>AEAD + Hash</strong> (5 bộ mã chuẩn, tách rời Kex và Chữ ký)</td>
+            </tr>
+            <tr>
+              <td><strong>Chứng thư máy chủ (Certificate)</strong></td>
+              <td>Truyền <strong>dạng rõ (clear text)</strong> — ai nghe lén cũng đọc được danh tính</td>
+              <td><strong>Được mã hóa</strong> dưới khóa handshake (<code>c_hs_traffic / s_hs_traffic</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Phạm vi chữ ký máy chủ</strong></td>
+              <td>Chỉ ký <code>randoms + ECDHE share</code></td>
+              <td>Ký <strong>toàn bộ transcript</strong> (<code>CertificateVerify</code>) — chống hạ cấp triệt để</td>
+            </tr>
+            <tr>
+              <td><strong>Dẫn xuất khóa &amp; Hạ cấp</strong></td>
+              <td>TLS PRF; bảo vệ hạ cấp bằng Finished MAC + <code>TLS_FALLBACK_SCSV</code></td>
+              <td><strong>HKDF</strong> tách khóa rõ ràng; ký toàn bộ transcript + chuỗi báo hiệu <code>DOWNGRD</code> trong <code>ServerHello.random</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- HKDF Key Schedule + Record Layer + PQC -->
+      <div class="grid-asymmetric-rev" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">HKDF KEY SCHEDULE</span>
+            <span class="dossier-meta">Một bí mật đầu vào &rarr; nhiều khóa tách biệt</span>
+          </div>
+          <svg viewBox="0 0 470 320" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;" role="img" aria-label="Sơ đồ dẫn xuất khóa HKDF trong TLS 1.3">
+            <defs>
+              <marker id="hkdf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)" />
+              </marker>
+            </defs>
+            <!-- Stage 1 -->
+            <rect x="10" y="16" width="130" height="44" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)" />
+            <text x="75" y="34" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0 hoặc PSK</text>
+            <text x="75" y="50" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--on-surface)">Early Secret</text>
+            <line x1="140" y1="38" x2="215" y2="38" stroke="var(--secondary)" stroke-width="1.5" marker-end="url(#hkdf-arr)" />
+            <rect x="220" y="18" width="235" height="40" rx="4" fill="var(--tint-gold)" stroke="var(--data-2)" />
+            <text x="337" y="35" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface)">c_e_traffic (0-RTT), binder_key</text>
+            <text x="337" y="50" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--tertiary)">Rủi ro replay — tắt mặc định</text>
+
+            <!-- Arrow down 1 -->
+            <line x1="75" y1="60" x2="75" y2="112" stroke="var(--secondary)" stroke-width="1.5" marker-end="url(#hkdf-arr)" />
+            <text x="84" y="88" font-family="var(--font-label)" font-size="9.5" fill="var(--secondary)">+ (EC)DHE / ML-KEM</text>
+
+            <!-- Stage 2 -->
+            <rect x="10" y="116" width="130" height="48" rx="4" fill="var(--tint-slate)" stroke="var(--secondary)" stroke-width="1.5" />
+            <text x="75" y="136" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--secondary)">+ H(Client..ServerHello)</text>
+            <text x="75" y="154" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--on-surface)">Handshake Secret</text>
+            <line x1="140" y1="140" x2="215" y2="140" stroke="var(--secondary)" stroke-width="1.5" marker-end="url(#hkdf-arr)" />
+            <rect x="220" y="116" width="235" height="48" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" />
+            <text x="337" y="136" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--secondary)">c_hs_traffic &amp; s_hs_traffic</text>
+            <text x="337" y="153" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Mã hóa Certificate, Verify, Finished</text>
+
+            <!-- Arrow down 2 -->
+            <line x1="75" y1="164" x2="75" y2="216" stroke="var(--secondary)" stroke-width="1.5" marker-end="url(#hkdf-arr)" />
+            <text x="84" y="192" font-family="var(--font-label)" font-size="9.5" fill="var(--secondary)">+ H(...server Finished)</text>
+
+            <!-- Stage 3 -->
+            <rect x="10" y="220" width="130" height="48" rx="4" fill="var(--tint-pine)" stroke="var(--positive)" stroke-width="1.5" />
+            <text x="75" y="240" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--positive)">Derive + 0</text>
+            <text x="75" y="258" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--on-surface)">Master Secret</text>
+            <line x1="140" y1="244" x2="215" y2="244" stroke="var(--positive)" stroke-width="1.5" marker-end="url(#hkdf-arr)" />
+            <rect x="220" y="218" width="235" height="54" rx="4" fill="var(--surface-container-low)" stroke="var(--positive)" />
+            <text x="337" y="236" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--positive)">c_ap_traffic &amp; s_ap_traffic</text>
+            <text x="337" y="251" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface)">Dữ liệu ứng dụng 2 chiều (G7)</text>
+            <text x="337" y="265" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">+ exporter_master &amp; resumption</text>
+
+            <text x="10" y="302" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Mỗi khóa phụ thuộc H(transcript): sửa 1 bit thông điệp trước sẽ làm hỏng toàn bộ khóa và tag Finished.</text>
+          </svg>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="figure-card">
+            <span class="index-num">RECORD LAYER • AEAD</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Số thứ tự ẩn chống đảo/phát lại gói tin</h3>
+            <p class="caption" style="color: var(--on-surface); margin-bottom: var(--space-xs);">
+              Mỗi bản ghi ứng dụng tạo nonce bằng <code>nonce = iv &oplus; pad96(seq)</code> với bộ đếm 64-bit <code>seq</code> riêng cho mỗi chiều (không bao giờ gửi lên dây và không lặp lại). Nếu kẻ tấn công đánh rơi, đảo thứ tự hoặc phát lại một bản ghi, <code>seq</code> của bên nhận lệch &rarr; thẻ xác thực AEAD sai &rarr; báo lỗi <code>bad_record_mac (20)</code> và đóng kết nối ngay lập tức.
+            </p>
+            <p class="caption" style="margin-bottom: 0;">
+              <strong>Ẩn kiểu nội dung:</strong> Cờ loại bản ghi thật (<code>real type</code>) và byte đệm 0 tùy chọn nằm <em>bên trong</em> phần mã hóa; phần header ngoài luôn giả dạng là "application data" (<code>type 23</code>, <code>0x0303</code>) đóng vai trò là <code>AAD</code>.
+            </p>
+          </div>
+
+          <div class="aside-box">
+            <span class="tag">HẬU LƯỢNG TỬ LAI • X25519MLKEM768 (0x11EC)</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Vì sao Web công khai nâng cấp Trao đổi khóa trước Chữ ký?</h3>
+            <p class="caption" style="color: var(--on-surface); margin-bottom: 0;">
+              <strong>Thu thập hôm nay, giải mã tương lai (T10):</strong> Lưu lượng mạng ghi trộm hôm nay có thể bị máy tính lượng tử giải mã trong tương lai — do đó <em>trao đổi khóa</em> phải an toàn hậu lượng tử ngay bây giờ bằng nhóm lai <code>X25519MLKEM768</code> (kết hợp ECDHE X25519 và ML-KEM-768; an toàn miễn là 1 trong 2 thuật toán chưa bị bẻ). Ngược lại, <em>chữ ký xác thực</em> chỉ cần an toàn tại thời điểm bắt tay (nên Web công khai vẫn dùng ECDSA P-256 trong khi chờ CA/Browser Forum cấp phát ML-DSA).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Cipher Suite Decoder -->
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">BỘ GIẢI MÃ CIPHER SUITE</span>
+            <span class="dossier-meta">Chọn một bộ mã hóa để phân tích thành phần &amp; phán quyết chính sách</span>
+          </div>
+        </div>
+        <div class="btn-row" id="cipher-buttons" style="margin-bottom: var(--space-md);"></div>
+        <div id="cipher-output" class="aside-box" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: X.509 & VALIDATION ==================== -->
+    <section id="sec-pki" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">03 • Chứng thư &amp; Chuỗi Tin cậy</span>
+          <span class="dossier-meta">X.509 PKIX • RFC 9525 SAN • CRL vs OCSP (2026)</span>
+        </div>
+        <span class="dossier-meta">OpenSSL verify &amp; SSL_set1_host()</span>
+      </div>
+
+      <h2 class="section-title">Chuỗi Chứng thư X.509 &amp; Thuật toán Xác thực 9 Bước</h2>
+      <p class="prose-lead">
+        Chứng thư hợp lệ phải tạo được đường dẫn từ <strong>Root CA có sẵn trong Trust Store của Client</strong> đi qua Intermediate CA tới chứng thư <strong>Leaf</strong> của máy chủ. Máy chủ bắt buộc phải gửi <code>fullchain.pem</code> (Leaf + Intermediate) — thiếu Intermediate sẽ khiến <code>curl</code>, Python hay ứng dụng C++ báo lỗi <code>verify 20 / 21</code>.
+      </p>
+
+      <!-- Chain Diagram + 9 steps -->
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">PHÂN CÔNG VAI TRÒ</span>
+            <span class="dossier-meta">Server gửi gì vs Client giữ gì</span>
+          </div>
+          <svg viewBox="0 0 540 240" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;" role="img" aria-label="Chuỗi chứng thư Leaf, Intermediate và Root CA">
+            <defs>
+              <marker id="pki-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)" />
+              </marker>
+            </defs>
+            <!-- Server sends box -->
+            <rect x="10" y="14" width="335" height="162" rx="6" fill="var(--tint-slate)" stroke="var(--secondary)" stroke-dasharray="5 3" />
+            <text x="22" y="34" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--secondary)">MÁY CHỦ GỬI TRONG HANDSHAKE (fullchain.pem)</text>
+
+            <rect x="22" y="48" width="142" height="114" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" />
+            <text x="32" y="68" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">LEAF (End-entity)</text>
+            <text x="32" y="88" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">SAN: example.com</text>
+            <text x="32" y="106" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">EKU: serverAuth</text>
+            <text x="32" y="124" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">CA:FALSE • 45–90d</text>
+            <text x="32" y="144" font-family="var(--font-label)" font-size="9.5" fill="var(--positive)">Chứa khóa công khai</text>
+
+            <rect x="188" y="48" width="144" height="114" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" />
+            <text x="198" y="68" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">INTERMEDIATE CA</text>
+            <text x="198" y="88" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">Let's Encrypt E/R</text>
+            <text x="198" y="106" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">CA:TRUE, pathlen:0</text>
+            <text x="198" y="124" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Truyền dạng untrusted</text>
+            <text x="198" y="144" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">Đóng vai trò cầu nối</text>
+
+            <line x1="188" y1="105" x2="168" y2="105" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#pki-arr)" />
+
+            <!-- Client trust store -->
+            <rect x="366" y="14" width="164" height="162" rx="6" fill="var(--tint-pine)" stroke="var(--positive)" stroke-width="1.5" />
+            <text x="378" y="34" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--positive)">KHO TIN CẬY CLIENT</text>
+            <rect x="378" y="48" width="140" height="114" rx="4" fill="var(--surface-container-low)" stroke="var(--positive)" />
+            <text x="388" y="68" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--positive)">ROOT CA (Neo tin cậy)</text>
+            <text x="388" y="88" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">ISRG Root X1 / X2</text>
+            <text x="388" y="106" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Tự ký (Self-signed)</text>
+            <text x="388" y="124" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Sẵn trong OS / Chrome</text>
+            <text x="388" y="144" font-family="var(--font-label)" font-size="9.5" fill="var(--error)">Server không cần gửi</text>
+
+            <line x1="378" y1="105" x2="336" y2="105" stroke="var(--positive)" stroke-width="1.6" marker-end="url(#pki-arr)" />
+
+            <text x="10" y="204" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">Công thức: AuthC(S, n) &lArr; Path(TC &rarr; leaf) &and; Fresh &and; EKU_sa &and; n &isin; SAN(leaf) &and; &not;Revoked &and; Proves(S, sk_leaf)</text>
+            <text x="10" y="224" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Lưu ý: Intermediate được nạp với tư cách untrusted; nó chỉ được tin khi có chữ ký hợp lệ nối tới Root CA.</text>
+          </svg>
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">THUẬT TOÁN 9 BƯỚC</span>
+            <span class="dossier-meta">Kiểm tra bắt buộc phía Client</span>
+          </div>
+          <ol style="margin: 0; padding-left: 1.35rem; display: grid; gap: 0.45rem; font-size: 0.92rem;">
+            <li><strong>Xây dựng đường dẫn:</strong> Nối Leaf &rarr; Intermediate(s) &rarr; Root trong kho tin cậy cục bộ.</li>
+            <li><strong>Xác minh chữ ký:</strong> Kiểm tra chữ ký số của từng mắt xích bằng khóa công khai của tổ chức cấp phát.</li>
+            <li><strong>Hiệu lực thời gian:</strong> Đảm bảo <code>notBefore &le; hiện tại &le; notAfter</code> cho toàn bộ chuỗi.</li>
+            <li><strong>Ràng buộc CA:</strong> Chứng thư cấp trên phải có <code>CA:TRUE</code>, <code>keyCertSign</code>, đúng giới hạn <code>pathlen</code> và <code>nameConstraints</code>.</li>
+            <li><strong>Mục đích sử dụng:</strong> Chứng thư Leaf phải chứa EKU <code>serverAuth</code>.</li>
+            <li><strong>Khớp tên máy chủ (RFC 9525):</strong> Tên miền yêu cầu phải khớp một mục <code>dNSName</code> trong <strong>SAN</strong> (bỏ qua <code>CN</code>).</li>
+            <li><strong>Trạng thái thu hồi:</strong> Không nằm trong danh sách CRL hoặc kiểm tra qua CRLite / CRLSets / OCSP.</li>
+            <li><strong>Minh bạch chứng thư (CT):</strong> Leaf mang đủ dấu thời gian SCT (RFC 6962) chứng tỏ đã ghi log công khai.</li>
+            <li><strong>Chứng minh sở hữu khóa:</strong> Chữ ký <code>CertificateVerify</code> bằng khóa riêng <code>sk<sub>leaf</sub></code> khớp toàn bộ transcript.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Interactive Hostname Matching Sandbox (RFC 9525) -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">PHÒNG THỬ NGHIỆM RFC 9525</span>
+            <span class="dossier-meta">Quy tắc so khớp tên máy chủ với SAN</span>
+          </div>
+          <span class="tag tag-red">Bẫy C++: OpenSSL không tự kiểm tra nếu thiếu SSL_set1_host()</span>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div>
+            <p class="caption" style="margin-top: 0;">
+              Chọn một trường hợp mẫu hoặc tự nhập tên máy chủ yêu cầu và mẫu SAN để kiểm tra quy tắc RFC 9525:
+            </p>
+            <div class="btn-row" style="margin-bottom: var(--space-md);">
+              <button type="button" class="btn" onclick="loadSanCase('lab.example.net', 'DNS:lab.example.net')">Khớp chính xác</button>
+              <button type="button" class="btn" onclick="loadSanCase('LAB.Example.NET', 'DNS:lab.example.net')">Không phân biệt hoa/thường</button>
+              <button type="button" class="btn" onclick="loadSanCase('www.example.net', 'DNS:*.example.net')">Wildcard hợp lệ</button>
+              <button type="button" class="btn" onclick="loadSanCase('a.b.example.net', 'DNS:*.example.net')">Wildcard đa tầng (Lỗi)</button>
+              <button type="button" class="btn" onclick="loadSanCase('example.net', 'DNS:*.example.net')">Apex domain (Lỗi)</button>
+              <button type="button" class="btn" onclick="loadSanCase('lab.example.net', 'only CN=lab.example.net')">Chỉ có CN (Lỗi)</button>
+              <button type="button" class="btn" onclick="loadSanCase('203.0.113.7', 'IP:203.0.113.7')">IP SAN</button>
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="san-asked">Tên máy chủ Client yêu cầu (Asked for)</label>
+                <input id="san-asked" class="field-input mono" type="text" value="a.b.example.net" oninput="evaluateSanMatch()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="san-entry">Mục trong chứng thư (SAN / CN)</label>
+                <input id="san-entry" class="field-input mono" type="text" value="DNS:*.example.net" oninput="evaluateSanMatch()">
+              </div>
+            </div>
+          </div>
+
+          <div class="aside-box" id="san-result-box" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Revocation 2026 & OpenSSL Verify Codes -->
+      <div class="grid-2">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">THU HỒI CHỨNG THƯ 2026</span>
+            <span class="dossier-meta">Sự thoái trào của OCSP &amp; Sự trở lại của CRL</span>
+          </div>
+          <p class="caption" style="color: var(--on-surface);">
+            Từ tháng 5–8/2025, <strong>Let's Encrypt đã gỡ bỏ URL OCSP và tắt dịch vụ OCSP</strong> (làm <code>ssl_stapling on</code> trên NGINX không còn tác dụng với chứng thư Let's Encrypt), vì OCSP làm lộ lịch sử duyệt web về CA và trình duyệt thường chọn soft-fail khi nghẽn mạng.
+          </p>
+          <ul class="caption" style="color: var(--on-surface); padding-left: 1.2rem; margin-bottom: 0;">
+            <li><strong>CRL (RFC 5280):</strong> Danh sách số sê-ri bị thu hồi có chữ ký CA, tải về qua <code>crlDistributionPoints</code>.</li>
+            <li><strong>Phía trình duyệt:</strong> Nén dữ liệu CRL thành bộ lọc siêu gọn — <strong>CRLite</strong> (Firefox) và <strong>CRLSets</strong> (Chrome).</li>
+            <li><strong>Vòng đời siêu ngắn:</strong> Chứng thư chỉ sống 6 ngày (profile <code>shortlived</code>) hoặc 45 ngày (<code>tlsserver</code>) giúp giảm hẳn nhu cầu thu hồi, đồng thời bắt buộc phải tự động hóa gia hạn (ACME).</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã Verify</th>
+                <th>Ý nghĩa OpenSSL</th>
+                <th>Nguyên nhân thường gặp</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>2 / 20 / 21</code></td><td>Không tìm thấy tổ chức cấp phát</td><td>Server gửi thiếu Intermediate (dùng <code>cert.pem</code> thay vì <code>fullchain.pem</code>) hoặc chứng thư staging (CA giả).</td></tr>
+              <tr><td><code>10</code></td><td>Chứng thư hết hạn</td><td>Tác vụ gia hạn ACME bị hỏng hoặc đồng hồ hệ thống sai lệch.</td></tr>
+              <tr><td><code>18 / 19</code></td><td>Tự ký (Self-signed)</td><td>Chứng thư tự ký ở Leaf (18) hoặc Root tự ký trong chuỗi chưa có trong Trust Store (19).</td></tr>
+              <tr><td><code>26</code></td><td>Sai mục đích (Unsuitable purpose)</td><td>Thiếu EKU <code>serverAuth</code> (hoặc mang nhầm client cert làm server cert).</td></tr>
+              <tr><td><code>62</code></td><td>Lệch tên máy chủ (Hostname mismatch)</td><td>Tên miền không nằm trong SAN hoặc cấu hình sai virtual host / SNI.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: ACME, NGINX/APACHE, HSTS ==================== -->
+    <section id="sec-ops" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">04 • Vận hành HTTPS Thực tế</span>
+          <span class="dossier-meta">ACME RFC 8555 • NGINX &amp; Apache 2.4 • HSTS &amp; SSL Stripping</span>
+        </div>
+        <span class="dossier-meta">Chứng thư công khai tin cậy</span>
+      </div>
+
+      <h2 class="section-title">Cấp phát Tự động qua ACME, Cấu hình Web Server &amp; Phòng chống SSL Stripping</h2>
+      <p class="prose-lead">
+        Hầu hết sự cố HTTPS ngoài thực tế không đến từ việc phá vỡ toán học mật mã mà từ <strong>lỗi vận hành</strong> (hết hạn chứng thư, gửi thiếu chuỗi, rò rỉ cấu hình chuyển tiếp). Giao thức <strong>ACME (RFC 8555)</strong> tự động hóa việc chứng minh quyền kiểm soát tên miền (DV — Domain Validation) thông qua <strong>2 cặp khóa tách biệt</strong>: <em>Account key</em> ký các yêu cầu ACME và <em>Certificate key</em> nằm trong CSR để phục vụ TLS.
+      </p>
+
+      <!-- ACME Challenge Table -->
+      <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+        <table>
+          <thead>
+            <tr>
+              <th>Thử thách ACME</th>
+              <th>Bằng chứng xác thực</th>
+              <th>Yêu cầu hạ tầng</th>
+              <th>Khi nào sử dụng?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>http-01</code></td>
+              <td>Tệp token tại <code>/.well-known/acme-challenge/&lt;token&gt;</code></td>
+              <td>Mở cổng 80 công khai; <strong>không cấp được wildcard (*)</strong></td>
+              <td>Web server tiêu chuẩn có IP công khai (NGINX/Apache dùng <code>--webroot</code>).</td>
+            </tr>
+            <tr>
+              <td><code>dns-01</code></td>
+              <td>Bản ghi DNS TXT <code>_acme-challenge.&lt;tên&gt;</code></td>
+              <td>API cập nhật DNS (hoặc thêm tay)</td>
+              <td>Cấp chứng thư wildcard <code>*.domain</code>, mạng nội bộ hoặc cổng 80 bị chặn.</td>
+            </tr>
+            <tr>
+              <td><code>tls-alpn-01</code></td>
+              <td>Chứng thư đặc biệt trên cổng 443 với ALPN <code>acme-tls/1</code> (RFC 8737)</td>
+              <td>Toàn quyền kiểm soát cổng 443</td>
+              <td>Proxy ngược chỉ mở cổng 443 mà không mở cổng 80.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive NGINX Hardening Inspector + Apache Mapping -->
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">THANH TRA CẤU HÌNH NGINX</span>
+            <span class="dossier-meta">Bấm vào từng dòng chỉ thị để xem mối đe dọa được chặn</span>
+          </div>
+          <div class="code-block" id="nginx-code-list">
+            <button type="button" class="directive-btn is-active" onclick="selectDirective('cert')">ssl_certificate /etc/letsencrypt/live/lab/fullchain.pem;</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('proto')">ssl_protocols TLSv1.2 TLSv1.3;</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('curve')">ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('cipher')">ssl_ciphers ECDHE-...-GCM-SHA256:...:CHACHA20-POLY1305;</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('tickets')">ssl_session_tickets off; ssl_early_data off;</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('acme')">location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; }</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('redirect')">location / { return 301 https://$host$request_uri; }</button>
+            <button type="button" class="directive-btn" onclick="selectDirective('hsts')">add_header Strict-Transport-Security "max-age=63072000" always;</button>
+          </div>
+        </div>
+
+        <div class="aside-box" id="directive-detail" aria-live="polite">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="tag tag-slate" id="dir-tag">CHUỖI CHỨNG THƯ • C2</span>
+            <span class="dossier-meta" id="dir-apache">Apache: SSLCertificateFile fullchain.pem</span>
+          </div>
+          <h3 class="subhead" id="dir-title">Gửi đầy đủ Leaf + Intermediate trong fullchain.pem</h3>
+          <p class="caption" id="dir-body" style="color: var(--on-surface); font-size: 0.9375rem;"></p>
+        </div>
+      </div>
+
+      <!-- NGINX vs Apache Table & SSL Stripping Diagram -->
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chính sách Bảo mật</th>
+                <th>NGINX (ngx_http_ssl_module)</th>
+                <th>Apache 2.4 (mod_ssl)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Chuỗi + Khóa riêng</td><td><code>ssl_certificate</code> / <code>ssl_certificate_key</code></td><td><code>SSLCertificateFile</code> / <code>SSLCertificateKeyFile</code></td></tr>
+              <tr><td>Phiên bản giao thức</td><td><code>ssl_protocols TLSv1.2 TLSv1.3</code></td><td><code>SSLProtocol -all +TLSv1.2 +TLSv1.3</code></td></tr>
+              <tr><td>Nhóm trao đổi khóa</td><td><code>ssl_ecdh_curve X25519MLKEM768:...</code></td><td><code>SSLOpenSSLConfCmd Groups ...</code></td></tr>
+              <tr><td>Vé phiên (Tickets)</td><td><code>ssl_session_tickets off</code></td><td><code>SSLSessionTickets off</code></td></tr>
+              <tr><td>Kiểm tra &amp; Tải lại</td><td><code>nginx -t; systemctl reload nginx</code></td><td><code>apache2ctl configtest; systemctl reload apache2</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">CHỐNG SSL STRIPPING (T5)</span>
+            <span class="dossier-meta">Vai trò của 301 + HSTS</span>
+          </div>
+          <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;" role="img" aria-label="Cơ chế HSTS chặn tấn công SSL Stripping bằng chuyển hướng nội bộ 307">
+            <rect x="8" y="10" width="444" height="72" rx="4" fill="var(--tint-red)" stroke="var(--error)" />
+            <text x="20" y="30" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--error)">CHƯA CÓ HSTS (Lỗ hổng ở kết nối đầu tiên)</text>
+            <text x="20" y="50" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface)">Browser (gõ tên miền) &rarr; HTTP cổng 80 &rarr; Kẻ tấn công chặn lại, giữ nạn nhân ở HTTP thuần</text>
+            <text x="20" y="68" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">trong khi kẻ tấn công tự mở kết nối HTTPS lên máy chủ thật.</text>
+
+            <rect x="8" y="96" width="444" height="84" rx="4" fill="var(--tint-pine)" stroke="var(--positive)" />
+            <text x="20" y="116" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--positive)">ĐÃ LƯU CACHE HSTS (max-age=63072000; includeSubDomains; preload)</text>
+            <text x="20" y="136" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface)">Browser tự thực hiện chuyển hướng nội bộ 307 &rarr; HTTPS trước khi 1 byte nào rời khỏi máy.</text>
+            <text x="20" y="154" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Đồng thời cấm người dùng bấm "Bỏ qua cảnh báo chứng thư". Lưu ý: triển khai thử max-age=300 trước khi tăng lên 2 năm; preload bảo vệ cả lần truy cập đầu tiên nhưng rất khó hoàn tác.</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: OBSERVATION, DIAGNOSTICS & NEGATIVE TESTING ==================== -->
+    <section id="sec-testing" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">05 • Quan sát &amp; Kiểm thử Phủ định</span>
+          <span class="dossier-meta">Wireshark • Cây Chẩn đoán • F1–F10 &amp; C1–C11</span>
+        </div>
+        <span class="dossier-meta">Ổ khóa xanh chỉ chứng minh happy path</span>
+      </div>
+
+      <h2 class="section-title">Chứng minh Độ tin cậy: Quan sát Trên dây, Chẩn đoán Lỗi &amp; Phá thử Có chủ đích (F1–F10)</h2>
+      <p class="prose-lead">
+        Một biểu tượng ổ khóa màu xanh chỉ cho thấy đường đi thuận lợi hoạt động. Để biến giả định thành bằng chứng kỹ thuật, người vận hành phải vừa giải mã quan sát lưu lượng (bằng <code>SSLKEYLOGFILE</code> trong phòng lab, tuyệt đối không bật trên production), vừa cố ý tiêm lỗi <strong>F1–F10</strong> để chứng minh hệ thống từ chối đúng cách.
+      </p>
+
+      <!-- Wire visibility & Interactive Diagnostic Tree -->
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">CÂY CHẨN ĐOÁN TƯƠNG TÁC</span>
+            <span class="dossier-meta">Tại sao kết nối HTTPS thất bại?</span>
+          </div>
+          <p class="caption" style="margin-top: 0;">Chọn triệu chứng bạn quan sát được khi kiểm thử để truy tìm nguyên nhân gốc và lệnh kiểm tra:</p>
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn is-active" id="diag-dns" onclick="selectDiag('dns')">1. Timeout / Không nối được :443</button>
+            <button type="button" class="btn" id="diag-proto" onclick="selectDiag('proto')">2. Alert 40 hoặc 70 khi Handshake</button>
+            <button type="button" class="btn" id="diag-chain" onclick="selectDiag('chain')">3. Verify Error 20 / 21</button>
+            <button type="button" class="btn" id="diag-name" onclick="selectDiag('name')">4. Verify Error 62 hoặc 10</button>
+            <button type="button" class="btn" id="diag-http" onclick="selectDiag('http')">5. TLS OK nhưng lỗi HTTP / HSTS</button>
+          </div>
+          <div class="aside-box" id="diag-output" aria-live="polite"></div>
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="index-num">QUAN SÁT WIRESHARK (TLS 1.3)</span>
+            <span class="dossier-meta">Ai đọc được gì trên đường dây?</span>
+          </div>
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="aside-box" style="border-top-color: var(--warning); padding: var(--space-sm) var(--space-md);">
+              <strong style="color: var(--tertiary);">Vẫn lộ với kẻ nghe lén thụ động:</strong>
+              <ul class="caption" style="color: var(--on-surface); margin: var(--space-xs) 0 0 0; padding-left: 1.2rem;">
+                <li>Địa chỉ IP, cổng, thời điểm và kích thước từng bản ghi.</li>
+                <li><code>ClientHello</code>: <strong>SNI (tên trang web!)</strong>, ALPN, danh sách group &amp; suite (tạo dấu vân tay client) — chỉ ẩn khi dùng ECH (Encrypted Client Hello).</li>
+                <li><code>ServerHello</code>: Bộ mã và nhóm khóa được chọn; truy vấn DNS nếu chưa dùng DoH/DoT.</li>
+              </ul>
+            </div>
+            <div class="aside-box" style="border-top-color: var(--positive); padding: var(--space-sm) var(--space-md);">
+              <strong style="color: var(--positive);">Được giấu kín hoàn toàn trong TLS 1.3:</strong>
+              <ul class="caption" style="color: var(--on-surface); margin: var(--space-xs) 0 0 0; padding-left: 1.2rem;">
+                <li>Toàn bộ chuỗi chứng thư máy chủ (<code>Certificate</code>) và chữ ký <code>CertificateVerify</code> (TLS 1.2 từng để lộ).</li>
+                <li>Đường dẫn URL, HTTP headers, cookies, nội dung body và loại bản ghi thật.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Negative Tests F1-F10 -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">BẢNG PHÉP THỬ PHỦ ĐỊNH F1–F10</span>
+            <span class="dossier-meta">Cố ý làm hỏng &rarr; Ghi nhận bằng chứng từ chối &rarr; Khôi phục</span>
+          </div>
+        </div>
+        <div class="table-wrap" style="border: none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Lỗi cố ý đưa vào máy chủ / môi trường</th>
+                <th>Quan sát kỳ vọng ở Client / Kiểm tra</th>
+                <th>Mối đe dọa chứng minh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>F1</code></td><td>Chỉ trỏ <code>ssl_certificate cert.pem</code> (thiếu Intermediate)</td><td>C2 thất bại; curl báo lỗi <code>unable to get local issuer (20/21)</code></td><td>T2 (lỗi vận hành)</td></tr>
+              <tr><td><code>F2</code></td><td>Yêu cầu tên miền khác cùng trỏ về IP đó</td><td><code>s_client -verify_hostname</code>: lỗi <code>62</code>; trình duyệt: <code>COMMON_NAME_INVALID</code></td><td>T3 (nhầm danh tính)</td></tr>
+              <tr><td><code>F3</code></td><td>Đưa chứng thư Staging (<code>--test-cert</code>) lên chạy thật</td><td>Lỗi xác minh <code>20</code> (root giả); trình duyệt: <code>AUTHORITY_INVALID</code></td><td>T2 (CA không tin cậy)</td></tr>
+              <tr><td><code>F4</code></td><td>Mở lại <code>TLSv1 TLSv1.1</code> trong <code>ssl_protocols</code></td><td>C5 thất bại: máy chủ chấp nhận bắt tay TLS 1.1 cũ</td><td>T4 (hạ cấp phiên bản)</td></tr>
+              <tr><td><code>F5</code></td><td>Thêm <code>AES128-SHA</code> vào danh sách <code>ssl_ciphers</code></td><td>C6 thất bại: đàm phán ra bộ mã CBC / RSA transport yếu</td><td>T4, T6 (mất FS / oracle)</td></tr>
+              <tr><td><code>F6</code></td><td>Gỡ bỏ chuyển hướng <code>301 https://</code> ở cổng 80</td><td>C8 thất bại; Wireshark cổng 80 bắt trọn biểu mẫu dạng rõ</td><td>T5 (SSL stripping)</td></tr>
+              <tr><td><code>F7</code></td><td>Xóa header <code>Strict-Transport-Security</code></td><td>C9 thất bại (trình duyệt không ghi nhớ ép HTTPS)</td><td>T5 (SSL stripping)</td></tr>
+              <tr><td><code>F8</code></td><td>Kiểm thử thời gian tương lai <code>openssl verify -attime +2 years</code></td><td>Lỗi <code>10</code>: chứng thư đã hết hạn (certificate has expired)</td><td>T8 (gián đoạn do hết hạn)</td></tr>
+              <tr><td><code>F9</code></td><td>Chặn tường lửa cổng 80 rồi chạy <code>certbot renew --dry-run</code></td><td>Lỗi <code>Timeout during connect (likely firewall problem)</code></td><td>T8 (hỏng gia hạn tự động)</td></tr>
+              <tr><td><code>F10</code></td><td>Client chỉ gửi <code>X25519MLKEM768</code> tới server OpenSSL 3.0 cũ</td><td>Cảnh báo <code>alert 40</code> hoặc thất bại tại <code>HelloRetryRequest</code></td><td>T10 (tương thích PQC)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Hardening Checklist C1-C11 (persisted via notebookAppApi) -->
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">DANH SÁCH KIỂM TRA C1–C11</span>
+            <span class="dossier-meta">Tích chọn các tiêu chí đã kiểm chứng trên máy chủ của bạn</span>
+          </div>
+          <div class="btn-row">
+            <span class="tag tag-pine" id="checklist-progress">0 / 8 tiêu chí cốt lõi đạt</span>
+            <button type="button" class="btn" id="reset-checklist-btn" onclick="resetChecklist(this)">Đặt lại</button>
+          </div>
+        </div>
+        <div class="grid-2" id="checklist-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: LAB TRACKS, BRIDGE TO mTLS & SELF-CHECK ==================== -->
+    <section id="sec-bridge" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">06 • Tổng hợp &amp; Cầu nối Cloud mTLS</span>
+          <span class="dossier-meta">6 Track Thực hành (L0–L5) • Chuyển dịch sang Mạng Tin cậy Riêng</span>
+        </div>
+        <span class="dossier-meta">Từ 1 tên miền công khai &rarr; nhiều dịch vụ nội bộ</span>
+      </div>
+
+      <h2 class="section-title">Từ Một Tên Miền Công Khai đến Miền Tin cậy Riêng (mTLS)</h2>
+      <p class="prose-lead">
+        Từ năm 2026, chứng thư Let's Encrypt công khai chỉ còn mang cờ <code>serverAuth</code> và không còn dùng làm chứng thư client được nữa. Vì thế, máy chủ HTTPS ở rìa (Edge) đóng vai trò cửa ngõ công khai duy nhất; phía sau nó, các microservice giao tiếp với nhau bằng <strong>Mutual TLS (mTLS)</strong> với CA nội bộ riêng và có thể đi trước web công khai về thuật toán hậu lượng tử thuần túy.
+      </p>
+
+      <!-- Bridge Table -->
+      <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+        <table>
+          <thead>
+            <tr>
+              <th>Chiều so sánh</th>
+              <th>Web Công khai — Edge TLS (Week 13)</th>
+              <th>Mạng Dịch vụ Nội bộ — mTLS (Kế tiếp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Đối tượng được xác thực</strong></td><td>Chỉ xác thực máy chủ (Server-authenticated)</td><td>Xác thực hai chiều tại mọi bước nhảy (<strong>Client &amp; Server</strong>)</td></tr>
+            <tr><td><strong>Định danh (Identity)</strong></td><td>Tên miền DNS trong SAN (<code>DNS:lab.example.net</code>)</td><td>Định danh workload URI SAN (<code>spiffe://...</code>)</td></tr>
+            <tr><td><strong>Tổ chức cấp phát</strong></td><td>Public CA thông qua ACME (Let's Encrypt)</td><td>Root CA + Issuing CA nội bộ tự vận hành</td></tr>
+            <tr><td><strong>Neo tin cậy (Trust Anchor)</strong></td><td>Kho tin cậy có sẵn của OS / Trình duyệt</td><td>Một chứng thư Root duy nhất được ghim cứng (pinned root)</td></tr>
+            <tr><td><strong>Bộ thuật toán</strong></td><td>Lai: <code>ECDSA P-256</code> + <code>X25519MLKEM768</code></td><td>Thuần hậu lượng tử: <code>ML-DSA-65</code> + thuần <code>MLKEM768</code></td></tr>
+            <tr><td><strong>Kiểm tra tên</strong></td><td>Trình duyệt hoặc <code>SSL_set1_host()</code></td><td>Ứng dụng tự đối chiếu URI workload kỳ vọng</td></tr>
+            <tr><td><strong>Sau khi bắt tay xong</strong></td><td>Không làm gì thêm (phân quyền ngoài phạm vi)</td><td>Kiểm tra token chủ thể + chính sách trên từng request</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 6 Practical Tracks compact summary -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+          <span class="index-num">LỘ TRÌNH THỰC HÀNH L0–L5</span>
+          <span class="dossier-meta">Tiêu chí đạt: C1–C3, C5, C8–C10 &bull; F1, F2, F4 &bull; renew --dry-run</span>
+        </div>
+        <div class="grid-3">
+          <div class="aside-box">
+            <span class="tag tag-slate">Giai đoạn A–B (L0–L1)</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0; color: var(--on-surface);">
+              <strong>Quan sát &amp; Giải mã cục bộ:</strong> Dùng <code>openssl s_client</code> và <code>openssl verify</code> bóc tách chuỗi 3 tầng, tạo lỗi 20/62/10; chạy <code>s_server</code> + <code>keys.log</code> soi Wireshark.
+            </p>
+          </div>
+          <div class="aside-box">
+            <span class="tag tag-slate">Giai đoạn C–D (L2–L4)</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0; color: var(--on-surface);">
+              <strong>Client C++ &amp; Chứng thư thật:</strong> Biên dịch <code>tls_probe</code> (gọi <code>SSL_set1_host</code>), xin chứng thư Staging rồi Production qua ACME, kiểm tra log CT trên <code>crt.sh</code>.
+            </p>
+          </div>
+          <div class="aside-box">
+            <span class="tag tag-pine">Giai đoạn E–F (L3–L5)</span>
+            <p class="caption" style="margin-top: var(--space-xs); margin-bottom: 0; color: var(--on-surface);">
+              <strong>Gia cố &amp; Chứng minh:</strong> Triển khai NGINX hoặc Apache 2.4 chuẩn, chạy <code>check-site.sh</code> (C1–C11), thực hiện phá thử F1–F9 và diễn tập <code>certbot renew --dry-run</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Critical Thinking Questions (Progressive Disclosure) -->
+      <div class="figure-card">
+        <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+          <span class="index-num">TỰ KIỂM TRA TƯ DUY PHẢN BIỆN</span>
+          <span class="dossier-meta">Bấm vào từng câu hỏi để đối chiếu phân tích chuyên sâu</span>
+        </div>
+        <div style="display: grid; gap: var(--space-sm);">
+          <details class="details-box">
+            <summary>Câu 1: Nếu TLS 1.3 cho phép dùng lại RSA Key Transport, những mục tiêu nào trong G1–G7 sẽ sụp đổ?</summary>
+            <p class="caption" style="color: var(--on-surface); margin: 0;">
+              Mục tiêu <strong>G5 (Forward Secrecy)</strong> sụp đổ hoàn toàn (và đe dọa G1 trên lưu lượng ghi lại): kẻ tấn công thu thập toàn bộ gói tin hôm nay, một năm sau đánh cắp được khóa riêng RSA của máy chủ là có thể giải mã lại toàn bộ premaster secret của mọi phiên trước đó. Ngoài ra, PKCS#1 v1.5 padding còn mở ra cửa ngõ cho tấn công oracle dạng ROBOT/DROWN.
+            </p>
+          </details>
+          <details class="details-box">
+            <summary>Câu 2: "Verification: OK" hiện lên nhưng chương trình C++ quên gọi SSL_set1_host(). Hệ thống đã kiểm tra được gì và vẫn hổng ở đâu?</summary>
+            <p class="caption" style="color: var(--on-surface); margin: 0;">
+              Hệ thống mới chỉ chứng minh được: <em>"Một CA đáng tin cậy nào đó đã cấp một chứng thư còn hạn cho bên đang nói chuyện với tôi"</em>. Lỗ hổng <strong>T3 (MITM bằng chứng thư hợp lệ của tên miền khác)</strong> vẫn mở toang: kẻ tấn công chỉ cần mua hợp pháp một tên miền rác (ví dụ <code>evil-cafe.com</code>) kèm chứng thư Let's Encrypt hợp lệ rồi chèn vào giữa là đánh lừa được client C++ gửi hết mật khẩu sang.
+            </p>
+          </details>
+          <details class="details-box">
+            <summary>Câu 3: Vì sao Web công khai chọn nhóm lai X25519MLKEM768 với chứng thư ECDSA, còn mTLS nội bộ dùng ML-DSA-65 thuần túy?</summary>
+            <p class="caption" style="color: var(--on-surface); margin: 0;">
+              Vì rủi ro <em>"thu thập hôm nay, giải mã tương lai"</em> (T10) nhắm vào <strong>tính bí mật của trao đổi khóa</strong> — dữ liệu đã gửi ra mạng không thể bảo vệ lại nếu không dùng khóa lượng tử ngay hôm nay. Ngược lại, <strong>xác thực chữ ký</strong> chỉ cần chống giả mạo ngay tại thời điểm bắt tay (máy tính lượng tử chưa tồn tại lúc đó). Web công khai phụ thuộc quy chuẩn CA/Browser Forum (chưa cấp ML-DSA) nên dùng lai; còn mạng mTLS nội bộ tự quản lý Root CA nên có thể chuyển thẳng sang PQC thuần túy.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="aside-box" style="margin-top: var(--space-md);">
+      <div class="dossier-bar" style="margin-bottom: var(--space-xs);">
+        <span class="dossier-meta">NGUỒN TÀI LIỆU THAM KHẢO</span>
+        <span class="dossier-meta">NT219 — Cryptography • Week 13</span>
+      </div>
+      <p class="caption" style="margin: 0;">
+        Nội dung được tổng hợp trực tiếp từ học phần <em>Week 13 — TLS and Secure Communication (NT219, 2026)</em> và đối chiếu cùng chuẩn IETF RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2), RFC 8996 (Khai tử TLS 1.0/1.1), RFC 9325 (BCP 195), RFC 5280 (PKIX), RFC 9525 (Service Identity in TLS), RFC 6962 (Certificate Transparency), RFC 8555 (ACME) và hướng dẫn OpenSSL 3.5/3.6.
+      </p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==================== DATA: KNOWLEDGE MAP NODES ==================== */
+    var MAP_NODES = {
+      t1: {
+        badge: `TẦNG 01`,
+        title: `Mô hình Đe dọa Dolev–Yao & 7 Mục tiêu (G1–G7)`,
+        summary: `Đặt ra bài toán cốt lõi: trên một mạng không đáng tin cậy (quán cà phê, Wi-Fi công cộng), kẻ tấn công kiểm soát mọi gói tin và DNS. TLS cam kết 7 bảo đảm (G1–G7) nhưng tách bạch hoàn toàn khỏi phân quyền (Authorization) và bảo mật đầu cuối.`,
+        impact: `Nếu bỏ qua ranh giới mục tiêu (ví dụ nhầm Mã hóa = Xác thực, dùng verify=False), toàn bộ lớp mật mã bên dưới vẫn hoạt động hoàn hảo… nhưng kết nối thẳng tới kẻ tấn công MITM.`,
+        children: [`Mô hình Dolev–Yao`, `G1–G7 (RFC 8446)`, `Enc ≠ Auth ≠ AuthZ`, `Ma trận T1–T10`, `Giới hạn Metadata / SNI`],
+        target: `#sec-threats`,
+        edges: [`edge-1-2`, `edge-1-5`]
+      },
+      t2: {
+        badge: `TẦNG 02`,
+        title: `Giao thức Handshake, Dẫn xuất HKDF & Bảo vệ Bản ghi AEAD`,
+        summary: `Chuyển hóa bài học 25 năm lỗ hổng (BEAST, POODLE, FREAK, ROBOT) thành kiến trúc TLS 1.3: bắt tay 1-RTT, chỉ dùng (EC)DHE/KEM tạm thời (Forward Secrecy G5), dẫn xuất đa khóa HKDF gắn với transcript (G7) và nâng cấp nhóm lai hậu lượng tử X25519MLKEM768.`,
+        impact: `Nếu cấu hình còn mở TLS 1.0/1.1, cho phép CBC hoặc RSA key transport (F4, F5), kẻ tấn công có thể hạ cấp giao thức hoặc đánh cắp khóa dài hạn để giải mã lại toàn bộ phiên cũ.`,
+        children: [`TLS 1.2 (2-RTT) vs 1.3 (1-RTT)`, `HKDF Key Schedule`, `AEAD + seq ẩn`, `DOWNGRD Sentinel`, `X25519MLKEM768`],
+        target: `#sec-protocol`,
+        edges: [`edge-1-2`, `edge-2-3`, `edge-2-4`]
+      },
+      t3: {
+        badge: `TẦNG 03`,
+        title: `Chuỗi Chứng thư X.509, SAN (RFC 9525) & Thu hồi 2026`,
+        summary: `Gắn khóa công khai vào đúng tên miền qua chuỗi Leaf → Intermediate → Root CA trong kho tin cậy, thẩm định qua 9 bước nghiêm ngặt (đặc biệt là đối chiếu SAN và bỏ qua CN), kết hợp cơ chế thu hồi mới CRL/CRLite và nhật ký minh bạch CT.`,
+        impact: `Nếu server quên gửi Intermediate (F1), sai tên SAN hoặc code C++ thiếu SSL_set1_host() (T3), kẻ thù dùng chứng thư hợp lệ của tên miền khác vẫn mạo danh thành công.`,
+        children: [`fullchain.pem vs Trust Store`, `Thuật toán 9 bước`, `RFC 9525 SAN`, `SSL_set1_host()`, `CRL / CRLite & CT`],
+        target: `#sec-pki`,
+        edges: [`edge-2-3`, `edge-3-4`, `edge-3-5`]
+      },
+      t4: {
+        badge: `TẦNG 04`,
+        title: `Vận hành ACME, Gia cố NGINX/Apache & Chống SSL Stripping`,
+        summary: `Tự động hóa cấp phát và gia hạn chứng thư ngắn hạn qua ACME (HTTP-01 / DNS-01 / TLS-ALPN-01) với hai cặp khóa tách biệt; áp dụng chính sách nghiêm ngặt trên NGINX/Apache, tắt session tickets/0-RTT và bảo vệ kết nối đầu tiên bằng 301 + HSTS.`,
+        impact: `Nếu quên chừa đường dẫn /.well-known/acme-challenge/ khỏi redirect, bỏ qua HSTS (F7) hoặc để ticket key rò rỉ, hệ thống sẽ sập khi gia hạn (T8) hoặc bị hạ cấp về HTTP thuần (T5).`,
+        children: [`ACME (Account vs Cert key)`, `NGINX & Apache mod_ssl`, `Redirect 301`, `HSTS & Preload`, `Tắt 0-RTT & Tickets`],
+        target: `#sec-ops`,
+        edges: [`edge-2-4`, `edge-3-4`, `edge-4-5`]
+      },
+      t5: {
+        badge: `TẦNG 05`,
+        title: `Quan sát, Kiểm thử Phủ định (F1–F10) & Cầu nối mTLS`,
+        summary: `Biến chính sách trên giấy thành bằng chứng thực nghiệm qua s_client, Wireshark (SSLKEYLOGFILE), bộ kiểm tra C1–C11 và chuỗi phép thử phá hỏng F1–F10. Mở rộng kiến trúc từ Web công khai sang mTLS nội bộ sử dụng ML-DSA-65 và MLKEM768 thuần túy.`,
+        impact: `Không chạy phép thử phủ định đồng nghĩa với việc chỉ kiểm tra đường đi thuận lợi; lỗ hổng im lặng như thiếu tên miền hay hở TLS 1.1 sẽ tồn tại âm thầm trên production.`,
+        children: [`Wireshark & SSLKEYLOGFILE`, `Cây chẩn đoán lỗi`, `Phép thử F1–F10`, `Bộ kiểm tra C1–C11`, `Cầu nối Cloud mTLS`],
+        target: `#sec-testing`,
+        edges: [`edge-3-5`, `edge-4-5`, `edge-1-5`]
+      }
+    };
+
+    var MAP_FILTERS = {
+      all: { nodes: [`t1`, `t2`, `t3`, `t4`, `t5`], edges: [`edge-1-2`, `edge-2-3`, `edge-2-4`, `edge-3-4`, `edge-3-5`, `edge-4-5`, `edge-1-5`] },
+      conf: { nodes: [`t1`, `t2`, `t4`, `t5`], edges: [`edge-1-2`, `edge-2-4`, `edge-4-5`] },
+      auth: { nodes: [`t1`, `t2`, `t3`, `t5`], edges: [`edge-1-2`, `edge-2-3`, `edge-3-5`] },
+      ops: { nodes: [`t3`, `t4`, `t5`], edges: [`edge-3-4`, `edge-4-5`, `edge-3-5`] }
+    };
+
+    function selectMapNode(id) {
+      var data = MAP_NODES[id];
+      if (!data) return;
+
+      var allIds = [`t1`, `t2`, `t3`, `t4`, `t5`];
+      for (var i = 0; i < allIds.length; i++) {
+        var el = document.getElementById(`node-` + allIds[i]);
+        if (el) {
+          if (allIds[i] === id) el.classList.add(`is-selected`);
+          else el.classList.remove(`is-selected`);
+        }
+      }
+
+      var allEdges = [`edge-1-2`, `edge-2-3`, `edge-2-4`, `edge-3-4`, `edge-3-5`, `edge-4-5`, `edge-1-5`];
+      for (var j = 0; j < allEdges.length; j++) {
+        var ed = document.getElementById(allEdges[j]);
+        if (ed) {
+          if (data.edges.indexOf(allEdges[j]) !== -1) {
+            ed.classList.add(`is-highlighted`);
+            ed.classList.remove(`is-dimmed`);
+          } else {
+            ed.classList.remove(`is-highlighted`);
+          }
+        }
+      }
+
+      var badge = document.getElementById(`inspector-badge`);
+      var title = document.getElementById(`inspector-title`);
+      var summary = document.getElementById(`inspector-summary`);
+      var impact = document.getElementById(`inspector-impact`);
+      var childrenBox = document.getElementById(`inspector-children`);
+      var jump = document.getElementById(`inspector-jump`);
+
+      if (badge) badge.textContent = data.badge;
+      if (title) title.textContent = data.title;
+      if (summary) summary.textContent = data.summary;
+      if (impact) impact.textContent = data.impact;
+      if (jump) jump.setAttribute(`href`, data.target);
+      if (childrenBox) {
+        childrenBox.innerHTML = ``;
+        for (var k = 0; k < data.children.length; k++) {
+          var span = document.createElement(`span`);
+          span.className = `tag tag-slate`;
+          span.textContent = data.children[k];
+          childrenBox.appendChild(span);
+        }
+      }
+    }
+
+    function filterKnowledgeMap(mode) {
+      var cfg = MAP_FILTERS[mode];
+      if (!cfg) return;
+
+      var btnMap = {
+        all: `map-filter-all`,
+        conf: `map-filter-confidentiality`,
+        auth: `map-filter-auth`,
+        ops: `map-filter-ops`
+      };
+      for (var key in btnMap) {
+        var b = document.getElementById(btnMap[key]);
+        if (b) {
+          if (key === mode) b.classList.add(`is-active`);
+          else b.classList.remove(`is-active`);
+        }
+      }
+
+      var allNodes = [`t1`, `t2`, `t3`, `t4`, `t5`];
+      for (var i = 0; i < allNodes.length; i++) {
+        var n = document.getElementById(`node-` + allNodes[i]);
+        if (n) {
+          if (cfg.nodes.indexOf(allNodes[i]) !== -1) n.classList.remove(`is-dimmed`);
+          else n.classList.add(`is-dimmed`);
+        }
+      }
+
+      var allEdges = [`edge-1-2`, `edge-2-3`, `edge-2-4`, `edge-3-4`, `edge-3-5`, `edge-4-5`, `edge-1-5`];
+      for (var j = 0; j < allEdges.length; j++) {
+        var ed = document.getElementById(allEdges[j]);
+        if (ed) {
+          ed.classList.remove(`is-highlighted`);
+          if (cfg.edges.indexOf(allEdges[j]) !== -1) ed.classList.remove(`is-dimmed`);
+          else ed.classList.add(`is-dimmed`);
+        }
+      }
+
+      if (cfg.nodes.length > 0) selectMapNode(cfg.nodes[0]);
+    }
+
+    /* ==================== DATA: THREAT MATRIX T1-T10 ==================== */
+    var THREATS_DATA = [
+      { id: `T1`, cat: `crypto`, threat: `Nghe lén thụ động (Wi-Fi quán cà phê)`, control: `Bảo vệ bản ghi AEAD + trao đổi khóa tạm thời`, test: `Wireshark (L1)` },
+      { id: `T2`, cat: `identity`, threat: `MITM bằng chứng thư tự tạo / giả mạo CA`, control: `Kiểm tra chuỗi chứng thư tới Root CA trong Trust Store`, test: `verify 18 / 20, lỗi trình duyệt` },
+      { id: `T3`, cat: `identity`, threat: `MITM dùng chứng thư hợp lệ nhưng của tên miền khác`, control: `Đối chiếu tên máy chủ với SAN (RFC 9525 / SSL_set1_host)`, test: `verify 62, C1` },
+      { id: `T4`, cat: `protocol`, threat: `Tấn công hạ cấp xuống SSL 3 / TLS 1.0 / bộ mã yếu`, control: `Chỉ bật TLS 1.2/1.3, bộ mã AEAD, ký transcript`, test: `C5, C6` },
+      { id: `T5`, cat: `protocol`, threat: `SSL Stripping trên kết nối http:// đầu tiên`, control: `Chuyển hướng 301 + HSTS (+ preload)`, test: `C8, C9` },
+      { id: `T6`, cat: `crypto`, threat: `Khóa riêng máy chủ bị đánh cắp vào năm sau`, control: `Forward Secrecy (EC)DHE; tắt session ticket key dài hạn`, test: `Kiểm tra thiết kế (C4, tắt tickets)` },
+      { id: `T7`, cat: `identity`, threat: `Chứng thư bị cấp nhầm hoặc bị lộ khóa`, control: `Giám sát log CT, thu hồi (CRL/CRLite), vòng đời ngắn`, test: `crt.sh, C11` },
+      { id: `T8`, cat: `ops`, threat: `Chứng thư hết hạn âm thầm gây gián đoạn dịch vụ`, control: `Tự động gia hạn ACME + giám sát ngày hết hạn`, test: `C10, certbot renew --dry-run` },
+      { id: `T9`, cat: `protocol`, threat: `Phát lại dữ liệu sớm (0-RTT early data replay)`, control: `Tắt hoàn toàn 0-RTT trên máy chủ`, test: `Rà soát cấu hình (early_data off)` },
+      { id: `T10`, cat: `crypto`, threat: `Thu thập hôm nay, giải mã bằng máy tính lượng tử sau này`, control: `Trao đổi khóa lai hậu lượng tử (X25519MLKEM768)`, test: `C7` }
+    ];
+
+    function filterThreats(cat) {
+      var btnMap = { all: `tf-all`, crypto: `tf-crypto`, identity: `tf-identity`, protocol: `tf-protocol`, ops: `tf-ops` };
+      for (var k in btnMap) {
+        var b = document.getElementById(btnMap[k]);
+        if (b) {
+          if (k === cat) b.classList.add(`is-active`);
+          else b.classList.remove(`is-active`);
+        }
+      }
+      var tbody = document.getElementById(`threat-table-body`);
+      if (!tbody) return;
+      tbody.innerHTML = ``;
+      for (var i = 0; i < THREATS_DATA.length; i++) {
+        var item = THREATS_DATA[i];
+        if (cat !== `all` && item.cat !== cat) continue;
+        var tr = document.createElement(`tr`);
+        tr.innerHTML = `<td><span class="index-num">` + item.id + `</span></td>` +
+          `<td><strong>` + item.threat + `</strong></td>` +
+          `<td>` + item.control + `</td>` +
+          `<td><code>` + item.test + `</code></td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    /* ==================== DATA: HANDSHAKE STEPPER ==================== */
+    var HANDSHAKES = {
+      '13': [
+        {
+          msg: `ClientHello`,
+          dir: `CLIENT → SERVER`,
+          crypto: `Bản rõ (Cleartext)`,
+          cls: ``,
+          desc: `Client gửi phiên bản hỗ trợ (supported_versions), tên máy chủ (SNI), giao thức ứng dụng (ALPN) và gửi luôn key_share (ví dụ X25519MLKEM768) ngay trong gói đầu tiên.`,
+          why: `Đoán trước nhóm khóa và gửi key_share giúp tiết kiệm trọn 1 vòng khứ hồi (1-RTT). Nếu đoán sai nhóm, server sẽ gửi thêm HelloRetryRequest.`
+        },
+        {
+          msg: `ServerHello`,
+          dir: `SERVER → CLIENT`,
+          crypto: `Bản rõ (Cleartext)`,
+          cls: ``,
+          desc: `Server chọn bộ mã AEAD (ví dụ TLS_AES_256_GCM_SHA384) và gửi kèm server key_share. Nếu bị ép hạ cấp về TLS 1.2, 8 byte cuối của ServerHello.random mang dấu hiệu DOWNGRD.`,
+          why: `Ngay sau thông điệp này, cả hai bên đã đủ dữ liệu tính ra Handshake Secret và cặp khóa c_hs_traffic / s_hs_traffic để mã hóa mọi thông điệp kế tiếp.`
+        },
+        {
+          msg: `{EncryptedExtensions} + {Certificate}`,
+          dir: `SERVER → CLIENT`,
+          crypto: `Mã hóa bằng Handshake Keys { }`,
+          cls: `is-encrypted-hs`,
+          desc: `Gửi ALPN và toàn bộ chuỗi chứng thư (Leaf + Intermediate) dưới dạng ĐÃ ĐƯỢC MÃ HÓA bằng khóa handshake.`,
+          why: `Khác với TLS 1.2, kẻ nghe lén thụ động ở quán cà phê không thể nhìn thấy chứng thư hay tổ chức cấp phát trong gói tin này.`
+        },
+        {
+          msg: `{CertificateVerify} + {Finished}`,
+          dir: `SERVER → CLIENT`,
+          crypto: `Mã hóa bằng Handshake Keys { }`,
+          cls: `is-encrypted-hs`,
+          desc: `Server dùng khóa riêng chứng thư ký lên TOÀN BỘ transcript hash từ đầu tới giờ (CertificateVerify), rồi gửi HMAC xác nhận kết thúc (Finished).`,
+          why: `Ký toàn bộ transcript ngăn chặn triệt để kẻ tấn công chỉnh sửa danh sách bộ mã hay hạ cấp tham số từ bước ClientHello.`
+        },
+        {
+          msg: `{Finished} + [Application Data]`,
+          dir: `CLIENT → SERVER`,
+          crypto: `Khóa Handshake { } + Khóa Ứng dụng [ ]`,
+          cls: `is-encrypted-ap`,
+          desc: `Sau khi xác thực xong chứng thư (9 bước) và chữ ký server, client gửi Finished kèm dữ liệu HTTP đầu tiên ngay ở vòng thứ nhất (1-RTT).`,
+          why: `Chuyển đổi sang Application Traffic Keys (c_ap_traffic, s_ap_traffic) dẫn xuất từ Master Secret; tách biệt hoàn toàn với khóa handshake (G7).`
+        }
+      ],
+      '12': [
+        {
+          msg: `ClientHello`,
+          dir: `CLIENT → SERVER`,
+          crypto: `Bản rõ (Cleartext)`,
+          cls: ``,
+          desc: `Client gửi client_random, danh sách cipher suite, nhóm ECDHE, thuật toán chữ ký, SNI và ALPN. Chưa có key_share.`,
+          why: `Server phải phản hồi chọn tham số trước khi hai bên biết khóa chung.`
+        },
+        {
+          msg: `ServerHello + Certificate (RÕ!)`,
+          dir: `SERVER → CLIENT`,
+          crypto: `Bản rõ (Cleartext)`,
+          cls: ``,
+          desc: `Server chọn bộ mã và gửi toàn bộ chuỗi chứng thư (Leaf + Intermediate) ở dạng RÕ KHÔNG MÃ HÓA.`,
+          why: `Bất kỳ ai nghe lén trên đường dây đều đọc trực tiếp được toàn bộ nội dung chứng thư máy chủ.`
+        },
+        {
+          msg: `ServerKeyExchange + ServerHelloDone`,
+          dir: `SERVER → CLIENT`,
+          crypto: `Bản rõ (Cleartext)`,
+          cls: ``,
+          desc: `Server gửi khóa công khai ECDHE tạm thời, được ký bằng khóa riêng chứng thư chỉ trên hai giá trị randoms + ECDHE share.`,
+          why: `Không ký toàn bộ transcript nên cần thêm RFC 7627 (Extended Master Secret) và TLS_FALLBACK_SCSV để vá lỗ hổng đồng bộ.`
+        },
+        {
+          msg: `ClientKeyExchange + ChangeCipherSpec + Finished`,
+          dir: `CLIENT → SERVER`,
+          crypto: `Chuyển sang khóa phiên`,
+          cls: `is-encrypted-hs`,
+          desc: `Client gửi khóa ECDHE của mình, tính pms = ECDH(a, bG), dẫn xuất master secret qua TLS PRF rồi gửi Finished.`,
+          why: `Lúc này đã mất 1 RTT chỉ để hoàn tất trao đổi khóa — vẫn chưa gửi được dữ liệu ứng dụng.`
+        },
+        {
+          msg: `ChangeCipherSpec + Finished → [Application Data]`,
+          dir: `2 CHIỀU`,
+          crypto: `Dữ liệu ứng dụng (2-RTT)`,
+          cls: `is-encrypted-ap`,
+          desc: `Server xác nhận Finished, lúc này dữ liệu HTTP ứng dụng (AEAD) mới thực sự được phép truyền đi ở vòng thứ hai (2-RTT).`,
+          why: `Chậm hơn TLS 1.3 đúng 1 vòng khứ hồi và rò rỉ chứng thư dưới dạng rõ.`
+        }
+      ]
+    };
+
+    var currentHsMode = `13`;
+    var currentHsStep = 0;
+
+    function setHandshakeMode(mode) {
+      currentHsMode = mode;
+      currentHsStep = 0;
+      var b13 = document.getElementById(`hs-mode-13`);
+      var b12 = document.getElementById(`hs-mode-12`);
+      if (b13 && b12) {
+        if (mode === `13`) { b13.classList.add(`is-active`); b12.classList.remove(`is-active`); }
+        else { b12.classList.add(`is-active`); b13.classList.remove(`is-active`); }
+      }
+      renderHandshake();
+    }
+
+    function stepHandshake(delta) {
+      var list = HANDSHAKES[currentHsMode];
+      if (!list) return;
+      var next = currentHsStep + delta;
+      if (next < 0) next = 0;
+      if (next >= list.length) next = list.length - 1;
+      currentHsStep = next;
+      renderHandshake();
+    }
+
+    function resetHandshake() {
+      currentHsStep = 0;
+      renderHandshake();
+    }
+
+    function jumpHandshakeStep(idx) {
+      var list = HANDSHAKES[currentHsMode];
+      if (!list || idx < 0 || idx >= list.length) return;
+      currentHsStep = idx;
+      renderHandshake();
+    }
+
+    function renderHandshake() {
+      var list = HANDSHAKES[currentHsMode];
+      if (!list) return;
+      var timeline = document.getElementById(`hs-timeline`);
+      var counter = document.getElementById(`hs-step-counter`);
+      var prevBtn = document.getElementById(`hs-prev`);
+      var nextBtn = document.getElementById(`hs-next`);
+
+      if (counter) counter.textContent = `Bước ` + (currentHsStep + 1) + ` / ` + list.length;
+      if (prevBtn) prevBtn.disabled = (currentHsStep === 0);
+      if (nextBtn) nextBtn.disabled = (currentHsStep === list.length - 1);
+
+      if (timeline) {
+        timeline.innerHTML = ``;
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var div = document.createElement(`button`);
+          div.type = `button`;
+          div.className = `hs-msg ` + item.cls + (i === currentHsStep ? ` is-current` : ``) + (i > currentHsStep ? ` is-future` : ``);
+          div.style.textAlign = `left`;
+          div.style.cursor = `pointer`;
+          div.style.width = `100%`;
+          div.setAttribute(`onclick`, `jumpHandshakeStep(` + i + `)`);
+          div.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">` +
+            `<strong class="mono" style="font-size:0.84rem;color:var(--on-surface);">` + (i + 1) + `. ` + item.msg + `</strong>` +
+            `<span class="dossier-meta">` + item.dir + `</span></div>` +
+            `<div class="caption" style="font-size:0.78rem;margin-top:2px;">` + item.crypto + `</div>`;
+          timeline.appendChild(div);
+        }
+      }
+
+      var cur = list[currentHsStep];
+      var dDir = document.getElementById(`hs-detail-direction`);
+      var dCry = document.getElementById(`hs-detail-crypto`);
+      var dTit = document.getElementById(`hs-detail-title`);
+      var dDes = document.getElementById(`hs-detail-desc`);
+      var dWhy = document.getElementById(`hs-detail-why`);
+
+      if (dDir) dDir.textContent = cur.dir;
+      if (dCry) dCry.textContent = cur.crypto;
+      if (dTit) dTit.textContent = cur.msg;
+      if (dDes) dDes.textContent = cur.desc;
+      if (dWhy) dWhy.textContent = cur.why;
+    }
+
+    /* ==================== DATA: CIPHER SUITE DECODER ==================== */
+    var CIPHER_SUITES = [
+      {
+        id: `tls13-gcm`,
+        name: `TLS_AES_256_GCM_SHA384`,
+        ver: `TLS 1.3`,
+        verdict: `GIỮ (ƯU TIÊN)`,
+        badgeCls: `tag-pine`,
+        kex: `Chọn tách biệt qua key_share (vd: X25519MLKEM768)`,
+        auth: `Chọn tách biệt qua signature_algorithms (vd: ECDSA P-256)`,
+        enc: `AES-256-GCM (AEAD — vừa mã hóa vừa xác thực)`,
+        hash: `SHA-384 cho HKDF`,
+        note: `Chuẩn TLS 1.3 chỉ chứa đúng thành phần AEAD + Hash. Luôn có Forward Secrecy nhờ (EC)DHE/KEM độc lập.`
+      },
+      {
+        id: `tls13-chacha`,
+        name: `TLS_CHACHA20_POLY1305_SHA256`,
+        ver: `TLS 1.3`,
+        verdict: `GIỮ (ƯU TIÊN)`,
+        badgeCls: `tag-pine`,
+        kex: `Chọn tách biệt qua key_share`,
+        auth: `Chọn tách biệt qua signature_algorithms`,
+        enc: `ChaCha20-Poly1305 (AEAD tối ưu cho CPU di động thiếu AES-NI)`,
+        hash: `SHA-256 cho HKDF`,
+        note: `Nên cấu hình ssl_prefer_server_ciphers off để client điện thoại không có phần cứng AES tự chọn ChaCha20 nhanh và tiết kiệm pin hơn.`
+      },
+      {
+        id: `tls12-ecdsa`,
+        name: `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`,
+        ver: `TLS 1.2`,
+        verdict: `GIỮ (CHO TLS 1.2)`,
+        badgeCls: `tag-pine`,
+        kex: `ECDHE (Ephemeral ECDH — bảo đảm Forward Secrecy G5)`,
+        auth: `ECDSA (chữ ký khóa chứng thư ECDSA)`,
+        enc: `AES-128-GCM (AEAD — không dùng CBC)`,
+        hash: `SHA-256 cho TLS PRF`,
+        note: `Quy tắc vàng cho TLS 1.2: bắt buộc ECDHE để có Forward Secrecy và AEAD (GCM/ChaCha20) cho bản ghi.`
+      },
+      {
+        id: `tls12-cbc`,
+        name: `ECDHE-RSA-AES256-SHA384`,
+        ver: `TLS 1.2`,
+        verdict: `LOẠI BỎ (DROP)`,
+        badgeCls: `tag-red`,
+        kex: `ECDHE (có FS)`,
+        auth: `RSA (chỉ dùng ký xác thực)`,
+        enc: `AES-256-CBC + HMAC-SHA384 (KHÔNG phải AEAD!)`,
+        hash: `SHA-384`,
+        note: `Sử dụng chế độ CBC + MAC-then-Encrypt: lịch sử đã chứng minh dễ dính tấn công Padding Oracle (BEAST, Lucky13, POODLE).`
+      },
+      {
+        id: `tls12-rsakex`,
+        name: `AES128-GCM-SHA256 (RSA Key Transport)`,
+        ver: `TLS 1.2`,
+        verdict: `LOẠI BỎ (DROP)`,
+        badgeCls: `tag-red`,
+        kex: `RSA tĩnh (không có chữ ECDHE đứng đầu)`,
+        auth: `RSA`,
+        enc: `AES-128-GCM`,
+        hash: `SHA-256`,
+        note: `Dù dùng AES-GCM nhưng thiếu ECDHE nên KHÔNG CÓ Forward Secrecy (thất bại G5, dính T6) và dễ dính lỗi oracle giải mã RSA (ROBOT).`
+      },
+      {
+        id: `legacy-rc4`,
+        name: `DES-CBC3-SHA / RC4-SHA`,
+        ver: `SSL/TLS cũ`,
+        verdict: `CẤM TUYỆT ĐỐI`,
+        badgeCls: `tag-red`,
+        kex: `RSA tĩnh`,
+        auth: `RSA`,
+        enc: `3DES (khối 64-bit Sweet32) hoặc RC4 (thiên lệch luồng khóa RFC 7465)`,
+        hash: `SHA-1 (đã va chạm)`,
+        note: `Các thuật toán mật mã đã bị bẻ gãy trong thực tế (T4). Phải loại bỏ hoàn toàn ở mọi cấu hình.`
+      }
+    ];
+
+    function renderCipherButtons(activeId) {
+      var box = document.getElementById(`cipher-buttons`);
+      if (!box) return;
+      box.innerHTML = ``;
+      for (var i = 0; i < CIPHER_SUITES.length; i++) {
+        var c = CIPHER_SUITES[i];
+        var btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `btn mono` + (c.id === activeId ? ` is-active` : ``);
+        btn.style.fontSize = `0.78rem`;
+        btn.textContent = c.name;
+        btn.setAttribute(`onclick`, `selectCipher('` + c.id + `')`);
+        box.appendChild(btn);
+      }
+    }
+
+    function selectCipher(id) {
+      var found = null;
+      for (var i = 0; i < CIPHER_SUITES.length; i++) {
+        if (CIPHER_SUITES[i].id === id) { found = CIPHER_SUITES[i]; break; }
+      }
+      if (!found) return;
+      renderCipherButtons(id);
+
+      var out = document.getElementById(`cipher-output`);
+      if (!out) return;
+      out.innerHTML =
+        `<div class="dossier-bar" style="margin-bottom: var(--space-sm);">` +
+          `<div class="dossier-bar-left"><span class="tag ` + found.badgeCls + `">` + found.verdict + `</span>` +
+          `<span class="tag tag-slate">` + found.ver + `</span></div>` +
+          `<span class="mono" style="font-weight:600;">` + found.name + `</span>` +
+        `</div>` +
+        `<div class="grid-2" style="margin-bottom: var(--space-sm);">` +
+          `<div><span class="dossier-meta">Trao đổi khóa (KEX):</span><br><strong>` + found.kex + `</strong></div>` +
+          `<div><span class="dossier-meta">Xác thực (Auth):</span><br><strong>` + found.auth + `</strong></div>` +
+          `<div><span class="dossier-meta">Bảo vệ bản ghi (Cipher):</span><br><strong>` + found.enc + `</strong></div>` +
+          `<div><span class="dossier-meta">Hàm băm (PRF/HKDF):</span><br><strong>` + found.hash + `</strong></div>` +
+        `</div>` +
+        `<p class="caption" style="margin:0;color:var(--on-surface);"><strong>Phân tích chính sách:</strong> ` + found.note + `</p>`;
+    }
+
+    /* ==================== DATA: RFC 9525 HOSTNAME SANDBOX ==================== */
+    function loadSanCase(asked, entry) {
+      var a = document.getElementById(`san-asked`);
+      var e = document.getElementById(`san-entry`);
+      if (a) a.value = asked;
+      if (e) e.value = entry;
+      evaluateSanMatch();
+    }
+
+    function evaluateSanMatch() {
+      var aEl = document.getElementById(`san-asked`);
+      var eEl = document.getElementById(`san-entry`);
+      var out = document.getElementById(`san-result-box`);
+      if (!aEl || !eEl || !out) return;
+
+      var askedRaw = aEl.value.trim();
+      var entryRaw = eEl.value.trim();
+      var asked = askedRaw.toLowerCase();
+
+      var pass = false;
+      var reason = ``;
+
+      if (!askedRaw || !entryRaw) {
+        reason = `Nhập cả tên máy chủ yêu cầu và mục SAN để kiểm tra.`;
+      } else if (entryRaw.toLowerCase().indexOf(`cn=`) !== -1 && entryRaw.toLowerCase().indexOf(`dns:`) === -1 && entryRaw.toLowerCase().indexOf(`ip:`) === -1) {
+        pass = false;
+        reason = `Từ chối (Verify Error 62): Theo RFC 9525, trường Common Name (CN) bị BỎ QUA hoàn toàn trong TLS hiện đại. Chứng thư bắt buộc phải có Subject Alternative Name (SAN).`;
+      } else if (entryRaw.toUpperCase().indexOf(`IP:`) === 0) {
+        var ipVal = entryRaw.slice(3).trim();
+        pass = (askedRaw === ipVal);
+        reason = pass
+          ? `Hợp lệ (✓): Địa chỉ IP yêu cầu khớp chính xác với mục IP SAN.`
+          : `Từ chối (✗): Địa chỉ IP không khớp với mục IP SAN.`;
+      } else {
+        var dnsPattern = entryRaw.toLowerCase().replace(/^dns:/, ``).trim();
+        if (dnsPattern.indexOf(`*.`) === 0) {
+          var suffix = dnsPattern.slice(1); // .example.net
+          var apex = dnsPattern.slice(2);   // example.net
+          if (asked === apex) {
+            pass = false;
+            reason = `Từ chối (✗ — Verify 62): Wildcard ` + dnsPattern + ` KHÔNG khớp với tên miền gốc (apex domain) ` + apex + `.`;
+          } else if (asked.endsWith(suffix)) {
+            var prefix = asked.slice(0, asked.length - suffix.length);
+            if (prefix.length > 0 && prefix.indexOf(`.`) === -1) {
+              pass = true;
+              reason = `Hợp lệ (✓): Wildcard chỉ thay thế đúng 1 nhãn (label) con duy nhất (` + prefix + `).`;
+            } else {
+              pass = false;
+              reason = `Từ chối (✗ — Verify 62): Wildcard chỉ khớp đúng 1 nhãn ở cấp ngay trước, không khớp tên miền nhiều tầng (` + prefix + `).`;
+            }
+          } else {
+            pass = false;
+            reason = `Từ chối (✗ — Verify 62): Hậu tố tên miền không trùng với mẫu wildcard.`;
+          }
+        } else {
+          pass = (asked === dnsPattern);
+          reason = pass
+            ? `Hợp lệ (✓): Tên DNS khớp chính xác (so khớp tên miền không phân biệt chữ hoa/thường theo RFC 9525).`
+            : `Từ chối (✗ — Verify 62): Tên máy chủ ` + askedRaw + ` không trùng với DNS SAN ` + dnsPattern + `.`;
+        }
+      }
+
+      out.innerHTML =
+        `<div class="dossier-bar" style="margin-bottom: var(--space-sm);">` +
+          `<span class="tag ` + (pass ? `tag-pine` : `tag-red`) + `">` + (pass ? `KHỚP HỢP LỆ (OK)` : `TỪ CHỐI (ERROR 62)`) + `</span>` +
+          `<span class="dossier-meta">RFC 9525 Evaluation</span>` +
+        `</div>` +
+        `<p class="caption" style="color:var(--on-surface);font-size:0.9375rem;margin-bottom:var(--space-sm);">` + reason + `</p>` +
+        `<p class="caption" style="margin:0;"><strong>Lưu ý lập trình:</strong> Trình duyệt, <code>curl</code> và Python <code>ssl</code> tự kiểm tra SAN mặc định, nhưng thư viện <strong>OpenSSL C/C++ không tự kiểm tra</strong> — lập trình viên phải tự gọi <code>SSL_set1_host()</code>.</p>`;
+    }
+
+    /* ==================== DATA: NGINX DIRECTIVE INSPECTOR ==================== */
+    var NGINX_DIRS = {
+      cert: {
+        tag: `CHUỖI CHỨNG THƯ • C2 / T2`,
+        apache: `Apache: SSLCertificateFile .../fullchain.pem`,
+        title: `Gửi đầy đủ Leaf + Intermediate qua fullchain.pem`,
+        body: `Không bao giờ chỉ trỏ cert.pem. Dùng fullchain.pem đảm bảo mọi client (curl, Python, Java, C++) đều dựng được đường dẫn tới Root CA cục bộ (khắc phục verify 20/21). Khóa riêng privkey.pem phải giữ quyền 600 thuộc root và không bao giờ đưa lên Git.`
+      },
+      proto: {
+        tag: `CHỐNG HẠ CẤP • T4 / C5`,
+        apache: `Apache: SSLProtocol -all +TLSv1.2 +TLSv1.3`,
+        title: `Chỉ cho phép TLS 1.2 và TLS 1.3`,
+        body: `Loại bỏ hoàn toàn SSL 2/3, TLS 1.0 và TLS 1.1 (đã bị khai tử theo RFC 8996). Việc từ chối phiên bản cũ phải do máy chủ quyết định để bảo vệ cả những client cũ vẫn bật TLS 1.0.`
+      },
+      curve: {
+        tag: `HẬU LƯỢNG TỬ • T10 / C7`,
+        apache: `Apache: SSLOpenSSLConfCmd Groups X25519MLKEM768:...`,
+        title: `Ưu tiên nhóm lai X25519MLKEM768 chống giải mã tương lai`,
+        body: `Đặt nhóm lai hậu lượng tử lên đầu danh sách (yêu cầu OpenSSL từ 3.5 trở lên trên cả server và client kiểm thử), dự phòng bằng X25519, P-256 và P-384 để đảm bảo tương thích ngược.`
+      },
+      cipher: {
+        tag: `FORWARD SECRECY & AEAD • T4 / T6`,
+        apache: `Apache: SSLCipherSuite ECDHE+AESGCM:...`,
+        title: `TLS 1.2 chỉ dùng ECDHE + AEAD, đặt ssl_prefer_server_ciphers off`,
+        body: `Cấm tuyệt đối CBC, DHE chậm và RSA key transport. Khi mọi bộ mã trong danh sách đều mạnh ngang nhau, tắt prefer_server_ciphers cho phép thiết bị di động tự chọn ChaCha20-Poly1305 nhanh hơn mà vẫn an toàn.`
+      },
+      tickets: {
+        tag: `BẢO VỆ FORWARD SECRECY & CHỐNG REPLAY • T6 / T9`,
+        apache: `Apache: SSLSessionTickets off`,
+        title: `Tắt Stateless Session Tickets và 0-RTT Early Data`,
+        body: `Session ticket không trạng thái được mã hóa bằng một khóa ticket dài hạn trên server — lộ khóa này sẽ giải mã toàn bộ các phiên nối lại (vi phạm T6). Tắt tickets (dùng cache phía server) và giữ ssl_early_data off để chặn tấn công phát lại 0-RTT (T9).`
+      },
+      acme: {
+        tag: `VẬN HÀNH TỰ ĐỘNG • T8 / C10`,
+        apache: `Apache: Alias /.well-known/acme-challenge/ ...`,
+        title: `Chừa đường dẫn ACME HTTP-01 khỏi lệnh Redirect 301`,
+        body: `Lỗi phổ biến nhất gây chết chứng thư sau 60 ngày là chuyển hướng luôn đường dẫn xác thực ACME sang một vhost không phục vụ tệp token. Giữ khối location này phục vụ trực tiếp trên cổng 80 giúp certbot.timer tự gia hạn trơn tru.`
+      },
+      redirect: {
+        tag: `CHỐNG SSL STRIPPING • T5 / C8`,
+        apache: `Apache: RedirectMatch 301 "^/(?!\\.well-known/...)"`,
+        title: `Chuyển hướng vĩnh viễn 301 mọi truy cập HTTP sang HTTPS`,
+        body: `Đẩy ngay người dùng từ cổng 80 lên cổng 443. Tuy nhiên chỉ riêng 301 vẫn chưa đủ chặn kẻ tấn công đứng giữa ở kết nối đầu tiên — cần kết hợp thêm HSTS.`
+      },
+      hsts: {
+        tag: `CHỐNG SSL STRIPPING DÀI HẠN • T5 / C9`,
+        apache: `Apache: Header always set Strict-Transport-Security ...`,
+        title: `Ép trình duyệt ghi nhớ chỉ dùng HTTPS trong 2 năm (HSTS)`,
+        body: `Chỉ có hiệu lực khi nhận qua một kết nối HTTPS hợp lệ. Lộ trình an toàn: khởi đầu với max-age=300 để kiểm thử toàn bộ trang con, sau đó tăng lên 63072000 (2 năm) và cân nhắc includeSubDomains / preload sau cùng.`
+      }
+    };
+
+    function selectDirective(key) {
+      var d = NGINX_DIRS[key];
+      if (!d) return;
+      var btns = document.querySelectorAll(`#nginx-code-list .directive-btn`);
+      var keys = [`cert`, `proto`, `curve`, `cipher`, `tickets`, `acme`, `redirect`, `hsts`];
+      for (var i = 0; i < btns.length; i++) {
+        if (keys[i] === key) btns[i].classList.add(`is-active`);
+        else btns[i].classList.remove(`is-active`);
+      }
+      var tag = document.getElementById(`dir-tag`);
+      var ap = document.getElementById(`dir-apache`);
+      var ti = document.getElementById(`dir-title`);
+      var bo = document.getElementById(`dir-body`);
+      if (tag) tag.textContent = d.tag;
+      if (ap) ap.textContent = d.apache;
+      if (ti) ti.textContent = d.title;
+      if (bo) bo.textContent = d.body;
+    }
+
+    /* ==================== DATA: DIAGNOSTIC DECISION TREE ==================== */
+    var DIAG_CASES = {
+      dns: {
+        cause: `Tên miền chưa phân giải về đúng IP máy chủ hoặc tường lửa / Cloud Security Group đang chặn cổng 443 (hoặc cổng 80 cho ACME).`,
+        cmd: `dig +short lab.example.net\nnc -vz lab.example.net 443`,
+        fix: `Kiểm tra bản ghi A/AAAA trên DNS và mở inbound TCP 80, 443.`
+      },
+      proto: {
+        cause: `Chính sách phiên bản, bộ mã hoặc nhóm khóa giữa Client và Server không có điểm chung (Alert 40: handshake_failure; Alert 70: protocol_version). Lưu ý: "no protocols available" là do chính OpenSSL 3.x client của bạn chặn TLS 1.1 trước khi gửi ra mạng (@SECLEVEL=2).`,
+        cmd: `openssl s_client -connect lab.example.net:443 -servername lab.example.net -tls1_2\nopenssl s_client -connect lab.example.net:443 -tls1_1 -cipher 'DEFAULT:@SECLEVEL=0'`,
+        fix: `Kiểm tra error.log của NGINX/Apache và đối chiếu danh sách nhóm khóa (X25519MLKEM768 trên OpenSSL ≥ 3.5).`
+      },
+      chain: {
+        cause: `Chuỗi chứng thư chưa nối được tới Root CA tin cậy (Verify 20/21): thường do server cấu hình cert.pem thay vì fullchain.pem (thiếu Intermediate), hoặc đang chạy chứng thư Staging (--test-cert) trên môi trường thật.`,
+        cmd: `openssl s_client -connect lab.example.net:443 -servername lab.example.net -showcerts\nopenssl verify -untrusted c1.pem -purpose sslserver c0.pem`,
+        fix: `Đổi cấu hình sang fullchain.pem và cấp lại chứng thư Production không có cờ --test-cert.`
+      },
+      name: {
+        cause: `Tên máy chủ yêu cầu không có trong SAN (Verify 62) hoặc chứng thư đã quá hạn notAfter (Verify 10). Thường gặp khi thiếu chỉ thị -servername (SNI) trên IP dùng chung nhiều website hoặc vhost mặc định trả về nhầm chứng thư.`,
+        cmd: `openssl x509 -in c0.pem -noout -subject -enddate -ext subjectAltName\nopenssl s_client -connect lab.example.net:443 -servername lab.example.net -verify_hostname lab.example.net`,
+        fix: `Kiểm tra khối server_name / ServerName và chạy lại certbot renew --dry-run.`
+      },
+      http: {
+        cause: `Bắt tay TLS đã thành công nhưng cấu hình tầng HTTP sai: chuyển hướng vòng lặp (reverse proxy chuyển HTTP thuần vào backend nhưng backend lại ép 301), thiếu header HSTS, hoặc thiếu nội dung hỗn hợp (mixed content).`,
+        cmd: `curl -I http://lab.example.net\ncurl -sI https://lab.example.net | grep -i strict-transport-security`,
+        fix: `Rà soát khối cổng 80 (chừa ACME, 301 phần còn lại) và thêm always vào header HSTS.`
+      }
+    };
+
+    function selectDiag(key) {
+      var d = DIAG_CASES[key];
+      if (!d) return;
+      var keys = [`dns`, `proto`, `chain`, `name`, `http`];
+      for (var i = 0; i < keys.length; i++) {
+        var b = document.getElementById(`diag-` + keys[i]);
+        if (b) {
+          if (keys[i] === key) b.classList.add(`is-active`);
+          else b.classList.remove(`is-active`);
+        }
+      }
+      var out = document.getElementById(`diag-output`);
+      if (!out) return;
+      out.innerHTML =
+        `<div class="dossier-meta" style="color:var(--error);font-weight:600;">NGUYÊN NHÂN GỐC</div>` +
+        `<p class="caption" style="color:var(--on-surface);margin:var(--space-xs) 0 var(--space-sm) 0;">` + d.cause + `</p>` +
+        `<div class="dossier-meta" style="color:var(--secondary);font-weight:600;">LỆNH CHẨN ĐOÁN</div>` +
+        `<pre class="code-block" style="margin:var(--space-xs) 0 var(--space-sm) 0;padding:var(--space-sm);background:var(--surface-container-low);">` + d.cmd + `</pre>` +
+        `<div class="dossier-meta" style="color:var(--positive);font-weight:600;">HƯỚNG XỬ LÝ</div>` +
+        `<p class="caption" style="color:var(--on-surface);margin:var(--space-xs) 0 0 0;">` + d.fix + `</p>`;
+    }
+
+    /* ==================== CHECKLIST C1-C11 + STATE PERSISTENCE ==================== */
+    var CHECKLIST_ITEMS = [
+      { id: `c1`, label: `C1: Chuỗi chứng thư & tên máy chủ (SAN) xác thực OK với Trust Store hệ thống` },
+      { id: `c2`, label: `C2: Máy chủ gửi đủ 2 chứng thư (Leaf + Intermediate trong fullchain.pem)` },
+      { id: `c3`, label: `C3–C4: TLS 1.3 mặc định và TLS 1.2 chỉ còn bộ mã ECDHE + AEAD` },
+      { id: `c5`, label: `C5–C6: Từ chối dứt khoát TLS 1.0/1.1 và bộ mã yếu CBC / RSA transport` },
+      { id: `c7`, label: `C7: Đàm phán được nhóm trao đổi khóa lai hậu lượng tử X25519MLKEM768` },
+      { id: `c8`, label: `C8–C9: Chuyển hướng 301 từ HTTP (chừa ACME) và phát header HSTS (max-age ≥ 1 năm)` },
+      { id: `c10`, label: `C10–C11: Còn hạn ≥ 14 ngày, có CRL/CT và certbot renew --dry-run thành công` },
+      { id: `f_neg`, label: `Phép thử phủ định: Đã thử nghiệm ít nhất F1, F2, F4 và ghi nhận bên phát hiện lỗi` }
+    ];
+
+    var checkedState = {};
+
+    function renderChecklist() {
+      var grid = document.getElementById(`checklist-grid`);
+      var prog = document.getElementById(`checklist-progress`);
+      if (!grid) return;
+
+      grid.innerHTML = ``;
+      var count = 0;
+      for (var i = 0; i < CHECKLIST_ITEMS.length; i++) {
+        var item = CHECKLIST_ITEMS[i];
+        var isDone = Boolean(checkedState[item.id]);
+        if (isDone) count++;
+
+        var lbl = document.createElement(`label`);
+        lbl.className = `check-item` + (isDone ? ` is-done` : ``);
+
+        var cb = document.createElement(`input`);
+        cb.type = `checkbox`;
+        cb.checked = isDone;
+        cb.setAttribute(`onchange`, `toggleCheckItem('` + item.id + `', this.checked)`);
+
+        var span = document.createElement(`span`);
+        span.className = `caption`;
+        span.style.color = `var(--on-surface)`;
+        span.textContent = item.label;
+
+        lbl.appendChild(cb);
+        lbl.appendChild(span);
+        grid.appendChild(lbl);
+      }
+
+      if (prog) {
+        prog.textContent = count + ` / ` + CHECKLIST_ITEMS.length + ` tiêu chí cốt lõi đạt`;
+      }
+    }
+
+    async function toggleCheckItem(id, checked) {
+      checkedState[id] = checked;
+      renderChecklist();
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({ checkedItems: checkedState });
+        } catch (err) {
+          /* ignore persistence errors in offline preview */
+        }
+      }
+    }
+
+    async function resetChecklist(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Bấm lại để xác nhận đặt lại`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Đặt lại`;
+      }
+      checkedState = {};
+      renderChecklist();
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({ checkedItems: checkedState });
+        } catch (err) {
+          /* ignore */
+        }
+      }
+    }
+
+    /* ==================== INIT & SCROLL REVEAL ==================== */
+    document.addEventListener(`DOMContentLoaded`, async function () {
+      selectMapNode(`t1`);
+      filterThreats(`all`);
+      renderHandshake();
+      selectCipher(`tls13-gcm`);
+      evaluateSanMatch();
+      selectDirective(`cert`);
+      selectDiag(`dns`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.checkedItems && typeof saved.checkedItems === `object`) {
+            checkedState = saved.checkedItems;
+          }
+        } catch (err) {
+          /* ignore */
+        }
+      }
+      renderChecklist();
+
+      if (`IntersectionObserver` in window) {
+        var sections = document.querySelectorAll(`.reveal-section`);
+        var obs = new IntersectionObserver(function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) {
+              entries[i].target.classList.remove(`is-pending`);
+              obs.unobserve(entries[i].target);
+            }
+          }
+        }, { threshold: 0.08 });
+        for (var j = 1; j < sections.length; j++) {
+          sections[j].classList.add(`is-pending`);
+          obs.observe(sections[j]);
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>

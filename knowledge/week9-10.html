@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Bản đồ Kiến thức NT219 — Tuần 9 (9 &amp; 10): Xác thực, Hash, MAC/HMAC &amp; Chữ ký số</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing palette */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --border-subtle: #c8c4b8;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Semantic & status tints */
+      --positive: #2b6e52;
+      --positive-bg: #eaf4ef;
+      --warning: #785008;
+      --warning-bg: #fdf4db;
+      --error-bg: #fbeae9;
+      --info-bg: #eaf1f4;
+      --tag-bg: #f5e6c4;
+      --focus: #1f4e5f;
+
+      /* Typography */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --display-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.6rem);
+      --headline-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Shape & rules */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --shadow-card: 0 2px 8px rgba(23, 24, 26, 0.05);
+
+      /* Spacing scale */
+      --space-2xs: 0.1875rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout container */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing dossier header */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.03em;
+    }
+
+    .hero-header {
+      padding-top: var(--space-sm);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.45;
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 72ch;
+    }
+
+    /* Quick Jump Navigation Strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md) 0;
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+    }
+    .toc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-chip:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Section typography */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .section-head-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-lede {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    .prose-col {
+      max-width: 66ch;
+    }
+    .prose-col p {
+      margin: 0 0 var(--space-md);
+    }
+    .prose-col p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Figure cards & panels */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-card);
+    }
+    .figure-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+    .figure-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .figure-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-title {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+
+    /* Grid layouts */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .equal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary);
+      line-height: 1.2;
+    }
+    .metric-sub {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Tags & badges */
+    .tag {
+      display: inline-block;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--tertiary);
+    }
+    .tag-pine {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .tag-info {
+      background: var(--info-bg);
+      color: var(--secondary);
+    }
+    .tag-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Buttons & controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+
+    /* Code & formulas */
+    .mono-block {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.88em;
+      background: var(--surface-container);
+      padding: 0.1em 0.35em;
+      border-radius: var(--badge-radius);
+    }
+    .formula-box {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      text-align: left;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover {
+      background: var(--surface-container);
+    }
+
+    /* Interactive SVG Knowledge Map */
+    .svg-stage {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      padding: var(--space-sm);
+    }
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .knode {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .knode rect.node-box {
+      transition: stroke-width var(--dur-micro) var(--ease-out), fill var(--dur-micro) var(--ease-out);
+    }
+    .knode:hover rect.node-box {
+      stroke-width: 2.5;
+    }
+    .knode.is-selected rect.node-box {
+      stroke-width: 3;
+      stroke: var(--primary-container);
+    }
+    .knode.is-dimmed {
+      opacity: 0.28;
+    }
+    .kedge {
+      transition: opacity var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out);
+    }
+    .kedge.is-dimmed {
+      opacity: 0.16;
+    }
+    .kedge.is-highlighted {
+      stroke-width: 2.6;
+      opacity: 1;
+    }
+
+    /* Interactive Detail / Feedback Panels */
+    .status-banner {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--secondary);
+      background: var(--info-bg);
+    }
+    .status-banner.is-positive {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+    }
+    .status-banner.is-warning {
+      border-left-color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .status-banner.is-error {
+      border-left-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    /* Stepper & Block Visualizer */
+    .block-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .crypto-block {
+      border: 1.5px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-width: 135px;
+    }
+    .crypto-block.is-secret {
+      border-color: var(--data-3);
+      background: var(--positive-bg);
+    }
+    .crypto-block.is-forged {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+    .crypto-block.is-pad {
+      border-style: dashed;
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .crypto-block .blk-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .crypto-block .blk-val {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-top: var(--space-2xs);
+      word-break: break-all;
+    }
+    .flow-arrow {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--secondary);
+      font-size: 1.1rem;
+    }
+
+    /* Topology device grid */
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .device-card {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .device-card.is-compromised {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+    .device-card.is-safe {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+    }
+    .device-card.is-source {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    /* Collapsible secondary notes */
+    details.note-drawer {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.note-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      color: var(--secondary);
+    }
+    details.note-drawer[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-xs);
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Container queries & Responsive */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .figure-card { padding: var(--space-md); }
+    }
+
+    @media (max-width: 900px) {
+      .split-grid, .equal-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-xl);
+        gap: var(--space-lg);
+      }
+      .figure-card { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER & DOSSIER BAR -->
+    <header class="hero-header">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">NT219 · Mật mã học</span>
+          <span class="dossier-meta">TUẦN 9 (PHẦN 9 &amp; 10) · BẢN ĐỒ KIẾN THỨC TRỰC QUAN</span>
+        </div>
+        <span class="dossier-meta">CẬP NHẬT THEO GIÁO TRÌNH TUẦN 9–10</span>
+      </div>
+
+      <h1 class="title">Từ Tính toàn vẹn đến Xác thực Thông điệp &amp; Chuyển tiếp sang Chữ ký số</h1>
+      <p class="standfirst">
+        Mã hóa chỉ trả lời “ai đọc được?”, không trả lời “ai đã tạo ra thông điệp và dữ liệu có bị sửa đổi hay không?”.
+        Bản đồ này hệ thống hóa chuỗi tiến hóa bắt buộc: Hàm băm mật mã → MAC &amp; HMAC → Quy tắc giao thức → Chữ ký số bất đối xứng.
+      </p>
+
+      <nav class="toc-strip" aria-label="Điều hướng chương">
+        <button type="button" class="toc-chip" onclick="jumpToSection('sec-map')">
+          <span class="index-num">00</span> Bản đồ Phân cấp
+        </button>
+        <button type="button" class="toc-chip" onclick="jumpToSection('sec-1')">
+          <span class="index-num">01</span> Động lực &amp; Dịch vụ An ninh
+        </button>
+        <button type="button" class="toc-chip" onclick="jumpToSection('sec-2')">
+          <span class="index-num">02</span> Hash: Merkle–Damgård &amp; Sponge
+        </button>
+        <button type="button" class="toc-chip" onclick="jumpToSection('sec-3')">
+          <span class="index-num">03</span> Length Extension &amp; HMAC / KMAC
+        </button>
+        <button type="button" class="toc-chip" onclick="jumpToSection('sec-4')">
+          <span class="index-num">04</span> Kỹ thuật Giao thức &amp; Verify-before-Act
+        </button>
+        <button type="button" class="toc-chip" onclick="jumpToSection('sec-5')">
+          <span class="index-num">05</span> Chuyển tiếp Tuần 10: Chữ ký số
+        </button>
+      </nav>
+    </header>
+
+    <!-- SECTION 00: INTERACTIVE KNOWLEDGE MAP -->
+    <section id="sec-map" class="section-block" aria-labelledby="h-map">
+      <div class="section-head-wrap">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Tổng quan 00</span>
+            <span class="dossier-meta">BẢN ĐỒ PHÂN CẤP &amp; QUAN HỆ NHÂN QUẢ</span>
+          </div>
+        </div>
+        <h2 id="h-map" class="section-title">Cây khái niệm Tuần 9 (9 &amp; 10): Mọi cơ chế sinh ra để lấp một lỗ hổng cụ thể</h2>
+        <p class="section-lede">
+          Nhấn vào từng nút trên sơ đồ để xem vai trò, lỗ hổng kế thừa và nút phụ thuộc; hoặc lọc theo mạch chủ đề để theo dõi luồng tác động xuyên suốt.
+        </p>
+      </div>
+
+      <div class="figure-card card-wrapper">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Sơ đồ Phân cấp Khái niệm (Nhấp vào từng nút để phân tích)</h3>
+          <div class="btn-row" role="group" aria-label="Lọc mạch kiến thức">
+            <button type="button" class="btn is-active" id="filter-all" onclick="filterKnowledgeGraph('all', this)">Tất cả mạch</button>
+            <button type="button" class="btn" id="filter-attack" onclick="filterKnowledgeGraph('attack', this)">Mạch Tấn công &amp; Lỗ hổng</button>
+            <button type="button" class="btn" id="filter-construction" onclick="filterKnowledgeGraph('construction', this)">Cấu trúc Toán học</button>
+            <button type="button" class="btn" id="filter-trust" onclick="filterKnowledgeGraph('trust', this)">Mô hình Tin cậy (MAC → Sig)</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="svg-stage">
+            <svg id="kmap-svg" viewBox="0 0 820 500" role="img" aria-label="Sơ đồ phân cấp kiến thức xác thực thông điệp từ Hash đến MAC và Chữ ký số">
+              <defs>
+                <marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)" />
+                </marker>
+                <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-4)" />
+                </marker>
+              </defs>
+
+              <!-- Tier backgrounds -->
+              <rect x="8" y="10" width="804" height="74" rx="4" fill="var(--surface-container)" />
+              <text x="20" y="29" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)">TẦNG 1 · ĐỘNG LỰC &amp; DỊCH VỤ AN NINH</text>
+
+              <rect x="8" y="96" width="804" height="122" rx="4" fill="var(--surface-container)" />
+              <text x="20" y="115" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)">TẦNG 2 · KHỐI NỀN KHÔNG KHÓA (HASH FUNCTIONS)</text>
+
+              <rect x="8" y="230" width="804" height="128" rx="4" fill="var(--surface-container)" />
+              <text x="20" y="249" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)">TẦNG 3 · XÁC THỰC ĐỐI XỨNG (MAC, HMAC &amp; KỶ LUẬT GIAO THỨC)</text>
+
+              <rect x="8" y="370" width="804" height="120" rx="4" fill="var(--surface-container)" />
+              <text x="20" y="389" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)">TẦNG 4 · CHUYỂN TIẾP TUẦN 10 (CHỮ KÝ SỐ BẤT ĐỐI XỨNG &amp; PKI)</text>
+
+              <!-- Edges -->
+              <path class="kedge" data-groups="all attack trust" d="M 320 68 L 195 124" stroke="var(--secondary)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all trust" d="M 410 72 L 580 264" stroke="var(--secondary)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all construction" d="M 195 174 L 130 198" stroke="var(--secondary)" stroke-width="1.6" fill="none" />
+              <path class="kedge" data-groups="all construction" d="M 210 150 L 340 150" stroke="var(--secondary)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all construction" d="M 210 162 L 580 162" stroke="var(--secondary)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all attack" d="M 435 190 L 220 264" stroke="var(--data-4)" stroke-width="2" stroke-dasharray="5,3" fill="none" marker-end="url(#arrow-warn)" />
+              <path class="kedge" data-groups="all attack construction" d="M 290 302 L 360 302" stroke="var(--data-4)" stroke-width="2" fill="none" marker-end="url(#arrow-warn)" />
+              <path class="kedge" data-groups="all construction" d="M 670 194 L 670 264" stroke="var(--data-3)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all trust" d="M 465 344 L 465 404" stroke="var(--data-2)" stroke-width="2" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all trust" d="M 650 344 L 535 404" stroke="var(--secondary)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all construction trust" d="M 555 442 L 620 442" stroke="var(--secondary)" stroke-width="1.8" fill="none" marker-end="url(#arrow-main)" />
+              <path class="kedge" data-groups="all attack trust" d="M 270 442 L 350 442" stroke="var(--data-4)" stroke-width="1.8" stroke-dasharray="4,3" fill="none" marker-end="url(#arrow-warn)" />
+
+              <!-- Nodes -->
+              <!-- N1: Motivation -->
+              <g class="knode is-selected" data-node="motivation" data-groups="all attack trust" tabindex="0" role="button" aria-label="Nút Động lực xác thực">
+                <rect class="node-box" x="230" y="34" width="360" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.8" />
+                <text x="410" y="57" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Mã hóa ≠ Xác thực (Kẻ tấn công chủ động Mallory)</text>
+              </g>
+
+              <!-- N2: Bare Hash -->
+              <g class="knode" data-node="hash" data-groups="all attack construction" tabindex="0" role="button" aria-label="Nút Hàm băm công khai">
+                <rect class="node-box" x="30" y="124" width="180" height="58" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.6" />
+                <text x="120" y="147" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Hàm băm H(M)</text>
+                <text x="120" y="167" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Không có khóa · Không xác thực</text>
+              </g>
+
+              <!-- N3: Merkle-Damgard -->
+              <g class="knode" data-node="md" data-groups="all attack construction" tabindex="0" role="button" aria-label="Nút Merkle-Damgard SHA-2">
+                <rect class="node-box" x="340" y="124" width="205" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.6" />
+                <text x="442" y="147" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Merkle–Damgård (SHA-2)</text>
+                <text x="442" y="165" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">H_i = F(H_{i-1}, M_i)</text>
+                <text x="442" y="180" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--error)">Lộ trạng thái cuối H_N</text>
+              </g>
+
+              <!-- N4: Sponge SHA-3 -->
+              <g class="knode" data-node="sponge" data-groups="all construction" tabindex="0" role="button" aria-label="Nút Sponge SHA-3 Keccak">
+                <rect class="node-box" x="580" y="124" width="215" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="1.6" />
+                <text x="687" y="147" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Sponge / Keccak (SHA-3)</text>
+                <text x="687" y="165" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">b = r + c = 1600 bit</text>
+                <text x="687" y="180" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--positive)">Absorb / Squeeze · XOF</text>
+              </g>
+
+              <!-- N5: Naive Prefix MAC Failure -->
+              <g class="knode" data-node="lengthext" data-groups="all attack" tabindex="0" role="button" aria-label="Nút Tấn công Length Extension">
+                <rect class="node-box" x="30" y="264" width="260" height="76" rx="4" fill="var(--error-bg)" stroke="var(--error)" stroke-width="1.6" />
+                <text x="160" y="287" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--error)">Thất bại của H(K ∥ M)</text>
+                <text x="160" y="306" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">Tấn công Length Extension</text>
+                <text x="160" y="324" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Đoán |K| → Giả mạo M ∥ pad ∥ X</text>
+              </g>
+
+              <!-- N6: HMAC -->
+              <g class="knode" data-node="hmac" data-groups="all construction trust" tabindex="0" role="button" aria-label="Nút HMAC và KMAC">
+                <rect class="node-box" x="360" y="264" width="205" height="76" rx="4" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.8" />
+                <text x="462" y="287" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--positive)">HMAC &amp; KMAC</text>
+                <text x="462" y="306" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">ipad (0x36) · opad (0x5c)</text>
+                <text x="462" y="324" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Băm lồng 2 lớp · Chống LE</text>
+              </g>
+
+              <!-- N7: Protocol Discipline -->
+              <g class="knode" data-node="protocol" data-groups="all attack trust" tabindex="0" role="button" aria-label="Nút Kỷ luật Giao thức">
+                <rect class="node-box" x="590" y="264" width="205" height="76" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.6" />
+                <text x="692" y="287" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Giao thức &amp; Freshness</text>
+                <text x="692" y="306" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Mã hóa chuẩn tắc + Nonce</text>
+                <text x="692" y="324" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Verify-before-Act (Safe)</text>
+              </g>
+
+              <!-- N8: MAC Limit -->
+              <g class="knode" data-node="maclimit" data-groups="all attack trust" tabindex="0" role="button" aria-label="Nút Giới hạn của MAC">
+                <rect class="node-box" x="30" y="404" width="240" height="74" rx="4" fill="var(--warning-bg)" stroke="var(--warning)" stroke-width="1.6" />
+                <text x="150" y="427" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--warning)">Giới hạn của MAC</text>
+                <text x="150" y="446" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">Verifier giữ khóa chung K</text>
+                <text x="150" y="464" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Lộ 1 thiết bị = giả mạo tất cả</text>
+              </g>
+
+              <!-- N9: Digital Signature -->
+              <g class="knode" data-node="signature" data-groups="all construction trust" tabindex="0" role="button" aria-label="Nút Chữ ký số Bất đối xứng">
+                <rect class="node-box" x="350" y="404" width="205" height="74" rx="4" fill="var(--tag-bg)" stroke="var(--tertiary)" stroke-width="1.8" />
+                <text x="452" y="427" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Chữ ký số (Tuần 10)</text>
+                <text x="452" y="446" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">sk ký riêng · pk xác minh</text>
+                <text x="452" y="464" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--tertiary)">EUF-CMA · Hash-then-Sign</text>
+              </g>
+
+              <!-- N10: PKI Bridge -->
+              <g class="knode" data-node="pki" data-groups="all trust" tabindex="0" role="button" aria-label="Nút Cầu nối PKI Tuần 11-12">
+                <rect class="node-box" x="620" y="404" width="175" height="74" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.6" />
+                <text x="707" y="427" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Cầu nối PKI (T11–12)</text>
+                <text x="707" y="446" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">X.509 · CA · Trust Anchor</text>
+                <text x="707" y="464" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Gắn danh tính vào pk</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Node Inspector (Spatial Contiguity) -->
+          <div class="aside-box" id="kmap-inspector" aria-live="polite">
+            <div class="dossier-left" style="margin-bottom: var(--space-sm);">
+              <span class="tag tag-gold" id="insp-tier">Tầng 1</span>
+              <span class="figure-caption" id="insp-id">MOTIVATION</span>
+            </div>
+            <h4 class="figure-title" id="insp-title" style="margin-bottom: var(--space-sm);">Mã hóa ≠ Xác thực (Kẻ tấn công chủ động Mallory)</h4>
+            <p id="insp-desc" style="margin: 0 0 var(--space-md); font-size: 0.95rem;">
+              Mật mã hóa đối xứng hoặc bất đối xứng chỉ che giấu nội dung trước kẻ nghe lén thụ động. Trước kẻ tấn công chủ động (sửa, chèn, phát lại gói tin), người nhận cần bằng chứng nguồn gốc và toàn vẹn gắn với một bí mật mà kẻ tấn công không thể tự tạo.
+            </p>
+            <div class="mono-block" id="insp-link" style="margin-bottom: var(--space-md);">Liên kết: Dẫn tới Hàm băm H(M) (khối nền không khóa) và đòi hỏi MAC/HMAC hoặc Chữ ký số.</div>
+            <button type="button" class="btn is-active" id="insp-jump" onclick="jumpToSection('sec-1')">Đi tới Chương 01 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: AUTHENTICATION MOTIVATION -->
+    <section id="sec-1" class="section-block" aria-labelledby="h-sec1">
+      <div class="section-head-wrap">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Chương 01</span>
+            <span class="dossier-meta">ĐỘNG LỰC XÁC THỰC &amp; PHÂN TÁCH DỊCH VỤ AN NINH</span>
+          </div>
+        </div>
+        <h2 id="h-sec1" class="section-title">Tại sao gửi (M, H(M)) không tạo ra xác thực trước kẻ tấn công chủ động?</h2>
+        <p class="section-lede">
+          Một hàm băm công khai không chứa bất kỳ bí mật nào: nếu Mallory chặn được đường truyền và sửa thông điệp M thành M′, Mallory hoàn toàn tính lại được H(M′).
+        </p>
+      </div>
+
+      <!-- Flow diagram: Active attacker Mallory -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Sơ đồ luồng: Khi kênh truyền không xác thực gặp Mallory</h3>
+          <span class="figure-caption">ĐỐI CHIẾU HAI CÂU HỎI: BÍ MẬT VS. XÁC THỰC</span>
+        </div>
+
+        <div class="svg-stage" style="margin-bottom: var(--space-md);">
+          <svg viewBox="0 0 800 185" role="img" aria-label="Sơ đồ Alice gửi tin nhắn, Mallory chặn sửa nội dung và băm lại, Bob không phát hiện được nếu chỉ dùng Hash">
+            <defs>
+              <marker id="arr-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)" />
+              </marker>
+              <marker id="arr-s1-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)" />
+              </marker>
+            </defs>
+
+            <!-- Alice -->
+            <rect x="20" y="34" width="145" height="84" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.8" />
+            <text x="92" y="58" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="700" fill="var(--on-surface)">Alice (Người gửi)</text>
+            <text x="92" y="80" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--secondary)">M: amount=100</text>
+            <text x="92" y="98" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">Gửi (M, H(M))</text>
+
+            <!-- Arrow Alice to Mallory -->
+            <path d="M 165 76 L 285 76" stroke="var(--secondary)" stroke-width="2" marker-end="url(#arr-s1)" />
+            <text x="225" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Kênh không tin cậy</text>
+
+            <!-- Mallory -->
+            <rect x="290" y="20" width="215" height="114" rx="4" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2" />
+            <text x="397" y="44" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="700" fill="var(--error)">Mallory (Chủ động)</text>
+            <text x="397" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">1. Chặn (M, H(M))</text>
+            <text x="397" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">2. Sửa M′: amount=9900</text>
+            <text x="397" y="102" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--error)">3. Tự tính H(M′) công khai</text>
+            <text x="397" y="120" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">(hoặc phát lại bản tin cũ)</text>
+
+            <!-- Arrow Mallory to Bob -->
+            <path d="M 505 76 L 625 76" stroke="var(--error)" stroke-width="2" marker-end="url(#arr-s1-err)" />
+            <text x="565" y="66" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--error)">(M′, H(M′))</text>
+
+            <!-- Bob -->
+            <rect x="630" y="34" width="150" height="84" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.8" />
+            <text x="705" y="58" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="700" fill="var(--on-surface)">Bob (Máy chủ)</text>
+            <text x="705" y="80" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">Kiểm tra H(M′) == H(M′)</text>
+            <text x="705" y="98" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--error)">→ Khớp giả tạo!</text>
+
+            <!-- Bottom takeaway bar -->
+            <rect x="20" y="148" width="760" height="28" rx="3" fill="var(--warning-bg)" />
+            <text x="400" y="166" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--warning)">
+              Kết luận: Hàm băm chỉ bảo vệ toàn vẹn khi giá trị tham chiếu H(M) đến từ một kênh đã xác thực sẵn.
+            </text>
+          </svg>
+        </div>
+
+        <div class="metric-strip">
+          <div class="metric-tile">
+            <div class="metric-label">CÂU HỎI 1 · TOÀN VẸN</div>
+            <div class="metric-value">M có bị sửa?</div>
+            <div class="metric-sub">Phát hiện thay đổi trái phép kể từ khi tạo thẻ/chữ ký.</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">CÂU HỎI 2 · NGUỒN GỐC</div>
+            <div class="metric-value">Ai đã tạo ra?</div>
+            <div class="metric-sub">Bắt buộc gắn với bí mật: khóa chung K (MAC) hoặc khóa ký sk (Signature).</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">CÂU HỎI 3 · TÍNH MỚI</div>
+            <div class="metric-value">Mới hay phát lại?</div>
+            <div class="metric-sub">MAC/chữ ký hợp lệ trên tin cũ vẫn hợp lệ; cần Nonce / Sequence / Timestamp.</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">CÂU HỎI 4 · QUY TRÁCH NHIỆM</div>
+            <div class="metric-value">Bên thứ 3 kiểm?</div>
+            <div class="metric-sub">MAC không làm được (người kiểm cũng giữ K); cần Chữ ký số + PKI.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Security services table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dịch vụ An ninh</th>
+              <th>Câu hỏi kiểm tra cốt lõi</th>
+              <th>Cơ chế mật mã phù hợp</th>
+              <th>Lưu ý dễ nhầm lẫn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Bí mật (Confidentiality)</strong></td>
+              <td>Bên không có thẩm quyền có đọc được M không?</td>
+              <td>Mã hóa / AEAD</td>
+              <td>Không ngăn được kẻ tấn công sửa bản mã nếu thiếu xác thực (tính khả biến).</td>
+            </tr>
+            <tr>
+              <td><strong>Toàn vẹn (Integrity)</strong></td>
+              <td>M có bị thay đổi kể từ lúc tạo giá trị bảo vệ không?</td>
+              <td>Hash (nếu có digest tin cậy), MAC, Chữ ký số</td>
+              <td>Hash đơn thuần không chống sửa nếu kẻ tấn công thay được cả tin lẫn digest.</td>
+            </tr>
+            <tr>
+              <td><strong>Xác thực nguồn gốc dữ liệu</strong></td>
+              <td>M có xuất phát từ chủ sở hữu khóa hợp lệ không?</td>
+              <td>MAC / HMAC (đối xứng) hoặc Chữ ký số (bất đối xứng)</td>
+              <td>HMAC xác nhận “một trong các bên giữ K”, không phân biệt từng cá nhân giữ chung K.</td>
+            </tr>
+            <tr>
+              <td><strong>Xác thực thực thể</strong></td>
+              <td>Đối tác hiện tại có đúng là thực thể đang tuyên bố?</td>
+              <td>Giao thức thử–thách thức (Challenge–Response)</td>
+              <td>Đảm bảo tính sống động (liveness) trong phiên đang diễn ra.</td>
+            </tr>
+            <tr>
+              <td><strong>Chống phát lại (Replay)</strong></td>
+              <td>Thông điệp được chấp nhận này có phải bản tin mới?</td>
+              <td>Nonce, Sequence number, Timestamp + MAC/Sig</td>
+              <td>Thẻ MAC hay Chữ ký số KHÔNG tự mang lại tính mới nếu thiếu trường trạng thái.</td>
+            </tr>
+            <tr>
+              <td><strong>Quy trách nhiệm công khai</strong></td>
+              <td>Bên thứ ba không giữ bí mật có xác minh được người ký?</td>
+              <td>Chữ ký số + gắn danh tính khóa công khai (PKI)</td>
+              <td>Chống chối bỏ phụ thuộc thêm vào lưu giữ khóa, chứng thư và nhật ký kiểm toán.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Decision Exercise (5 Classroom Scenarios) -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Thực hành Phân tích: Chọn đúng Cơ chế cho 5 Tình huống (Tuần 9)</h3>
+          <span class="figure-caption">CHỌN TÌNH HUỐNG VÀ DỰ ĐOÁN CƠ CHẾ</span>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="field-group" style="margin-bottom: var(--space-md);">
+              <label for="scenario-select" class="field-label">Chọn tình huống giao thức</label>
+              <select id="scenario-select" class="field-select" onchange="loadScenario(this.value)">
+                <option value="0">1. Dịch vụ backend xác thực request từ 1 microservice nội bộ dùng chung khóa</option>
+                <option value="1">2. Trường ĐH phát hành gói phần mềm để hàng nghìn sinh viên tự kiểm tra</option>
+                <option value="2">3. Cảm biến gửi dữ liệu qua mạng nguy hiểm, phải loại bỏ gói tin gửi lại</option>
+                <option value="3">4. Tải file ISO và đối chiếu SHA-256 copy từ chính mirror bị xâm nhập</option>
+                <option value="4">5. Hai quản trị viên dùng chung 1 khóa HMAC, cần chứng minh ai đã duyệt lệnh</option>
+              </select>
+            </div>
+
+            <div class="aside-box" style="margin-bottom: var(--space-md);">
+              <div class="metric-label">MÔ TẢ TÌNH HUỐNG</div>
+              <p id="sc-prompt" style="margin: 0; font-weight: 600;"></p>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Cơ chế nào đáp ứng đúng mô hình tin cậy?</span>
+              <div class="btn-row">
+                <button type="button" class="btn" id="ans-hash" onclick="checkScenario('hash')">Chỉ dùng Hash</button>
+                <button type="button" class="btn" id="ans-mac" onclick="checkScenario('mac')">MAC / HMAC</button>
+                <button type="button" class="btn" id="ans-sig" onclick="checkScenario('sig')">Chữ ký số (Signature)</button>
+                <button type="button" class="btn" id="ans-none" onclick="checkScenario('unsafe')">Không an toàn / Cần kênh tin cậy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-banner" id="sc-feedback" aria-live="polite">
+            <div class="metric-label" id="sc-fb-label">CHỜ LỰA CHỌN CỦA BẠN</div>
+            <p id="sc-fb-text" style="margin: var(--space-xs) 0 0;">
+              Hãy chọn một trong 4 phương án bên trái để kiểm tra phân tích mô hình tin cậy và trường giao thức bắt buộc phải bổ sung.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: HASH BUILDING BLOCKS -->
+    <section id="sec-2" class="section-block" aria-labelledby="h-sec2">
+      <div class="section-head-wrap">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Chương 02</span>
+            <span class="dossier-meta">HÀM BĂM MẬT MÃ · MERKLE–DAMGÅRD VS. SPONGE</span>
+          </div>
+        </div>
+        <h2 id="h-sec2" class="section-title">Hàm băm làm nền tảng: Hai kiến trúc lõi SHA-2 và SHA-3</h2>
+        <p class="section-lede">
+          Một hàm băm mật mã ánh xạ đầu vào độ dài tùy ý về dấu vân tay cố định l bit. Dù đều đạt 3 tính chất kháng tiền ảnh, kháng tiền ảnh thứ hai và kháng va chạm, cấu trúc bên trong của Merkle–Damgård (SHA-2) và Sponge (SHA-3) quyết định trực tiếp độ an toàn khi dùng làm MAC.
+        </p>
+      </div>
+
+      <!-- 3 Security properties + CRC contrast -->
+      <div class="equal-grid">
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">3 Tính chất An toàn cho Hàm băm l-bit</h3>
+            <span class="figure-caption">ĐỘ PHỨC TẠP TỔNG QUÁT</span>
+          </div>
+          <div class="card-grid">
+            <div class="aside-box">
+              <div class="metric-label">PREIMAGE (KHÁNG TIỀN ẢNH)</div>
+              <div class="metric-value" style="font-size: 1.25rem;">~ 2<sup>l</sup> phép thử</div>
+              <p style="margin: var(--space-xs) 0 0; font-size: 0.9rem;">Cho trước digest y, tìm x sao cho H(x) = y.</p>
+            </div>
+            <div class="aside-box">
+              <div class="metric-label">SECOND-PREIMAGE</div>
+              <div class="metric-value" style="font-size: 1.25rem;">~ 2<sup>l</sup> phép thử</div>
+              <p style="margin: var(--space-xs) 0 0; font-size: 0.9rem;">Cho trước x, tìm x′ ≠ x sao cho H(x′) = H(x).</p>
+            </div>
+            <div class="aside-box">
+              <div class="metric-label">COLLISION (KHÁNG VA CHẠM)</div>
+              <div class="metric-value" style="font-size: 1.25rem;">~ 2<sup>l/2</sup> phép thử</div>
+              <p style="margin: var(--space-xs) 0 0; font-size: 0.9rem;">Tìm cặp bất kỳ x ≠ x′ có H(x) = H(x′) (nghịch lý ngày sinh).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Ví dụ số: Tại sao CRC không chống được kẻ tấn công?</h3>
+            <span class="figure-caption">TUYẾN TÍNH GF(2) VS. PHI TUYẾN</span>
+          </div>
+          <p style="margin: 0 0 var(--space-sm); font-size: 0.95rem;">
+            CRC / checksum tuyến tính mod 2<sup>32</sup> rất tốt cho phát hiện nhiễu đường truyền, nhưng kẻ tấn công dễ dàng tạo các byte bù (fixup bytes) để giữ nguyên tổng kiểm tra:
+          </p>
+          <div class="mono-block">M  = (0x00000001, 0x00000002, 0x00000003) → Tổng ≡ 0x00000006 (mod 2^32)
+M′ = (0x40000001, 0x00000002, 0xC0000003) → Tổng = 0x100000006 ≡ 0x00000006 (mod 2^32)
+⇒ M ≠ M′ nhưng mã kiểm tra GIỐNG HỆT NHAU (va chạm tức thì).</div>
+        </div>
+      </div>
+
+      <!-- Side by Side SVG: Merkle-Damgard vs Sponge -->
+      <div class="equal-grid">
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Kiến trúc 1: Merkle–Damgård (MD5, SHA-1, SHA-2)</h3>
+            <span class="tag tag-error">Dễ bị Length Extension</span>
+          </div>
+          <div class="svg-stage">
+            <svg viewBox="0 0 420 220" role="img" aria-label="Sơ đồ lặp Merkle-Damgard với IV, các khối M1, M2, MN có đệm độ dài và xuất trạng thái HN">
+              <defs>
+                <marker id="arr-md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)" />
+                </marker>
+              </defs>
+              <!-- IV -->
+              <rect x="12" y="106" width="52" height="36" rx="3" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5" />
+              <text x="38" y="128" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">IV</text>
+
+              <!-- M1 -> F1 -->
+              <rect x="92" y="22" width="66" height="32" rx="3" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.4" />
+              <text x="125" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--secondary)">M₁</text>
+              <path d="M 125 54 L 125 96" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#arr-md)" />
+              <rect x="95" y="100" width="60" height="48" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.8" />
+              <text x="125" y="128" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">F</text>
+              <path d="M 64 124 L 91 124" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#arr-md)" />
+
+              <!-- M2 -> F2 -->
+              <path d="M 155 124 L 200 124" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#arr-md)" />
+              <text x="178" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">H₁</text>
+              <rect x="200" y="22" width="66" height="32" rx="3" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.4" />
+              <text x="233" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--secondary)">M₂</text>
+              <path d="M 233 54 L 233 96" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#arr-md)" />
+              <rect x="203" y="100" width="60" height="48" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.8" />
+              <text x="233" y="128" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">F</text>
+
+              <!-- MN + pad -> FN -->
+              <path d="M 263 124 L 306 124" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#arr-md)" />
+              <text x="285" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">···</text>
+              <rect x="296" y="16" width="84" height="44" rx="3" fill="var(--warning-bg)" stroke="var(--warning)" stroke-width="1.4" />
+              <text x="338" y="34" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--warning)">M_N ∥ 10* ∥</text>
+              <text x="338" y="50" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--warning)">len(M)</text>
+              <path d="M 338 60 L 338 96" stroke="var(--secondary)" stroke-width="1.6" marker-end="url(#arr-md)" />
+              <rect x="308" y="100" width="60" height="48" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.8" />
+              <text x="338" y="128" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">F</text>
+
+              <!-- Output HN -->
+              <path d="M 338 148 L 338 176" stroke="var(--error)" stroke-width="1.8" marker-end="url(#arr-md)" />
+              <rect x="255" y="178" width="155" height="32" rx="3" fill="var(--error-bg)" stroke="var(--error)" stroke-width="1.5" />
+              <text x="332" y="198" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--error)">H(M) = H_N (Lộ toàn state)</text>
+            </svg>
+          </div>
+          <p style="margin: var(--space-md) 0 0; font-size: 0.92rem; color: var(--on-surface-variant);">
+            <strong>Điểm yếu chí mạng:</strong> Các biến thể xuất toàn bộ trạng thái (SHA-256, SHA-512) phơi bày <code>H_N</code> ra đầu ra. Chỉ cần biết <code>|M|</code>, kẻ tấn công có thể nạp <code>H_N</code> làm trạng thái nối để băm tiếp khối mới.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Kiến trúc 2: Sponge Construction (SHA-3 / Keccak)</h3>
+            <span class="tag tag-pine">Miễn nhiễm Length Extension</span>
+          </div>
+          <div class="svg-stage">
+            <svg viewBox="0 0 420 220" role="img" aria-label="Sơ đồ Sponge gồm trạng thái 1600 bit chia thành Rate r và Capacity c, pha Absorb và pha Squeeze">
+              <defs>
+                <marker id="arr-sp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--positive)" />
+                </marker>
+              </defs>
+
+              <!-- Phase labels -->
+              <text x="115" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--secondary)">PHA ABSORB (HẤP THỤ)</text>
+              <text x="335" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--positive)">PHA SQUEEZE (VẮT)</text>
+
+              <!-- Input blocks -->
+              <rect x="22" y="34" width="60" height="28" rx="3" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.3" />
+              <text x="52" y="52" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--secondary)">P₀ (r bit)</text>
+              <path d="M 52 62 L 52 84" stroke="var(--secondary)" stroke-width="1.5" marker-end="url(#arr-sp)" />
+
+              <rect x="132" y="34" width="60" height="28" rx="3" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.3" />
+              <text x="162" y="52" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--secondary)">P₁ (r bit)</text>
+              <path d="M 162 62 L 162 84" stroke="var(--secondary)" stroke-width="1.5" marker-end="url(#arr-sp)" />
+
+              <!-- State 1 (Rate + Capacity) -->
+              <rect x="22" y="88" width="60" height="44" rx="2" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.4" />
+              <text x="52" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">Rate r</text>
+              <rect x="22" y="132" width="60" height="44" rx="2" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.4" />
+              <text x="52" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">Cap c</text>
+
+              <!-- Keccak f1 -->
+              <path d="M 82 132 L 100 132" stroke="var(--positive)" stroke-width="1.5" />
+              <rect x="96" y="102" width="24" height="60" rx="3" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.4" />
+              <text x="108" y="136" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--positive)">f</text>
+              <path d="M 120 132 L 132 132" stroke="var(--positive)" stroke-width="1.5" />
+
+              <!-- State 2 -->
+              <rect x="132" y="88" width="60" height="44" rx="2" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.4" />
+              <text x="162" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">Rate r</text>
+              <rect x="132" y="132" width="60" height="44" rx="2" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.4" />
+              <text x="162" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">Cap c</text>
+
+              <!-- Divider Absorb / Squeeze -->
+              <line x1="252" y1="16" x2="252" y2="205" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4,3" />
+
+              <!-- Keccak f2 -->
+              <path d="M 192 132 L 210 132" stroke="var(--positive)" stroke-width="1.5" />
+              <rect x="208" y="102" width="26" height="60" rx="3" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.4" />
+              <text x="221" y="136" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--positive)">f</text>
+              <path d="M 234 132 L 270 132" stroke="var(--positive)" stroke-width="1.5" marker-end="url(#arr-sp)" />
+
+              <!-- State 3 Squeeze -->
+              <rect x="274" y="88" width="60" height="44" rx="2" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.4" />
+              <text x="304" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--positive)">Rate r</text>
+              <rect x="274" y="132" width="60" height="44" rx="2" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.4" />
+              <text x="304" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">Cap c (Ẩn)</text>
+
+              <!-- Output Z0, Z1 -->
+              <path d="M 304 88 L 304 64" stroke="var(--positive)" stroke-width="1.5" marker-end="url(#arr-sp)" />
+              <rect x="274" y="34" width="60" height="28" rx="3" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.4" />
+              <text x="304" y="52" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--positive)">Z₀</text>
+
+              <path d="M 334 132 L 352 132" stroke="var(--positive)" stroke-width="1.5" />
+              <rect x="352" y="102" width="22" height="60" rx="3" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.4" />
+              <text x="363" y="136" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--positive)">f</text>
+              <path d="M 374 112 L 392 112 L 392 64" stroke="var(--positive)" stroke-width="1.5" marker-end="url(#arr-sp)" />
+              <rect x="356" y="34" width="54" height="28" rx="3" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.4" />
+              <text x="383" y="52" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--positive)">Z₁ (XOF)</text>
+
+              <text x="210" y="202" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="600" fill="var(--positive)">
+                Phần Capacity c không bao giờ xuất ra ngoài → Chặn đứng Length Extension
+              </text>
+            </svg>
+          </div>
+          <p style="margin: var(--space-md) 0 0; font-size: 0.92rem; color: var(--on-surface-variant);">
+            <strong>Sức mạnh thiết kế:</strong> Hoán vị Keccak-f[1600] (24 vòng θ → ρ → π → χ → ι trên mảng 5×5×64) giữ phần <code>c</code> hoàn toàn bí mật bên trong, cho phép mở rộng tự nhiên thành XOF (SHAKE) và KMAC.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Hash Family & Padding Explorer -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Bộ tra cứu Tham số SHA-2 / SHA-3 &amp; Máy tính Đệm Khối (Padding)</h3>
+          <span class="figure-caption">TƯƠNG TÁC CẤU HÌNH HÀM BĂM</span>
+        </div>
+
+        <div class="equal-grid">
+          <div>
+            <div class="field-group" style="margin-bottom: var(--space-md);">
+              <label for="hash-profile-select" class="field-label">Chọn thuật toán chuẩn (FIPS 180-4 / FIPS 202 / SP 800-185)</label>
+              <select id="hash-profile-select" class="field-select" onchange="updateHashProfile(this.value)">
+                <option value="sha256">SHA-256 (Merkle–Damgård)</option>
+                <option value="sha512">SHA-512 (Merkle–Damgård)</option>
+                <option value="sha3-256">SHA3-256 (Sponge · Fixed Hash)</option>
+                <option value="sha3-512">SHA3-512 (Sponge · Fixed Hash)</option>
+                <option value="shake128">SHAKE128 (Sponge · XOF)</option>
+                <option value="shake256">SHAKE256 (Sponge · XOF)</option>
+                <option value="kmac128">KMAC128 (Sponge · Keyed MAC)</option>
+              </select>
+            </div>
+            <div class="metric-strip" id="hash-profile-cards"></div>
+          </div>
+
+          <div class="aside-box">
+            <div class="aside-title">Giải ảo hiểu lầm: Tính toán đệm MD-strengthening (SHA-256 &amp; SHA-512)</div>
+            <p style="margin: 0 0 var(--space-sm); font-size: 0.9rem; color: var(--on-surface-variant);">
+              Thông điệp gốc <strong>không cần</strong> là bội của 512/1024 bit — thông điệp <em>sau khi đệm</em> mới luôn chia hết. Hãy thử ranh giới 55 vs. 56 byte (SHA-256) hoặc 111 vs. 112 byte (SHA-512)!
+            </p>
+            <div class="control-row" style="margin-bottom: var(--space-md);">
+              <div class="field-group">
+                <label for="pad-algo" class="field-label">Hàm băm MD</label>
+                <select id="pad-algo" class="field-select" onchange="calcPadding()">
+                  <option value="512">SHA-256 (khối 512-bit / 64 B)</option>
+                  <option value="1024">SHA-512 (khối 1024-bit / 128 B)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="pad-bytes" class="field-label">Độ dài |M| (bytes)</label>
+                <input type="number" id="pad-bytes" class="field-input" value="56" min="0" max="10000" oninput="calcPadding()" style="width: 120px;">
+              </div>
+            </div>
+            <div class="mono-block" id="pad-result"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: LENGTH EXTENSION & HMAC -->
+    <section id="sec-3" class="section-block" aria-labelledby="h-sec3">
+      <div class="section-head-wrap">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Chương 03</span>
+            <span class="dossier-meta">TẤN CÔNG LENGTH EXTENSION &amp; CẤU TRÚC HMAC / KMAC</span>
+          </div>
+        </div>
+        <h2 id="h-sec3" class="section-title">Tại sao H(K ∥ M) sụp đổ — và cách HMAC khóa lồng nhau bịt kín lỗ hổng</h2>
+        <p class="section-lede">
+          Đừng bao giờ tự chế MAC bằng cách “ghép đại khóa K vào trước thông điệp”. Với mọi hàm băm Merkle–Damgård đầy đủ trạng thái (SHA-256, SHA-512), kẻ tấn công có thể nối thêm dữ liệu tùy ý mà không cần biết K.
+        </p>
+      </div>
+
+      <!-- Interactive Length Extension Stepper -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Mô phỏng từng bước: Tấn công Length Extension vào MAC ngây thơ H(K ∥ M)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="le-step-1" onclick="setLEStep(1)">Bước 1: Server tạo thẻ</button>
+            <button type="button" class="btn" id="le-step-2" onclick="setLEStep(2)">Bước 2: Đoán |K| &amp; Glue Pad</button>
+            <button type="button" class="btn" id="le-step-3" onclick="setLEStep(3)">Bước 3: Băm tiếp từ τ</button>
+            <button type="button" class="btn" id="le-step-4" onclick="setLEStep(4)">Bước 4: Server chấp nhận giả mạo</button>
+          </div>
+        </div>
+
+        <div id="le-visual" style="margin-bottom: var(--space-md);"></div>
+        <div class="status-banner" id="le-explain" aria-live="polite"></div>
+      </div>
+
+      <!-- Interactive HMAC RFC 2104 Visualizer -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Kiến trúc HMAC (RFC 2104): Chuẩn hóa khóa K₀ &amp; Hai vòng lồng nhau</h3>
+          <span class="figure-caption">HMACH(K, M) = H((K₀ ⊕ opad) ∥ H((K₀ ⊕ ipad) ∥ M))</span>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="control-row" style="margin-bottom: var(--space-md);">
+              <div class="field-group">
+                <label for="hmac-key-case" class="field-label">Thử kịch bản độ dài khóa |K| (với SHA-256, B = 64 B)</label>
+                <select id="hmac-key-case" class="field-select" onchange="renderHmacLab(this.value)">
+                  <option value="short">Khóa ngắn: |K| = 20 bytes (&lt; B = 64 B) — Test vector Python</option>
+                  <option value="exact">Khóa vừa khối: |K| = 64 bytes (= B = 64 B)</option>
+                  <option value="long">Khóa dài: |K| = 96 bytes (&gt; B = 64 B)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mono-block" id="hmac-steps-output" style="margin-bottom: var(--space-md);"></div>
+
+            <div class="aside-box">
+              <div class="aside-title">Tại sao HMAC không chỉ là “vá lỗi Length Extension”?</div>
+              <ul style="margin: var(--space-xs) 0 0; padding-left: 1.25rem; font-size: 0.93rem;">
+                <li><strong>Hai vòng tách miền:</strong> <code>ipad (0x36)</code> và <code>opad (0x5c)</code> tách biệt vai trò băm trong và băm ngoài; trạng thái nối bên trong không bao giờ lộ ra thẻ công khai.</li>
+                <li><strong>Độ mạnh PRF/MAC (EUF-CMA):</strong> Không chỉ dựa vào kháng va chạm của hàm băm — ngay cả khi tìm va chạm suy yếu, HMAC vẫn giữ bảo đảm PRF trên hàm nén.</li>
+                <li><strong>Cảnh báo cắt ngắn thẻ (Tag Truncation):</strong> Với thẻ t bit, xác suất giả mạo mù mỗi lần thử là ~2<sup>−t</sup>; bắt buộc giới hạn tần suất thử (rate-limit) và chọn t đủ an toàn.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="svg-stage">
+              <svg viewBox="0 0 380 340" role="img" aria-label="Sơ đồ hai vòng lồng nhau của HMAC với K0 XOR ipad ở vòng trong và K0 XOR opad ở vòng ngoài">
+                <defs>
+                  <marker id="arr-hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--positive)" />
+                  </marker>
+                </defs>
+                <rect x="20" y="14" width="340" height="38" rx="4" fill="var(--info-bg)" stroke="var(--secondary)" stroke-width="1.5" />
+                <text x="190" y="37" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--secondary)">1. Chuẩn hóa K → K₀ (đúng kích thước khối B)</text>
+
+                <!-- Split branches -->
+                <path d="M 110 52 L 110 86" stroke="var(--positive)" stroke-width="1.7" marker-end="url(#arr-hm)" />
+                <path d="M 270 52 L 270 170" stroke="var(--positive)" stroke-width="1.7" marker-end="url(#arr-hm)" />
+
+                <!-- Inner XOR -->
+                <rect x="24" y="90" width="172" height="42" rx="4" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="1.5" />
+                <text x="110" y="110" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface)">K₀ ⊕ ipad (0x36×B)</text>
+                <text x="110" y="124" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Ghép nối tiếp thông điệp M</text>
+
+                <!-- Inner Hash -->
+                <path d="M 110 132 L 110 156" stroke="var(--positive)" stroke-width="1.7" marker-end="url(#arr-hm)" />
+                <rect x="24" y="160" width="172" height="44" rx="4" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.8" />
+                <text x="110" y="180" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="700" fill="var(--positive)">Vòng trong: H_in</text>
+                <text x="110" y="196" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface)">H((K₀ ⊕ ipad) ∥ M)</text>
+
+                <!-- Outer XOR -->
+                <rect x="208" y="174" width="152" height="42" rx="4" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="1.5" />
+                <text x="284" y="194" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface)">K₀ ⊕ opad (0x5c×B)</text>
+                <text x="284" y="208" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Khóa vòng ngoài</text>
+
+                <!-- Merge to Outer Hash -->
+                <path d="M 110 204 L 110 236 L 160 236" stroke="var(--positive)" stroke-width="1.7" fill="none" />
+                <path d="M 284 216 L 284 236 L 220 236" stroke="var(--positive)" stroke-width="1.7" fill="none" />
+                <path d="M 190 236 L 190 256" stroke="var(--positive)" stroke-width="1.7" marker-end="url(#arr-hm)" />
+
+                <rect x="34" y="260" width="312" height="58" rx="4" fill="var(--tag-bg)" stroke="var(--tertiary)" stroke-width="1.8" />
+                <text x="190" y="283" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-surface)">Vòng ngoài: Thẻ công khai τ</text>
+                <text x="190" y="303" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--tertiary)">H((K₀ ⊕ opad) ∥ H_in) → Chặn Length Extension</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KMAC note -->
+      <div class="aside-box">
+        <div class="aside-title">Lựa chọn hiện đại: HMAC-SHA2/SHA3 hay KMAC (NIST SP 800-185)?</div>
+        <p style="margin: 0; font-size: 0.94rem;">
+          <strong>HMAC-SHA-256</strong> là chuẩn tương thích rộng nhất trong các giao thức hiện hành. Nếu hệ sinh thái dùng SHA-3 cho thiết kế mới, <strong>KMAC128 / KMAC256</strong> xây trực tiếp trên cSHAKE/Keccak nên miễn nhiễm tự nhiên với Length Extension, hỗ trợ độ dài thẻ linh hoạt và chuỗi tùy biến tách miền (<code>N</code>, <code>S</code>).
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 04: PROTOCOL SEMANTICS & VERIFY-BEFORE-ACT -->
+    <section id="sec-4" class="section-block" aria-labelledby="h-sec4">
+      <div class="section-head-wrap">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Chương 04</span>
+            <span class="dossier-meta">XÁC THỰC LÀ THUỘC TÍNH GIAO THỨC · API SEMANTICS</span>
+          </div>
+        </div>
+        <h2 id="h-sec4" class="section-title">Thuật toán đúng chưa đủ: Ngữ cảnh, Tính mới và Quy tắc Verify-before-Act</h2>
+        <p class="section-lede">
+          Một thẻ HMAC hoặc AEAD hợp lệ về mặt toán học vẫn có thể bị khai thác qua nối chuỗi mơ hồ, phát lại gói tin cũ, dùng chung khóa đa mục đích, hoặc lỗi API giải phóng dữ liệu trước khi kiểm tra thẻ.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <div class="figure-card">
+          <span class="tag tag-info" style="margin-bottom: var(--space-sm);">01 · Mã hóa chuẩn tắc</span>
+          <h3 class="figure-title" style="margin-bottom: var(--space-xs);">Chống ghép chuỗi mơ hồ</h3>
+          <p style="margin: 0; font-size: 0.93rem;">
+            Không ghép thô vì <code>"ab" || "c"</code> trùng byte với <code>"a" || "bc"</code>. Bắt buộc đóng gói không nhập nhằng: <code>Encode(protocol, version, role, seq, payload)</code>.
+          </p>
+        </div>
+        <div class="figure-card">
+          <span class="tag tag-info" style="margin-bottom: var(--space-sm);">02 · Ràng buộc ngữ cảnh &amp; tính mới</span>
+          <h3 class="figure-title" style="margin-bottom: var(--space-xs);">Chống phát lại &amp; dùng chéo giao thức</h3>
+          <p style="margin: 0; font-size: 0.93rem;">
+            Đưa <code>sequence/nonce</code> vào dữ liệu được xác thực và từ chối gói trùng lặp. Tách riêng khóa mã hóa, khóa MAC và từng giao thức thông qua KDF.
+          </p>
+        </div>
+        <div class="figure-card">
+          <span class="tag tag-info" style="margin-bottom: var(--space-sm);">03 · Triển khai an toàn</span>
+          <h3 class="figure-title" style="margin-bottom: var(--space-xs);">So sánh thời gian hằng &amp; KDF mật khẩu</h3>
+          <p style="margin: 0; font-size: 0.93rem;">
+            So sánh thẻ theo hằng thời gian (constant-time) để tránh oracle định thời. Không dùng SHA/HMAC thô để lưu mật khẩu — hãy dùng password hashing / KDF chuyên dụng.
+          </p>
+        </div>
+      </div>
+
+      <!-- SAFE vs UNSAFE Verify-Before-Act Interactive Toggle -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Đối chiếu Luồng API: Verify-Before-Act (An toàn vs. Giải phóng trước khi Xác thực)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="api-btn-safe" onclick="toggleApiFlow('safe')">Luồng SAFE (Xác minh trước)</button>
+            <button type="button" class="btn" id="api-btn-unsafe" onclick="toggleApiFlow('unsafe')">Luồng UNSAFE (Giải phóng trước)</button>
+          </div>
+        </div>
+        <div id="api-flow-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: BRIDGE TO WEEK 10 (DIGITAL SIGNATURES) -->
+    <section id="sec-5" class="section-block" aria-labelledby="h-sec5">
+      <div class="section-head-wrap">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Chương 05 · Chuyển tiếp Tuần 10</span>
+            <span class="dossier-meta">TỪ MAC ĐỐI XỨNG ĐẾN CHỮ KÝ SỐ BẤT ĐỐI XỨNG</span>
+          </div>
+        </div>
+        <h2 id="h-sec5" class="section-title">Tại sao HMAC thất bại trong bài toán 1–nhiều — và Chữ ký số thay đổi cục diện thế nào?</h2>
+        <p class="section-lede">
+          Vấn đề của HMAC không nằm ở thuật toán mà ở vị trí lưu khóa: mọi bên xác minh bắt buộc phải nắm bí mật K, biến mỗi verifier thành một điểm rò rỉ và một kẻ có khả năng tự giả mạo.
+        </p>
+      </div>
+
+      <!-- Interactive 1-to-Many Blast Radius Simulator -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Mô phỏng Bán kính Rủi ro: 1 Nhà phát hành → N Thiết bị Xác minh (Cập nhật Firmware)</h3>
+          <span class="figure-caption">NHẤN CHỌN MÔ HÌNH VÀ THỬ XÂM NHẬP THIẾT BỊ #2</span>
+        </div>
+
+        <div class="control-row" style="margin-bottom: var(--space-md);">
+          <div class="btn-row" role="group" aria-label="Chọn mô hình phân phối khóa">
+            <button type="button" class="btn is-active" id="topo-shared" onclick="setTopologyMode('shared')">1. MAC khóa chung K</button>
+            <button type="button" class="btn" id="topo-pairwise" onclick="setTopologyMode('pairwise')">2. MAC khóa theo cặp Kᵢ</button>
+            <button type="button" class="btn" id="topo-sig" onclick="setTopologyMode('sig')">3. Chữ ký số (sk, pk)</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="topo-attack-btn" onclick="toggleDeviceCompromise()">Kích hoạt: Trích xuất khóa từ Thiết bị #2 (JTAG dump)</button>
+        </div>
+
+        <div id="topo-stage" aria-live="polite"></div>
+      </div>
+
+      <!-- Judge / Attribution Illustration -->
+      <div class="equal-grid">
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Bài toán Thẩm phán: Quy trách nhiệm (Attribution)</h3>
+            <span class="tag tag-error">MAC thất bại</span>
+          </div>
+          <p style="margin: 0 0 var(--space-sm); font-size: 0.94rem;">
+            Alice và Bob đều giữ cùng khóa đối xứng <code>K</code>. Khi xuất hiện cặp <code>(M, τ)</code> trước Thẩm phán (người không giữ K), cả Alice lẫn Bob đều có thể tạo ra <code>τ</code> — Thẩm phán <strong>không thể kết luận</strong> ai là tác giả, và cũng tự mình không thể kiểm chứng mà không có K.
+          </p>
+        </div>
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Tách quyền Ký khỏi quyền Xác minh</h3>
+            <span class="tag tag-pine">Chữ ký số giải quyết</span>
+          </div>
+          <p style="margin: 0 0 var(--space-sm); font-size: 0.94rem;">
+            Chỉ Alice giữ khóa bí mật <code>sk</code>; Bob và Thẩm phán chỉ dùng khóa công khai <code>pk</code>. Mọi bên thứ ba đều kiểm tra được <code>Verify_pk(M, σ)</code> mà <strong>không ai ngoài sk tạo được chữ ký</strong>. (Lưu ý: “chống chối bỏ” còn đòi hỏi gắn danh tính PKI và quy trình lưu khóa an toàn).
+          </p>
+        </div>
+      </div>
+
+      <!-- Comprehensive Comparison Table: Hash vs MAC/HMAC vs Digital Signature -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <h3 class="figure-title">Bảng đối chiếu Toàn diện: Hash vs. MAC/HMAC vs. Chữ ký số</h3>
+          <span class="figure-caption">TỔNG HỢP TỪ GIÁO TRÌNH TUẦN 9–10</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th>Hàm băm (Hash)</th>
+                <th>MAC / HMAC (Tuần 9)</th>
+                <th>Chữ ký số (Tuần 10)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bí mật cần thiết</strong></td>
+                <td>Không có khóa bí mật</td>
+                <td>Khóa bí mật dùng chung <code>K</code></td>
+                <td>Khóa ký riêng <code>sk</code> (chỉ người ký giữ)</td>
+              </tr>
+              <tr>
+                <td><strong>Ai tạo được thẻ/chữ ký?</strong></td>
+                <td>Bất kỳ ai</td>
+                <td>Bất kỳ ai giữ khóa chung <code>K</code></td>
+                <td>Chỉ chủ sở hữu khóa riêng <code>sk</code></td>
+              </tr>
+              <tr>
+                <td><strong>Ai xác minh được?</strong></td>
+                <td>Bất kỳ ai (tính lại)</td>
+                <td>Chỉ bên giữ khóa chung <code>K</code></td>
+                <td>Bất kỳ ai có khóa công khai <code>pk</code> tin cậy</td>
+              </tr>
+              <tr>
+                <td><strong>Người xác minh có giả mạo được?</strong></td>
+                <td>Có (không cần khóa)</td>
+                <td><strong>Có</strong> — vì verifier cũng nắm <code>K</code></td>
+                <td><strong>Không</strong> — nếu verifier chỉ nắm <code>pk</code></td>
+              </tr>
+              <tr>
+                <td><strong>Mở rộng nhiều verifier (1→N)</strong></td>
+                <td>N/A</td>
+                <td>Phức tạp: khóa chung dễ rò rỉ, khóa cặp tốn <code>O(N)</code></td>
+                <td>Dễ dàng: phát hành cùng một <code>pk</code> cho mọi nơi</td>
+              </tr>
+              <tr>
+                <td><strong>Quy trách nhiệm (Attribution)</strong></td>
+                <td>Không</td>
+                <td>Không phân biệt được trong nhóm cùng giữ <code>K</code></td>
+                <td>Hỗ trợ mạnh khi <code>pk</code> gắn danh tính &amp; quản lý <code>sk</code> chặt</td>
+              </tr>
+              <tr>
+                <td><strong>Hiệu năng &amp; Kích thước</strong></td>
+                <td>Rất nhanh, gọn</td>
+                <td>Nhanh, thẻ nhỏ (thường 16–32 B)</td>
+                <td>Chậm hơn, kích thước lớn hơn (đặc biệt PQ)</td>
+              </tr>
+              <tr>
+                <td><strong>Ngữ cảnh phù hợp nhất</strong></td>
+                <td>Checksum file (khi có digest tin cậy)</td>
+                <td>API nội bộ, lưu lượng từng gói tin (TLS record)</td>
+                <td>Firmware, phần mềm, hợp đồng, bắt tay TLS, chứng thư</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Week 10 Preview & Real-World Synthesis ("Sign rarely, MAC often") -->
+      <div class="equal-grid">
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Xem trước Tuần 10: Nguyên lý thiết kế Chữ ký số</h3>
+            <span class="figure-caption">EUF-CMA · HASH-THEN-SIGN</span>
+          </div>
+          <ul style="margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-sm); font-size: 0.94rem;">
+            <li><strong>Không phải “mã hóa bằng khóa riêng”:</strong> Raw RSA (<code>σ = m^d mod n</code>) bị giả mạo không cần truy vấn (<code>m* = (σ*)^e</code>) và bị tấn công nhân tính (<code>σ₁σ₂</code>).</li>
+            <li><strong>Hash-then-Sign + Mã hóa chuẩn tắc:</strong> Đóng gói ngữ cảnh + băm <code>H(·)</code> rồi ký theo chuẩn (<strong>RSA-PSS</strong>, <strong>ECDSA</strong>, <strong>EdDSA</strong>) nhằm đạt chuẩn an toàn <strong>EUF-CMA</strong> / <strong>SUF-CMA</strong>.</li>
+            <li><strong>Kỷ nguyên Hậu lượng tử (PQC):</strong> Trước máy tính lượng tử (Shor phá RSA/ECDSA/EdDSA), khóa xác minh dài hạn (ROM firmware) chuyển sang <strong>ML-DSA</strong> (FIPS 204, lattice) và <strong>SLH-DSA</strong> (FIPS 205, chỉ dựa trên hàm băm).</li>
+          </ul>
+        </div>
+
+        <div class="figure-card">
+          <div class="figure-card-header">
+            <h3 class="figure-title">Kết hợp thực chiến &amp; Cầu nối sang Tuần 11–12</h3>
+            <span class="tag tag-gold">Sign rarely, MAC often</span>
+          </div>
+          <p style="margin: 0 0 var(--space-sm); font-size: 0.94rem;">
+            Các giao thức thực tế (TLS 1.3, SSH) kết hợp cả hai thế giới:
+          </p>
+          <div class="block-chain" style="margin-bottom: var(--space-md);">
+            <div class="crypto-block">
+              <div class="blk-tag">BẮT TAY (HANDSHAKE)</div>
+              <div class="blk-val">Chữ ký số → Khóa phiên</div>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="crypto-block is-secret">
+              <div class="blk-tag">DỮ LIỆU HÀNG LOẠT</div>
+              <div class="blk-val">AEAD / HMAC từng bản ghi</div>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 0.92rem; color: var(--on-surface-variant);">
+            <strong>Câu hỏi mở sang Tuần 11–12:</strong> Chữ ký số giải quyết việc giữ bí mật khóa ở <em>N</em> verifier, nhưng lại mở ra bài toán mới: <em>Làm sao phân phối đúng khóa công khai <code>pk</code> thuộc về Alice mà không bị Mallory tráo?</em> → Đó là nhiệm vụ của <strong>PKI, Chứng thư X.509, CA và Trust Anchor</strong>.
+          </p>
+        </div>
+      </div>
+
+      <details class="note-drawer">
+        <summary>Mở rộng: Tháp bề mặt tấn công 7 tầng và nguyên tắc kiểm tra khi làm lab thực hành Tuần 9</summary>
+        <div style="display: grid; gap: var(--space-sm); font-size: 0.92rem;">
+          <p style="margin: 0;">
+            <strong>Chuỗi thực hành cốt lõi Tuần 9:</strong> (1) Kiểm chứng test vector SHA-256/SHA-512 và ranh giới đệm khối; (2) Chứng minh cặp <code>(M, H(M))</code> bị sửa và băm lại dễ dàng; (3) Khai thác Length Extension trên <code>H(K ∥ M)</code>; (4) Thay bằng HMAC để thấy chiến lược nối tiếp thất bại; (5) Bổ sung số thứ tự (sequence number) vào đầu vào được xác thực để chặn phát lại.
+          </p>
+          <p style="margin: 0;">
+            <strong>Test vector kiểm chứng cài đặt:</strong> <code>SHA3-256("abc") = 3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532</code>; <code>SHAKE128("abc", 256 bits) = 5881092dd818bf5cf8a3ddb793fbcba7...</code>.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <footer class="source-footer">
+      <strong>Nguồn tài liệu tổng hợp:</strong> Tài liệu giảng dạy môn <em>Mật mã học (NT219)</em> — Tuần 9 (<em>Week09_Authentication_HMAC.pdf</em>: Authentication P1 — Hash, MAC and HMAC) và phần chuyển tiếp Tuần 10 (<em>Week11_Digital_Signatures_Applications_PQC_1.pdf</em>), bổ sung quy tắc ngữ nghĩa API (<em>Week03_Cryptanalysis_Summary.pdf</em>) và test vector HMAC-SHA256 từ ghi chú ôn tập NT219 (RFC 2104, FIPS 180-4, FIPS 202, NIST SP 800-185).
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. Smooth section navigation
+    function jumpToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // 2. Knowledge Map Data & Interactions
+    const KNOWLEDGE_NODES = {
+      motivation: {
+        tier: `Tầng 1`,
+        code: `MOTIVATION`,
+        title: `Mã hóa ≠ Xác thực (Kẻ tấn công chủ động Mallory)`,
+        desc: `Mật mã hóa chỉ che giấu dữ liệu khỏi kẻ nghe lén thụ động. Khi đối mặt với kẻ tấn công chủ động có quyền sửa, chèn, phát lại gói tin, người nhận cần cơ chế chứng minh nguồn gốc và tính toàn vẹn dựa trên bí mật.`,
+        link: `Liên kết: Dùng Hàm băm H(M) làm khối nền, nhưng phải kết hợp bí mật thành MAC/HMAC (đối xứng) hoặc Chữ ký số (bất đối xứng).`,
+        section: `sec-1`,
+        btnText: `Đi tới Chương 01 →`
+      },
+      hash: {
+        tier: `Tầng 2`,
+        code: `HASH BUILDING BLOCK`,
+        title: `Hàm băm mật mã H(M) — Dấu vân tay công khai`,
+        desc: `Ánh xạ chuỗi bit tùy ý về chuỗi l-bit cố định với 3 tính chất: Preimage (2^l), Second-preimage (2^l), Collision (2^(l/2)). Khác với CRC tuyến tính trên GF(2), hàm băm trộn phi tuyến chống va chạm.`,
+        link: `Hạn chế: Không có khóa bí mật nên (M, H(M)) không chống được Mallory sửa M thành M′ và tự tính H(M′).`,
+        section: `sec-2`,
+        btnText: `Đi tới Chương 02 →`
+      },
+      md: {
+        tier: `Tầng 2`,
+        code: `MERKLE–DAMGÅRD`,
+        title: `Cấu trúc Merkle–Damgård (SHA-256, SHA-512)`,
+        desc: `Đệm MD-strengthening (1 || 0* || len(M)) rồi lặp hàm nén F(H_{i-1}, M_i) từ IV. Đầu ra H(M) = H_N phơi bày toàn bộ trạng thái nối cuối cùng.`,
+        link: `Tác động trực tiếp: Gây ra lỗ hổng Length Extension khiến cấu trúc MAC ngây thơ H(K ∥ M) bị giả mạo.`,
+        section: `sec-2`,
+        btnText: `Xem mô phỏng SHA-2 →`
+      },
+      sponge: {
+        tier: `Tầng 2`,
+        code: `SPONGE / KECCAK`,
+        title: `Cấu trúc Sponge (SHA-3, SHAKE, cSHAKE)`,
+        desc: `Trạng thái 1600 bit chia thành Rate r và Capacity c (c = 2d). Pha Absorb XOR khối r-bit rồi qua 24 vòng Keccak-f; pha Squeeze vắt đầu ra linh hoạt (XOF).`,
+        link: `Tác động trực tiếp: Giữ kín phần Capacity c nên miễn nhiễm Length Extension và sinh ra KMAC bản địa (SP 800-185).`,
+        section: `sec-2`,
+        btnText: `Khám phá Sponge SHA-3 →`
+      },
+      lengthext: {
+        tier: `Tầng 3`,
+        code: `LENGTH EXTENSION`,
+        title: `Thất bại của MAC tiền tố ngây thơ H(K ∥ M)`,
+        desc: `Với SHA-256/512, kẻ tấn công chỉ cần biết độ dài |K| (đoán được) để dựng phần glue padding rồi khởi tạo hàm nén từ thẻ τ = H(K ∥ M), tạo thẻ giả τ′ hợp lệ cho thông điệp mở rộng.`,
+        link: `Bài học kỹ thuật: Tuyệt đối không tự ghép khóa quanh hàm băm; phải chuyển sang chuẩn HMAC hoặc KMAC.`,
+        section: `sec-3`,
+        btnText: `Chạy mô phỏng tấn công →`
+      },
+      hmac: {
+        tier: `Tầng 3`,
+        code: `HMAC & KMAC`,
+        title: `HMAC (RFC 2104) & KMAC (SP 800-185)`,
+        desc: `HMAC chuẩn hóa khóa về kích thước khối B thành K₀ rồi băm lồng 2 lớp: H((K₀ ⊕ opad) ∥ H((K₀ ⊕ ipad) ∥ M)). KMAC dùng cơ chế Sponge tùy biến của Keccak.`,
+        link: `Ý nghĩa: Đạt chuẩn an toàn PRF/MAC không giả mạo (EUF-CMA), chặn đứng Length Extension và tách biệt miền băm.`,
+        section: `sec-3`,
+        btnText: `Thực hành chuẩn hóa HMAC →`
+      },
+      protocol: {
+        tier: `Tầng 3`,
+        code: `PROTOCOL & API`,
+        title: `Kỷ luật Giao thức, Freshness & Verify-before-Act`,
+        desc: `Xác thực đòi hỏi mã hóa chuẩn tắc (tránh nối chuỗi mơ hồ), gắn sequence/nonce chống phát lại, tách khóa theo mục đích, so sánh hằng thời gian và chỉ giải phóng dữ liệu sau khi xác minh thẻ thành công.`,
+        link: `Liên kết: Chốt chặn cuối bảo vệ cả MAC đối xứng lẫn Chữ ký số khỏi lỗi triển khai tầng ứng dụng.`,
+        section: `sec-4`,
+        btnText: `Xem luồng SAFE vs UNSAFE →`
+      },
+      maclimit: {
+        tier: `Tầng 4`,
+        code: `SYMMETRIC LIMIT`,
+        title: `Giới hạn cố hữu của MAC: Verifier giữ khóa K`,
+        desc: `Để kiểm tra τ, bên xác minh phải nắm đúng khóa K. Trong mô hình 1-nhiều, chỉ cần 1 thiết bị bị trích xuất K thì kẻ tấn công giả mạo được tới tất cả. Hai người giữ chung K cũng không thể quy kết ai đã gửi.`,
+        link: `Động lực chuyển tiếp: Là lý do bắt buộc chuyển từ xác thực đối xứng (Tuần 9) sang Chữ ký số bất đối xứng (Tuần 10).`,
+        section: `sec-5`,
+        btnText: `Mô phỏng bán kính rủi ro →`
+      },
+      signature: {
+        tier: `Tầng 4`,
+        code: `DIGITAL SIGNATURE`,
+        title: `Chữ ký số bất đối xứng (Tuần 10)`,
+        desc: `Tách quyền ký (khóa riêng sk) khỏi quyền xác minh (khóa công khai pk). Dùng mô hình Hash-then-Sign và chuẩn hóa (RSA-PSS, ECDSA, EdDSA; hậu lượng tử ML-DSA, SLH-DSA) để đạt EUF-CMA.`,
+        link: `Liên kết thực tế: Giao thức như TLS kết hợp Chữ ký số khi bắt tay và AEAD/HMAC cho dữ liệu phiên.`,
+        section: `sec-5`,
+        btnText: `So sánh MAC & Chữ ký số →`
+      },
+      pki: {
+        tier: `Tầng 4`,
+        code: `PKI BRIDGE`,
+        title: `Cầu nối Tuần 11–12: Hạ tầng khóa công khai (PKI)`,
+        desc: `Chữ ký số chuyển bài toán từ “giữ bí mật K ở N nơi” sang “phân phối đúng pk đáng tin cậy tới N nơi”. Nếu Mallory tráo được pk, chữ ký hợp lệ vẫn chứng minh sai người.`,
+        link: `Hướng tiếp theo: Chứng thư số X.509, CA, chuỗi xác thực, Trust Anchor, thu hồi (CRL/OCSP) và ACME.`,
+        section: `sec-5`,
+        btnText: `Xem lộ trình Tuần 11–12 →`
+      }
+    };
+
+    function selectKnowledgeNode(nodeKey) {
+      const data = KNOWLEDGE_NODES[nodeKey];
+      if (!data) return;
+
+      const nodes = document.querySelectorAll('#kmap-svg .knode');
+      nodes.forEach(function (n) {
+        if (n.dataset.node === nodeKey) {
+          n.classList.add('is-selected');
+        } else {
+          n.classList.remove('is-selected');
+        }
+      });
+
+      const elTier = document.getElementById('insp-tier');
+      const elId = document.getElementById('insp-id');
+      const elTitle = document.getElementById('insp-title');
+      const elDesc = document.getElementById('insp-desc');
+      const elLink = document.getElementById('insp-link');
+      const elJump = document.getElementById('insp-jump');
+
+      if (elTier) elTier.textContent = data.tier;
+      if (elId) elId.textContent = data.code;
+      if (elTitle) elTitle.textContent = data.title;
+      if (elDesc) elDesc.textContent = data.desc;
+      if (elLink) elLink.textContent = data.link;
+      if (elJump) {
+        elJump.textContent = data.btnText;
+        elJump.onclick = function () { jumpToSection(data.section); };
+      }
+    }
+
+    function filterKnowledgeGraph(group, btnEl) {
+      const filterBtns = document.querySelectorAll('#sec-map .btn-row .btn');
+      filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      const nodes = document.querySelectorAll('#kmap-svg .knode');
+      nodes.forEach(function (n) {
+        const groups = (n.dataset.groups || '').split(' ');
+        if (group === 'all' || groups.indexOf(group) !== -1) {
+          n.classList.remove('is-dimmed');
+        } else {
+          n.classList.add('is-dimmed');
+        }
+      });
+
+      const edges = document.querySelectorAll('#kmap-svg .kedge');
+      edges.forEach(function (e) {
+        const groups = (e.dataset.groups || '').split(' ');
+        if (group === 'all') {
+          e.classList.remove('is-dimmed', 'is-highlighted');
+        } else if (groups.indexOf(group) !== -1) {
+          e.classList.remove('is-dimmed');
+          e.classList.add('is-highlighted');
+        } else {
+          e.classList.remove('is-highlighted');
+          e.classList.add('is-dimmed');
+        }
+      });
+    }
+
+    // Attach click & keyboard handlers for SVG nodes
+    document.addEventListener('DOMContentLoaded', function () {
+      const nodes = document.querySelectorAll('#kmap-svg .knode');
+      nodes.forEach(function (n) {
+        n.addEventListener('click', function () {
+          selectKnowledgeNode(n.dataset.node);
+        });
+        n.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            selectKnowledgeNode(n.dataset.node);
+          }
+        });
+      });
+    });
+
+    // 3. Section 01: 5 Scenarios Decision Exercise
+    const SCENARIOS = [
+      {
+        prompt: `Một dịch vụ backend cần xác thực các HTTP request đến từ một microservice nội bộ khác, hai bên đã có khóa chia sẻ trước (pre-shared key).`,
+        correct: `mac`,
+        explain: `Chính xác với HMAC / MAC! Hai bên nằm trong vùng tin cậy đối xứng nhỏ và đã chia sẻ bí mật K. Cần bổ sung canonical encoding (ràng buộc method, path, headers), nonce/sequence để chống phát lại, và so sánh thẻ hằng thời gian.`
+      },
+      {
+        prompt: `Trường đại học phát hành gói phần mềm cập nhật để hàng nghìn sinh viên tải về tự kiểm tra mà không chia sẻ bất kỳ khóa bí mật nào.`,
+        correct: `sig`,
+        explain: `Chính xác với Chữ ký số! Đây là mô hình 1–nhiều với hàng nghìn verifier không đáng tin giữ bí mật. Nếu dùng HMAC, sinh viên nắm K sẽ tự giả mạo được bản cập nhật. Bắt buộc kèm kênh phân phối khóa công khai pk đáng tin cậy (PKI/pinning).`
+      },
+      {
+        prompt: `Thiết bị cảm biến gửi chỉ số đo qua mạng bị kẻ tấn công kiểm soát; hệ thống phải từ chối mọi bản tin cũ bị kẻ tấn công gửi lặp lại.`,
+        correct: `mac`,
+        explain: `Chọn MAC/HMAC (nếu 1-1 với khóa chia sẻ) hoặc Chữ ký số (nếu cần xác minh công khai) — nhưng mấu chốt là cả hai đều KHÔNG tự chống phát lại! Phải đưa thêm sequence number / nonce tăng dần vào phần dữ liệu được xác thực và kiểm tra trạng thái đã nhận.`
+      },
+      {
+        prompt: `Người dùng tải một file ISO và đối chiếu giá trị SHA-256 với mã digest đặt trên chính trang mirror vừa bị kẻ tấn công chiếm quyền.`,
+        correct: `unsafe`,
+        explain: `Hash đơn lẻ KHÔNG an toàn trong tình huống này! Vì mirror đã bị xâm nhập, kẻ tấn công sửa cả file ISO lẫn dòng chữ SHA-256 trên cùng trang đó. Giải pháp: lấy digest tham chiếu qua một kênh đã xác thực độc lập, hoặc xác minh chữ ký số kèm khóa công khai tin cậy.`
+      },
+      {
+        prompt: `Hai quản trị viên dùng chung một khóa HMAC để phê duyệt lệnh hệ thống, nhưng sau sự cố cần bằng chứng chứng minh chính xác ai là người đã ký lệnh.`,
+        correct: `sig`,
+        explain: `Bắt buộc dùng Chữ ký số với cặp khóa riêng biệt (sk_A, pk_A) và (sk_B, pk_B)! Khi dùng chung một khóa HMAC, cả hai quản trị viên đều có khả năng tạo thẻ y hệt nhau nên không thể quy trách nhiệm. Cần bổ sung chứng thư gắn danh tính và nhật ký kiểm toán.`
+      }
+    ];
+    let currentScenarioIdx = 0;
+
+    function loadScenario(idxStr) {
+      currentScenarioIdx = parseInt(idxStr, 10) || 0;
+      const sc = SCENARIOS[currentScenarioIdx];
+      const promptEl = document.getElementById('sc-prompt');
+      const fbBox = document.getElementById('sc-feedback');
+      const fbLabel = document.getElementById('sc-fb-label');
+      const fbText = document.getElementById('sc-fb-text');
+
+      if (promptEl && sc) promptEl.textContent = sc.prompt;
+      if (fbBox) {
+        fbBox.className = 'status-banner';
+      }
+      if (fbLabel) fbLabel.textContent = `CHỜ LỰA CHỌN CỦA BẠN (TÌNH HUỐNG ${currentScenarioIdx + 1}/5)`;
+      if (fbText) fbText.textContent = `Hãy chọn một trong 4 cơ chế bên trái để kiểm tra phân tích mô hình tin cậy và dữ liệu giao thức cần kèm theo.`;
+
+      ['ans-hash', 'ans-mac', 'ans-sig', 'ans-none'].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove('is-active');
+      });
+    }
+
+    function checkScenario(choice) {
+      const sc = SCENARIOS[currentScenarioIdx];
+      if (!sc) return;
+
+      const btnMap = { hash: 'ans-hash', mac: 'ans-mac', sig: 'ans-sig', unsafe: 'ans-none' };
+      Object.keys(btnMap).forEach(function (k) {
+        const b = document.getElementById(btnMap[k]);
+        if (b) b.classList.toggle('is-active', k === choice);
+      });
+
+      const fbBox = document.getElementById('sc-feedback');
+      const fbLabel = document.getElementById('sc-fb-label');
+      const fbText = document.getElementById('sc-fb-text');
+
+      const isRight = (choice === sc.correct);
+      if (fbBox) {
+        fbBox.className = isRight ? 'status-banner is-positive' : 'status-banner is-warning';
+      }
+      if (fbLabel) {
+        fbLabel.textContent = isRight ? `PHÂN TÍCH CHÍNH XÁC` : `CẦN XEM XÉT LẠI MÔ HÌNH TIN CẬY`;
+      }
+      if (fbText) {
+        fbText.textContent = sc.explain;
+      }
+    }
+
+    // 4. Section 02: Hash Family Profile & MD Padding Calculator
+    const HASH_PROFILES = {
+      'sha256': [
+        { label: `CẤU TRÚC`, val: `Merkle–Damgård`, sub: `Khối B = 512 bit (64 B)` },
+        { label: `ĐẦU RA / ĐỘ MẠNH`, val: `256 bit`, sub: `Va chạm: 128 bit · Tiền ảnh: 256 bit` },
+        { label: `LENGTH EXTENSION`, val: `Có lỗ hổng`, sub: `Không dùng H(K ∥ M); phải dùng HMAC` }
+      ],
+      'sha512': [
+        { label: `CẤU TRÚC`, val: `Merkle–Damgård`, sub: `Khối B = 1024 bit (128 B)` },
+        { label: `ĐẦU RA / ĐỘ MẠNH`, val: `512 bit`, sub: `Va chạm: 256 bit · Tiền ảnh: 512 bit` },
+        { label: `LENGTH EXTENSION`, val: `Có lỗ hổng`, sub: `Lộ 512-bit state; trừ SHA-512/256 cắt ngắn` }
+      ],
+      'sha3-256': [
+        { label: `CẤU TRÚC SPONGE`, val: `r = 1088, c = 512`, sub: `Tổng trạng thái b = 1600 bit` },
+        { label: `DOMAIN SUFFIX`, val: `M ∥ 01`, sub: `Trước đệm pad10*1 (FIPS 202)` },
+        { label: `ĐỘ MẠNH & LE`, val: `128 / 256 bit`, sub: `An toàn trước Length Extension` }
+      ],
+      'sha3-512': [
+        { label: `CẤU TRÚC SPONGE`, val: `r = 576, c = 1024`, sub: `Tổng trạng thái b = 1600 bit` },
+        { label: `DOMAIN SUFFIX`, val: `M ∥ 01`, sub: `Khối đệm chuẩn 72 bytes cho HMAC-SHA3` },
+        { label: `ĐỘ MẠNH & LE`, val: `256 / 512 bit`, sub: `An toàn trước Length Extension` }
+      ],
+      'shake128': [
+        { label: `CẤU TRÚC XOF`, val: `r = 1344, c = 256`, sub: `Đầu ra d tùy biến (Extendable)` },
+        { label: `DOMAIN SUFFIX`, val: `M ∥ 1111`, sub: `Khác với 01 của SHA3 để tách miền` },
+        { label: `ĐỘ MẠNH TỔNG QUÁT`, val: `min(d/2, 128)`, sub: `Va chạm giới hạn bởi capacity c/2 = 128 bit` }
+      ],
+      'shake256': [
+        { label: `CẤU TRÚC XOF`, val: `r = 1088, c = 512`, sub: `Đầu ra d tùy biến (dùng làm KDF/mask)` },
+        { label: `DOMAIN SUFFIX`, val: `M ∥ 1111`, sub: `cSHAKE thêm chuỗi N (name) & S (custom)` },
+        { label: `ĐỘ MẠNH TỔNG QUÁT`, val: `min(d/2, 256)`, sub: `Tiền ảnh min(d, 256) bit` }
+      ],
+      'kmac128': [
+        { label: `CHUẨN SP 800-185`, val: `Keyed Keccak`, sub: `Xây trên cSHAKE128, không cần ipad/opad` },
+        { label: `TÍNH NĂNG ĐẶC BIỆT`, val: `Thẻ tùy biến + S`, sub: `Hỗ trợ chuỗi tùy biến S để tách miền` },
+        { label: `LENGTH EXTENSION`, val: `Miễn nhiễm`, sub: `An toàn bản địa theo kiến trúc Sponge` }
+      ]
+    };
+
+    function updateHashProfile(key) {
+      const container = document.getElementById('hash-profile-cards');
+      const items = HASH_PROFILES[key];
+      if (!container || !items) return;
+
+      container.innerHTML = items.map(function (it) {
+        return `<div class="aside-box">
+          <div class="metric-label">${it.label}</div>
+          <div class="metric-value" style="font-size: 1.25rem;">${it.val}</div>
+          <div class="metric-sub">${it.sub}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function calcPadding() {
+      const algoEl = document.getElementById('pad-algo');
+      const bytesEl = document.getElementById('pad-bytes');
+      const outEl = document.getElementById('pad-result');
+      if (!algoEl || !bytesEl || !outEl) return;
+
+      const blockBits = parseInt(algoEl.value, 10) || 512;
+      let msgBytes = parseInt(bytesEl.value, 10);
+      if (isNaN(msgBytes) || msgBytes < 0) msgBytes = 0;
+      if (msgBytes > 100000) msgBytes = 100000;
+
+      const msgBits = msgBytes * 8;
+      const lenFieldBits = (blockBits === 512) ? 64 : 128;
+      // Total bits after 1-bit + k zero bits + lenFieldBits must be a multiple of blockBits
+      const minAfterOneAndLen = msgBits + 1 + lenFieldBits;
+      const numBlocks = Math.ceil(minAfterOneAndLen / blockBits);
+      const totalBits = numBlocks * blockBits;
+      const zeroBits = totalBits - msgBits - 1 - lenFieldBits;
+      const extraBlockTriggered = (Math.floor(msgBits / blockBits) + 1) < numBlocks;
+
+      const algoName = blockBits === 512 ? 'SHA-256' : 'SHA-512';
+      const boundaryNote = extraBlockTriggered
+        ? `CẢNH BÁO RANH GIỚI: Khối hiện tại không đủ chỗ cho bit "1" + ${lenFieldBits} bit độ dài → Tự động sinh THÊM 1 khối ${blockBits}-bit mới!`
+        : `Nằm gọn trong ${numBlocks} khối ${blockBits}-bit.`;
+
+      outEl.textContent = `${algoName} · |M| = ${msgBytes} bytes (${msgBits} bits)
+Đệm: M (${msgBits}b) || 1 (1b) || 0^${zeroBits} || len_${lenFieldBits}(${msgBits})
+Tổng kích thước sau đệm: ${totalBits} bits = ${numBlocks} khối × ${blockBits} bits
+Nhận xét: ${boundaryNote}`;
+    }
+
+    // 5. Section 03: Length Extension Stepper & HMAC Lab
+    function setLEStep(step) {
+      [1, 2, 3, 4].forEach(function (i) {
+        const b = document.getElementById('le-step-' + i);
+        if (b) b.classList.toggle('is-active', i === step);
+      });
+
+      const vis = document.getElementById('le-visual');
+      const exp = document.getElementById('le-explain');
+      if (!vis || !exp) return;
+
+      if (step === 1) {
+        vis.innerHTML = `<div class="block-chain">
+          <div class="crypto-block is-secret"><div class="blk-tag">KHÓA BÍ MẬT (16B)</div><div class="blk-val">K = [ẩn với Mallory]</div></div>
+          <div class="crypto-block"><div class="blk-tag">THÔNG ĐIỆP GỐC M</div><div class="blk-val">amount=100&amp;to=Bob</div></div>
+          <div class="crypto-block is-pad"><div class="blk-tag">ĐỆM MD (64B)</div><div class="blk-val">1 || 0* || len(K∥M)</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block"><div class="blk-tag">THẺ MAC ĐẦU RA</div><div class="blk-val">τ = SHA256(K∥M) = H₁</div></div>
+        </div>`;
+        exp.className = 'status-banner';
+        exp.innerHTML = `<strong>Bước 1 — Server tạo thẻ bằng công thức ngây thơ τ = H(K ∥ M):</strong> Hàm băm SHA-256 đệm cho tròn khối 512-bit rồi xuất toàn bộ trạng thái nối cuối cùng <code>H₁</code> làm thẻ <code>τ</code>. Server gửi <code>(M, τ)</code> qua mạng.`;
+      } else if (step === 2) {
+        vis.innerHTML = `<div class="block-chain">
+          <div class="crypto-block"><div class="blk-tag">BẮT ĐƯỢC CÔNG KHAI</div><div class="blk-val">M = amount=100&amp;to=Bob</div></div>
+          <div class="crypto-block"><div class="blk-tag">TRẠNG THÁI BỊ LỘ</div><div class="blk-val">τ = H₁ (256-bit state)</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-pad"><div class="blk-tag">ĐOÁN |K| = 16B → TÁI TẠO</div><div class="blk-val">glue_pad = pad(16B + |M|)</div></div>
+        </div>`;
+        exp.className = 'status-banner is-warning';
+        exp.innerHTML = `<strong>Bước 2 — Mallory chặn gói tin và đoán độ dài khóa |K|:</strong> Mallory <em>không</em> giải mã được K và cũng không cần biết nội dung K; chỉ cần đoán độ dài <code>|K|</code> (có thể thử 8, 16, 32 bytes) để tái tạo chính xác chuỗi byte đệm <code>glue_pad</code> nằm ở cuối khối đầu tiên.`;
+      } else if (step === 3) {
+        vis.innerHTML = `<div class="block-chain">
+          <div class="crypto-block is-forged"><div class="blk-tag">NẠP STATE KHỞI TẠO</div><div class="blk-val">IV_mới = τ (từ Bước 1)</div></div>
+          <span class="flow-arrow">⊕</span>
+          <div class="crypto-block is-forged"><div class="blk-tag">KHỐI NỐI THÊM X</div><div class="blk-val">&amp;admin=true || pad_mới</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-forged"><div class="blk-tag">THẺ GIẢ MẠO τ′</div><div class="blk-val">F(τ, X ∥ pad_mới)</div></div>
+        </div>`;
+        exp.className = 'status-banner is-error';
+        exp.innerHTML = `<strong>Bước 3 — Chạy tiếp hàm nén từ trạng thái τ:</strong> Thay vì bắt đầu từ IV chuẩn của SHA-256, Mallory đặt trạng thái khởi đầu của hàm nén là <code>τ</code>, đưa khối <code>X = "&amp;admin=true"</code> cùng phần đệm tổng độ dài mới vào hàm nén để thu được thẻ giả mạo <code>τ′</code>.`;
+      } else {
+        vis.innerHTML = `<div class="block-chain">
+          <div class="crypto-block is-forged"><div class="blk-tag">THÔNG ĐIỆP GIẢ M′</div><div class="blk-val">M ∥ glue_pad ∥ &amp;admin=true</div></div>
+          <span class="flow-arrow">+</span>
+          <div class="crypto-block is-forged"><div class="blk-tag">THẺ GIẢ τ′</div><div class="blk-val">Khớp 100% SHA256(K∥M′)</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-forged"><div class="blk-tag">KẾT QUẢ SERVER</div><div class="blk-val">CHẤP NHẬN HỢP LỆ!</div></div>
+        </div>`;
+        exp.className = 'status-banner is-error';
+        exp.innerHTML = `<strong>Bước 4 — Server bị đánh lừa hoàn toàn:</strong> Khi Server tính <code>SHA-256(K ∥ M ∥ glue_pad ∥ X)</code>, khối 1 cho ra đúng <code>τ</code>, rồi hàm nén khối 2 xử lý <code>X</code> từ <code>τ</code> cho ra <strong>đúng bằng τ′</strong>. Quyền admin bị giả mạo mà Mallory chưa từng biết khóa K!`;
+      }
+    }
+
+    const HMAC_CASES = {
+      short: `Trường hợp 1: |K| = 20 bytes < B = 64 bytes (Test vector Python SHA-256)
+• Bước 1 (Chuẩn hóa K → K₀): Đệm thêm (64 - 20) = 44 byte 0x00 vào cuối K → K₀ đủ 64 bytes.
+• Bước 2 (Tạo hai khóa lồng):
+    K_ipad = K₀ ⊕ (0x36 × 64)
+    K_opad = K₀ ⊕ (0x5c × 64)
+• Bước 3 (Vòng trong): inner_hash = SHA256(K_ipad || b"Test")  [32 bytes, GIỮ KÍN]
+• Bước 4 (Vòng ngoài): hmac_tag   = SHA256(K_opad || inner_hash)
+→ Kết quả chuẩn: d2a0f9eef763267becfdcd94c81a0b623863de4a986baacb79af145cfd644b77`,
+      exact: `Trường hợp 2: |K| = 64 bytes == B = 64 bytes
+• Bước 1 (Chuẩn hóa K → K₀): Giữ nguyên K vì đã bằng đúng kích thước khối B = 64 bytes (K₀ = K).
+• Bước 2 (Tạo hai khóa lồng):
+    K_ipad = K₀ ⊕ (0x36 × 64)
+    K_opad = K₀ ⊕ (0x5c × 64)
+• Bước 3 (Vòng trong): inner_hash = SHA256(K_ipad || M)
+• Bước 4 (Vòng ngoài): hmac_tag   = SHA256(K_opad || inner_hash)
+→ Dù kẻ tấn công có inner_hash mở rộng được khối trong, vẫn thiếu K_opad để qua vòng ngoài!`,
+      long: `Trường hợp 3: |K| = 96 bytes > B = 64 bytes
+• Bước 1 (Chuẩn hóa K → K₀): Rút gọn bằng hàm băm K' = SHA256(K) (còn 32 bytes), sau đó đệm thêm (64 - 32) = 32 byte 0x00 → K₀ = H(K) || 0^32 (đủ 64 bytes).
+• Lưu ý bảo mật: Entropy của K₀ lúc này bị giới hạn tối đa bằng kích thước đầu ra của H (256 bit), không cần thiết chọn khóa quá B bytes.
+• Bước 2–4: Tiếp tục XOR với ipad/opad và thực hiện băm lồng 2 lớp như chuẩn RFC 2104.`
+    };
+
+    function renderHmacLab(caseKey) {
+      const out = document.getElementById('hmac-steps-output');
+      if (out && HMAC_CASES[caseKey]) {
+        out.textContent = HMAC_CASES[caseKey];
+      }
+    }
+
+    // 6. Section 04: SAFE vs UNSAFE API Flow
+    function toggleApiFlow(mode) {
+      const btnSafe = document.getElementById('api-btn-safe');
+      const btnUnsafe = document.getElementById('api-btn-unsafe');
+      const stage = document.getElementById('api-flow-stage');
+      if (!stage) return;
+
+      if (btnSafe) btnSafe.classList.toggle('is-active', mode === 'safe');
+      if (btnUnsafe) btnUnsafe.classList.toggle('is-active', mode === 'unsafe');
+
+      if (mode === 'safe') {
+        stage.innerHTML = `<div class="block-chain" style="margin-bottom: var(--space-md);">
+          <div class="crypto-block"><div class="blk-tag">ĐẦU VÀO MẠNG</div><div class="blk-val">(C, T) hoặc (M, τ)</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-secret"><div class="blk-tag">BƯỚC 1: KIỂM TRA THẺ</div><div class="blk-val">Verify_K(A, C, T) [Constant-time]</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-secret"><div class="blk-tag">CHỈ KHI HỢP LỆ</div><div class="blk-val">Giải mã &amp; Giải phóng Plaintext</div></div>
+        </div>
+        <div class="status-banner is-positive">
+          <strong>SAFE (Verify-before-Act):</strong> Nếu thẻ <code>T</code> sai, API trả lỗi ngay lập tức và <strong>không giải phóng</strong> một byte dữ liệu giải mã nào ra bộ nhớ ứng dụng. Logic phân tích cú pháp (parser) không bao giờ chạm vào dữ liệu giả mạo của kẻ tấn công.
+        </div>`;
+      } else {
+        stage.innerHTML = `<div class="block-chain" style="margin-bottom: var(--space-md);">
+          <div class="crypto-block"><div class="blk-tag">ĐẦU VÀO MẠNG</div><div class="blk-val">(C*, T*) giả mạo</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-forged"><div class="blk-tag">BƯỚC 1 (SAI): GIẢI MÃ</div><div class="blk-val">Giải phóng P* vào buffer/parser</div></div>
+          <span class="flow-arrow">→</span>
+          <div class="crypto-block is-forged"><div class="blk-tag">BƯỚC 2: KIỂM TRA THẺ</div><div class="blk-val">Verify thất bại (QUÁ MUỘN)</div></div>
+        </div>
+        <div class="status-banner is-error">
+          <strong>UNSAFE (Release-before-Verify — Lỗi API chí mạng):</strong> Dù hàm xác thực cuối cùng báo thất bại, dữ liệu <code>P*</code> do kẻ tấn công kiểm soát (hoặc sửa bit trên CTR/ChaCha20) đã kịp kích hoạt logic ứng dụng, rò rỉ oracle đệm/thời gian hoặc gây lỗi bộ nhớ trong parser!
+        </div>`;
+      }
+    }
+
+    // 7. Section 05: 1-to-Many Blast Radius Simulator
+    let topoMode = 'shared';
+    let deviceCompromised = false;
+
+    function setTopologyMode(mode) {
+      topoMode = mode;
+      ['shared', 'pairwise', 'sig'].forEach(function (m) {
+        const b = document.getElementById('topo-' + m);
+        if (b) b.classList.toggle('is-active', m === mode);
+      });
+      renderTopology();
+    }
+
+    function toggleDeviceCompromise() {
+      deviceCompromised = !deviceCompromised;
+      const btn = document.getElementById('topo-attack-btn');
+      if (btn) {
+        btn.classList.toggle('is-active', deviceCompromised);
+        btn.textContent = deviceCompromised
+          ? `Khôi phục Thiết bị #2 (Tắt tấn công)`
+          : `Kích hoạt: Trích xuất khóa từ Thiết bị #2 (JTAG dump)`;
+      }
+      renderTopology();
+    }
+
+    function renderTopology() {
+      const stage = document.getElementById('topo-stage');
+      if (!stage) return;
+
+      const devices = [1, 2, 3, 4];
+      let publisherDesc = '';
+      let summaryClass = 'status-banner';
+      let summaryText = '';
+
+      if (topoMode === 'shared') {
+        publisherDesc = `Máy chủ giữ 1 khóa K · Phát 1 thẻ MAC_K(M) cho toàn bộ N thiết bị`;
+        if (deviceCompromised) {
+          summaryClass = 'status-banner is-error';
+          summaryText = `THẢM HỌA 1-NHIỀU: Kẻ tấn công dump được khóa K từ Thiết bị #2, từ đó ký giả firmware (M*, MAC_K(M*)) được TẤT CẢ Thiết bị #1, #2, #3, #4... chấp nhận!`;
+        } else {
+          summaryClass = 'status-banner is-warning';
+          summaryText = `Trạng thái bình thường nhưng mong manh: Mỗi verifier đều nắm khóa bí mật K — bất kỳ thiết bị nào bị chiếm đều trở thành điểm giả mạo cho toàn hệ thống.`;
+        }
+      } else if (topoMode === 'pairwise') {
+        publisherDesc = `Máy chủ phải lưu N khóa (K₁..K_N) · Tốn N thẻ / N bản tin riêng (O(N))`;
+        if (deviceCompromised) {
+          summaryClass = 'status-banner is-warning';
+          summaryText = `CÔ LẬP VÙNG ẢNH HƯỞNG: Kẻ tấn công lấy được K₂ nên chỉ giả mạo được cho riêng Thiết bị #2 (Thiết bị #1, #3, #4 an toàn). Tuy nhiên máy chủ gánh chi phí O(N) và Thiết bị #2 vẫn tự giả mạo cho chính nó.`;
+        } else {
+          summaryClass = 'status-banner';
+          summaryText = `Khóa theo cặp cô lập thiệt hại khi 1 thiết bị lộ khóa, nhưng không thể broadcast 1 thông điệp chung và vẫn không hỗ trợ bên thứ ba xác minh.`;
+        }
+      } else {
+        publisherDesc = `Máy chủ giữ duy nhất sk (bí mật) · Phát 1 chữ ký σ = Sign_sk(M) · Mọi thiết bị chỉ giữ pk`;
+        if (deviceCompromised) {
+          summaryClass = 'status-banner is-positive';
+          summaryText = `KHÔNG THỂ GIẢ MẠO: Kẻ tấn công dump Thiết bị #2 chỉ thu được khóa công khai pk (vốn đã công khai!). Không thể tạo chữ ký σ* cho bất kỳ thiết bị nào, kể cả Thiết bị #2.`;
+        } else {
+          summaryClass = 'status-banner is-positive';
+          summaryText = `Tối ưu cho mô hình 1-nhiều: Xác minh không cần bí mật; thêm thiết bị mới chỉ cần cấp pk (với điều kiện pk được gắn danh tính tin cậy qua PKI).`;
+        }
+      }
+
+      const deviceHtml = devices.map(function (id) {
+        let keyLabel = '';
+        let stateLabel = 'Xác minh hợp lệ';
+        let cls = 'device-card';
+
+        if (topoMode === 'shared') {
+          keyLabel = `Giữ bí mật: K`;
+          if (deviceCompromised) {
+            cls += (id === 2) ? ' is-source' : ' is-compromised';
+            stateLabel = (id === 2) ? `ĐIỂM LỘ K (JTAG)` : `BỊ GIẢ MẠO TỪ K!`;
+          }
+        } else if (topoMode === 'pairwise') {
+          keyLabel = `Giữ bí mật: K${id}`;
+          if (deviceCompromised) {
+            if (id === 2) {
+              cls += ' is-source';
+              stateLabel = `LỘ K₂ → Tự giả mạo`;
+            } else {
+              cls += ' is-safe';
+              stateLabel = `An toàn (giữ K${id})`;
+            }
+          }
+        } else {
+          keyLabel = `Chỉ giữ công khai: pk`;
+          if (deviceCompromised) {
+            cls += ' is-safe';
+            stateLabel = (id === 2) ? `Chỉ lộ pk → VÔ HẠI` : `An toàn tuyệt đối`;
+          }
+        }
+
+        return `<div class="${cls}">
+          <div class="blk-tag">THIẾT BỊ #${id}</div>
+          <div style="font-weight: 700; font-size: 0.9rem; margin: var(--space-2xs) 0;">${keyLabel}</div>
+          <div class="figure-caption">${stateLabel}</div>
+        </div>`;
+      }).join('');
+
+      stage.innerHTML = `<div class="aside-box" style="margin-bottom: var(--space-md);">
+        <div class="metric-label">NHÀ PHÁT HÀNH (PUBLISHER)</div>
+        <div style="font-weight: 600;">${publisherDesc}</div>
+      </div>
+      <div class="device-grid" style="margin-bottom: var(--space-md);">${deviceHtml}</div>
+      <div class="${summaryClass}">${summaryText}</div>`;
+    }
+
+    // Initialize all interactive panels on load
+    document.addEventListener('DOMContentLoaded', function () {
+      loadScenario('0');
+      updateHashProfile('sha256');
+      calcPadding();
+      setLEStep(1);
+      renderHmacLab('short');
+      toggleApiFlow('safe');
+      renderTopology();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Bản đồ Kiến thức Chữ ký số, Ứng dụng, Hậu lượng tử &amp; Cầu nối PKI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-secondary: #c8c4b8;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Plus Jakarta Sans', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* 2. Shared foundation & semantic tokens */
+      --positive: #2b6e52;
+      --on-positive: #ffffff;
+      --warning: #d99000;
+      --focus: #1f4e5f;
+
+      --tag-bg: #f5e6c4;
+      --tint-secondary: #edf4f6;
+      --tint-positive: #eaf3ef;
+      --tint-error: #fbeceb;
+      --tint-warning: #fdf6e3;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.4rem + 3.2vw, 3.6rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header & Section Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Typography */
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--secondary);
+      line-height: 1.48;
+      margin: 0;
+      max-width: 70ch;
+    }
+    .prose {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface);
+    }
+    .prose:last-child { margin-bottom: 0; }
+    .caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+    }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+    }
+
+    /* Cards & Surfaces */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .figure-card-tight {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .value-display {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.35rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    /* Quick Jump Index Strip */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md) 0 var(--space-xs);
+      border-top: var(--card-border);
+      margin-top: var(--space-md);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-secondary);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      border-color: var(--outline-secondary);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-secondary[aria-pressed="true"],
+    .btn-pill[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Chips & Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--tag-bg);
+      color: var(--tertiary);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .tag-secondary {
+      background: var(--tint-secondary);
+      color: var(--secondary);
+    }
+    .tag-positive {
+      background: var(--tint-positive);
+      color: var(--positive);
+    }
+    .tag-error {
+      background: var(--tint-error);
+      color: var(--error);
+    }
+
+    /* Grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Interactive Knowledge Map SVG */
+    .kmap-wrapper {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .kmap-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .kmap-node {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .kmap-node rect.node-box {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-secondary);
+      stroke-width: 1.5;
+      transition: stroke var(--dur-micro) var(--ease-out), fill var(--dur-micro) var(--ease-out);
+    }
+    .kmap-node:hover rect.node-box {
+      stroke: var(--secondary);
+      fill: var(--tint-secondary);
+    }
+    .kmap-node.is-selected rect.node-box {
+      stroke: var(--secondary);
+      stroke-width: 2.5;
+      fill: var(--tint-secondary);
+    }
+    .kmap-node.is-dimmed {
+      opacity: 0.32;
+    }
+    .kmap-edge {
+      fill: none;
+      stroke: var(--outline-secondary);
+      stroke-width: 1.75;
+      transition: stroke var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .kmap-edge.is-active {
+      stroke: var(--secondary);
+      stroke-width: 2.5;
+    }
+    .kmap-edge.is-risk {
+      stroke: var(--error);
+      stroke-width: 2.25;
+      stroke-dasharray: 5 4;
+    }
+    .kmap-edge.is-dimmed {
+      opacity: 0.2;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: bottom;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover td {
+      background: var(--background);
+    }
+    .num-col {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Form Controls (always visible label above input) */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+    input[type="number"], select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline-secondary);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    /* Interactive 7-Layer Stack */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .layer-btn {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .layer-btn:hover {
+      background: var(--surface-container);
+    }
+    .layer-btn[aria-selected="true"] {
+      background: var(--tint-secondary);
+      border-color: var(--secondary);
+      box-shadow: inset 4px 0 0 var(--secondary);
+    }
+
+    /* Diagnostic Quiz Cards */
+    .diag-item {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .diag-feedback {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      display: none;
+    }
+    .diag-feedback.is-shown { display: block; }
+    .diag-feedback.is-ok {
+      background: var(--tint-positive);
+      border-left: 3px solid var(--positive);
+    }
+    .diag-feedback.is-err {
+      background: var(--tint-error);
+      border-left: 3px solid var(--error);
+    }
+
+    /* Chart containers */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+    }
+
+    /* Pipeline Steps */
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .pipe-step {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .pipe-step.is-pass {
+      background: var(--tint-positive);
+      border-color: var(--positive);
+    }
+    .pipe-step.is-fail {
+      background: var(--tint-error);
+      border-color: var(--error);
+    }
+
+    /* Collapsible Details */
+    details.inline-detail {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.inline-detail summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--secondary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    details.inline-detail[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Scroll reveal */
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .split-grid, .split-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO & OVERVIEW -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">HỒ SƠ KIẾN THỨC · NT219</span>
+          <span class="dossier-meta">TUẦN 11 &amp; CẦU NỐI TUẦN 12–13 · MẬT MÃ HỌC ỨNG DỤNG</span>
+        </div>
+        <span class="dossier-meta">CẬP NHẬT CHUẨN NIST 2024–2026</span>
+      </div>
+
+      <h1 class="display-title">Bản đồ Kiến thức Chữ ký số, Ứng dụng, Hậu lượng tử &amp; Cầu nối PKI</h1>
+      <p class="standfirst">
+        Một hệ thống mật mã không chỉ đứng vững nhờ bài toán toán học khó. An toàn thực tế là sự hợp thành của bảy tầng liên kết chặt chẽ: từ việc tách rời quyền ký và quyền xác minh, chuẩn hóa ngữ nghĩa thông điệp, phòng thủ lỗ hổng triển khai, di trú sang chuẩn hậu lượng tử, đến neo tin cậy danh tính qua X.509 và TLS.
+      </p>
+
+      <nav class="jump-nav" aria-label="Điều hướng nhanh theo chương">
+        <a class="jump-link" href="#sec-map"><span class="index-num">00</span> Bản đồ Tổng thể</a>
+        <a class="jump-link" href="#sec-mac-sig"><span class="index-num">01</span> MAC vs. Chữ ký số</a>
+        <a class="jump-link" href="#sec-engineering"><span class="index-num">02</span> Kỹ thuật &amp; EUF-CMA</a>
+        <a class="jump-link" href="#sec-classical"><span class="index-num">03</span> Chuẩn Cổ điển</a>
+        <a class="jump-link" href="#sec-cryptanalysis"><span class="index-num">04</span> Phân tích Mã 7 Lớp</a>
+        <a class="jump-link" href="#sec-pqc"><span class="index-num">05</span> Chữ ký Hậu lượng tử</a>
+        <a class="jump-link" href="#sec-apps-pki"><span class="index-num">06</span> Ứng dụng &amp; Cầu nối PKI</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 00: INTERACTIVE KNOWLEDGE MAP -->
+    <section id="sec-map" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">BẢN ĐỒ TỔNG THỂ</span>
+          <span class="dossier-meta">HỆ THỐNG PHÂN CẤP &amp; TÁC ĐỘNG QUA LẠI</span>
+        </div>
+        <div class="btn-row" role="group" aria-label="Lọc góc nhìn bản đồ kiến thức">
+          <button type="button" class="btn btn-secondary" id="lens-all" aria-pressed="true" onclick="setMapLens('all')">Toàn hệ thống</button>
+          <button type="button" class="btn btn-secondary" id="lens-attack" aria-pressed="false" onclick="setMapLens('attack')">Chuỗi sụp đổ khi lỗi</button>
+          <button type="button" class="btn btn-secondary" id="lens-pqc" aria-pressed="false" onclick="setMapLens('pqc')">Lộ trình Di trú PQC</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="kmap-wrapper">
+          <p class="caption" style="margin-top:0;">
+            Chọn từng nút trên sơ đồ để xem mối quan hệ nhân quả giữa các chủ đề từ Tuần 09–10 (MAC) đến Tuần 11 (Chữ ký số, PQC) và Tuần 12–13 (PKI, TLS).
+          </p>
+          <svg class="kmap-svg" viewBox="0 0 760 450" role="img" aria-label="Sơ đồ phân cấp và liên kết kiến thức Chữ ký số và PKI">
+            <defs>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline-secondary)"/>
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)"/>
+              </marker>
+              <marker id="arrow-risk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/>
+              </marker>
+            </defs>
+
+            <!-- Tier background labels -->
+            <text x="16" y="24" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="1">TẦNG 1 · MÔ HÌNH TIN CẬY &amp; NGUYÊN LÝ KỸ THUẬT</text>
+            <line x1="16" y1="32" x2="744" y2="32" stroke="var(--outline-variant)" stroke-width="1"/>
+
+            <text x="16" y="178" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="1">TẦNG 2 · THUẬT TOÁN CHUẨN HÓA &amp; BỀ MẶT TẤN CÔNG</text>
+            <line x1="16" y1="186" x2="744" y2="186" stroke="var(--outline-variant)" stroke-width="1"/>
+
+            <text x="16" y="330" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" letter-spacing="1">TẦNG 3 · DI TRÚ HẬU LƯỢNG TỬ, ỨNG DỤNG &amp; HẠ TẦNG PKI (TUẦN 12)</text>
+            <line x1="16" y1="338" x2="744" y2="338" stroke="var(--outline-variant)" stroke-width="1"/>
+
+            <!-- Edges -->
+            <path id="edge-n1-n2" class="kmap-edge" d="M 320 92 L 420 92" marker-end="url(#arrow-muted)"/>
+            <path id="edge-n2-n3" class="kmap-edge" d="M 550 138 C 550 165, 200 165, 200 198" marker-end="url(#arrow-muted)"/>
+            <path id="edge-n3-n4" class="kmap-edge" d="M 330 245 L 430 245" marker-end="url(#arrow-muted)"/>
+            <path id="edge-n3-n5" class="kmap-edge" d="M 180 292 L 180 350" marker-end="url(#arrow-muted)"/>
+            <path id="edge-n4-n6" class="kmap-edge" d="M 575 292 L 575 350" marker-end="url(#arrow-muted)"/>
+            <path id="edge-n2-n6" class="kmap-edge" d="M 675 138 C 725 220, 725 280, 685 355" marker-end="url(#arrow-muted)"/>
+            <path id="edge-n5-n6" class="kmap-edge" d="M 330 398 L 430 398" marker-end="url(#arrow-muted)"/>
+
+            <!-- Node 1: MAC -> Signature -->
+            <g id="knode-n1" class="kmap-node is-selected" onclick="selectKnowledgeNode('n1')">
+              <rect class="node-box" x="40" y="48" width="280" height="88" rx="6"/>
+              <rect x="40" y="48" width="6" height="88" rx="2" fill="var(--primary-container)"/>
+              <text x="58" y="72" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">01 · MÔ HÌNH TIN CẬY</text>
+              <text x="58" y="96" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">Từ MAC sang Chữ ký số</text>
+              <text x="58" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Tách quyền ký (sk) &amp; xác minh (pk)</text>
+            </g>
+
+            <!-- Node 2: Signature Engineering -->
+            <g id="knode-n2" class="kmap-node" onclick="selectKnowledgeNode('n2')">
+              <rect class="node-box" x="424" y="48" width="280" height="88" rx="6"/>
+              <rect x="424" y="48" width="6" height="88" rx="2" fill="var(--secondary)"/>
+              <text x="442" y="72" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">02 · KỸ THUẬT KÝ CHUẨN</text>
+              <text x="442" y="96" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">EUF-CMA &amp; Ký "Ý nghĩa"</text>
+              <text x="442" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Hash-then-Sign, ngữ cảnh, chống replay</text>
+            </g>
+
+            <!-- Node 3: Classical Schemes -->
+            <g id="knode-n3" class="kmap-node" onclick="selectKnowledgeNode('n3')">
+              <rect class="node-box" x="40" y="200" width="290" height="90" rx="6"/>
+              <rect x="40" y="200" width="6" height="90" rx="2" fill="var(--data-3)"/>
+              <text x="58" y="224" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">03 · CHUẨN CỔ ĐIỂN</text>
+              <text x="58" y="248" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">RSA-PSS · ECDSA · EdDSA</text>
+              <text x="58" y="270" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Salt PSS, Nonce k, RFC 8032 (phá bởi Shor)</text>
+            </g>
+
+            <!-- Node 4: 7-Layer Cryptanalysis -->
+            <g id="knode-n4" class="kmap-node" onclick="selectKnowledgeNode('n4')">
+              <rect class="node-box" x="430" y="200" width="290" height="90" rx="6"/>
+              <rect x="430" y="200" width="6" height="90" rx="2" fill="var(--error)"/>
+              <text x="448" y="224" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--error)">04 · PHÂN TÍCH MÃ 7 LỚP</text>
+              <text x="448" y="248" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">Bề mặt Tấn công Thực tế</text>
+              <text x="448" y="270" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Nonce reuse, Parser, CRT fault, Kênh kề</text>
+            </g>
+
+            <!-- Node 5: Post-Quantum -->
+            <g id="knode-n5" class="kmap-node" onclick="selectKnowledgeNode('n5')">
+              <rect class="node-box" x="40" y="352" width="290" height="88" rx="6"/>
+              <rect x="40" y="352" width="6" height="88" rx="2" fill="var(--data-2)"/>
+              <text x="58" y="376" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--tertiary)">05 · HẬU LƯỢNG TỬ (PQC)</text>
+              <text x="58" y="400" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">ML-DSA · SLH-DSA · Ký kép</text>
+              <text x="58" y="422" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">FIPS 204/205, kích thước lớn, chống hạ cấp</text>
+            </g>
+
+            <!-- Node 6: Applications & PKI Bridge -->
+            <g id="knode-n6" class="kmap-node" onclick="selectKnowledgeNode('n6')">
+              <rect class="node-box" x="430" y="352" width="290" height="88" rx="6"/>
+              <rect x="430" y="352" width="6" height="88" rx="2" fill="var(--secondary)"/>
+              <text x="448" y="376" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">06 · ỨNG DỤNG &amp; CẦU NỐI PKI</text>
+              <text x="448" y="400" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">Firmware · JWS · X.509 · TLS</text>
+              <text x="448" y="422" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">"Khóa pk này thực sự thuộc về ai?"</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Adjacent Detail Panel (Spatial Contiguity) -->
+        <aside class="figure-card" id="kmap-detail-panel" aria-live="polite">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <span class="tag" id="kmap-detail-badge">NÚT 01 · NỀN TẢNG</span>
+            <span class="mono" id="kmap-detail-week">TUẦN 09 → TUẦN 11</span>
+          </div>
+          <h2 class="subhead" id="kmap-detail-title">Từ MAC sang Chữ ký số: Tách quyền Ký &amp; Xác minh</h2>
+          <p class="prose" id="kmap-detail-summary">
+            Trong mô hình MAC/HMAC, mọi bên xác minh đều phải nắm giữ chung bí mật $K$, dẫn đến khả năng giả mạo chéo và rủi ro sụp đổ dây chuyền khi triển khai 1-nhiều. Chữ ký số cô lập khóa bí mật $sk$ tại một điểm duy nhất (như HSM) và phân phát khóa công khai $pk$ cho hàng triệu thiết bị.
+          </p>
+          <div style="border-top:1px solid var(--outline-variant); padding-top:var(--space-sm); margin-top:var(--space-sm);">
+            <p class="control-label" style="margin:0 0 var(--space-xs);">Cấu trúc phân cấp bên trong</p>
+            <ul id="kmap-detail-children" style="margin:0 0 var(--space-md); padding-left:1.25rem; font-size:0.9375rem;">
+              <li>Nghịch lý MAC 1-nhiều: xác minh = có quyền tạo thẻ</li>
+              <li>Mô hình phơi nhiễm $\Pr[\text{lộ}] = 1 - (1-p)^N$</li>
+              <li>Tác động: chuyển bài toán từ "giữ bí mật $K$" sang "xác thực nguồn gốc $pk$" (PKI)</li>
+            </ul>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <span class="caption" id="kmap-detail-impact">Tác động tiếp theo: Đặt nền cho mô hình EUF-CMA và cầu nối X.509.</span>
+              <a id="kmap-detail-link" href="#sec-mac-sig" class="btn btn-primary">Đi tới Phần 01</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 01: FROM MAC TO DIGITAL SIGNATURES -->
+    <section id="sec-mac-sig" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PHẦN 01</span>
+          <span class="dossier-meta">MÔ HÌNH TIN CẬY · MỘT NGƯỜI GỬI, NHIỀU NGƯỜI XÁC MINH</span>
+        </div>
+        <span class="dossier-meta">TUẦN 09–10 → TUẦN 11</span>
+      </div>
+
+      <h2 class="section-title">Tại sao MAC sụp đổ trong mô hình 1-nhiều và cách Chữ ký số cô lập bán kính thiệt hại</h2>
+      <p class="prose">
+        Hàm băm không khóa như SHA-256 chỉ tạo ra dấu vân tay công khai — kẻ tấn công sửa dữ liệu rồi băm lại là vượt qua được. MAC/HMAC khắc phục bằng khóa bí mật dùng chung $K$, nhưng hàm kiểm tra <code>Verify_K(M, τ) := (MAC_K(M) == τ)</code> đồng nghĩa với việc <strong>ai xác minh được thì người đó cũng tạo được thẻ giả mạo hợp lệ</strong> cho mọi thông điệp $M^*$ bất kỳ.
+      </p>
+
+      <div class="split-grid" style="margin-top:var(--space-lg);">
+        <!-- Interactive Exposure Simulator + Chart -->
+        <div class="figure-card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <h3 class="subhead" style="margin:0;">Mô phỏng Bề mặt Phơi nhiễm: $K$ nằm ở $N + 1$ vị trí</h3>
+            <span class="tag tag-secondary">$\Pr[\text{lộ } K] = 1 - (1 - p)^N$</span>
+          </div>
+          <p class="caption" style="margin-top:0;">
+            Giả sử mỗi thiết bị xác minh (IoT, trình duyệt, máy chủ đối tác) có xác suất bị trích xuất khóa độc lập là $p$. Điều chỉnh số lượng thiết bị $N$ và mức độ rủi ro $p$ để quan sát sự khác biệt giữa MAC và Chữ ký số.
+          </p>
+
+          <div class="control-row" style="margin-bottom:var(--space-md);">
+            <div class="control-group" style="flex:1 1 220px;">
+              <label class="control-label" for="mac-n-slider">Số thiết bị xác minh ($N$): <span id="mac-n-val" class="mono">10.000</span></label>
+              <input type="range" id="mac-n-slider" min="1" max="5" step="0.1" value="4" oninput="updateExposureFromSlider(this.value)">
+            </div>
+            <div class="control-group" style="flex:0 1 180px;">
+              <label class="control-label" for="mac-p-select">Xác suất lộ trên 1 nút ($p$)</label>
+              <select id="mac-p-select" onchange="updateExposureChart()">
+                <option value="0.01">p = 10⁻² (Rủi ro cao: 1%)</option>
+                <option value="0.001" selected>p = 10⁻³ (Thiết bị tiêu dùng: 0.1%)</option>
+                <option value="0.0001">p = 10⁻⁴ (Bảo vệ khá: 0.01%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:var(--space-md);">
+            <button type="button" class="btn btn-secondary" onclick="setExposurePreset(30, 0.001)">30 trường ĐH (PDF)</button>
+            <button type="button" class="btn btn-secondary" onclick="setExposurePreset(10000, 0.001)">10.000 thiết bị IoT</button>
+            <button type="button" class="btn btn-secondary" onclick="setExposurePreset(50000, 0.001)">50.000 đồng hồ thông minh</button>
+          </div>
+
+          <div class="chart-box">
+            <canvas id="exposureChart" aria-label="Biểu đồ xác suất lộ khóa bí mật theo số lượng thiết bị xác minh"></canvas>
+          </div>
+        </div>
+
+        <!-- KPI Summary & Real-world analogy -->
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="kpi-grid">
+            <div class="figure-card-tight">
+              <span class="control-label">Xác suất lộ khóa MAC</span>
+              <div class="value-display" id="kpi-mac-prob" style="color:var(--error); margin-top:var(--space-xs);">99.995%</div>
+              <p class="caption" style="margin:var(--space-xs) 0 0;">Chỉ cần 1 thiết bị yếu nhất bị dump bộ nhớ flash → giả mạo tới tất cả $N$ nút.</p>
+            </div>
+            <div class="figure-card-tight">
+              <span class="control-label">Vị trí chứa bí mật (Chữ ký)</span>
+              <div class="value-display" id="kpi-sig-locs" style="color:var(--positive); margin-top:var(--space-xs);">1 HSM</div>
+              <p class="caption" style="margin:var(--space-xs) 0 0;">$N$ thiết bị chỉ giữ $pk$ công khai. Tấn công thiết bị 2 không thu được $sk$.</p>
+            </div>
+          </div>
+
+          <div class="aside-box">
+            <span class="tag" style="margin-bottom:var(--space-xs);">VÍ DỤ THỰC TẾ &amp; NGUYÊN TẮC KẾT HỢP</span>
+            <h4 class="subhead" style="font-size:1.05rem;">Tại sao dùng chung HMAC cho 50.000 đồng hồ điện là thảm họa?</h4>
+            <p class="prose" style="font-size:0.9375rem;">
+              Nếu dùng một khóa đối xứng $K$ để xác thực firmware cho 50.000 đồng hồ thông minh, kẻ tấn công chỉ cần mua một đồng hồ, rã chip flash lấy $K$ rồi phát tán firmware độc hại cho cả 49.999 chiếc còn lại. Khắc phục bằng cách cấp phát $K_i$ riêng từng cặp tốn bộ nhớ $O(N)$ và mỗi thiết bị vẫn tự giả mạo được cho chính nó.
+            </p>
+            <p class="prose" style="font-size:0.9375rem;">
+              <strong>Quy tắc thực chiến ("Ký ít, MAC nhiều"):</strong> Dùng <em>chữ ký số</em> để xác thực máy chủ lúc bắt tay (handshake) hoặc ký bản cập nhật 1-nhiều; sau khi thiết lập khóa phiên, dùng <em>AEAD/HMAC</em> để bảo vệ lưu lượng tốc độ cao từng gói tin.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table: Shared MAC vs Pairwise vs Signature -->
+      <div class="table-wrap" style="margin-top:var(--space-lg);">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí so sánh (Phát tán tới $N$ bên xác minh)</th>
+              <th>Khóa dùng chung ($K$)</th>
+              <th>Khóa theo cặp ($K_i$)</th>
+              <th>Chữ ký số $(sk, pk)$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Bí mật nằm tại bên xác minh</strong></td>
+              <td>$K$ nằm trong mọi nút</td>
+              <td>$K_i$ riêng trong nút $i$</td>
+              <td><span class="tag tag-positive">Không (chỉ giữ $pk$)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Lưu trữ phía nhà phát hành</strong></td>
+              <td class="num-col">1 khóa</td>
+              <td class="num-col">$N$ khóa bí mật</td>
+              <td class="num-col">1 khóa riêng $sk$ (HSM)</td>
+            </tr>
+            <tr>
+              <td><strong>Chi phí mỗi thông điệp</strong></td>
+              <td class="num-col">1 thẻ MAC</td>
+              <td class="num-col">$N$ thẻ MAC riêng biệt</td>
+              <td class="num-col">1 chữ ký $\sigma$ dùng chung</td>
+            </tr>
+            <tr>
+              <td><strong>1 bên xác minh bị xâm nhập</strong></td>
+              <td><span class="tag tag-error">Giả mạo tới tất cả $N$ nút</span></td>
+              <td>Chỉ giả mạo tới chính nút đó</td>
+              <td><span class="tag tag-positive">Không thể giả mạo ai</span></td>
+            </tr>
+            <tr>
+              <td><strong>Xác minh bởi bên thứ ba (Tòa án/Kiểm toán)</strong></td>
+              <td>Không (ai có $K$ cũng tạo được)</td>
+              <td>Không</td>
+              <td>Có (nếu $pk$ gắn định danh qua PKI)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 02: SIGNATURE ENGINEERING & EUF-CMA -->
+    <section id="sec-engineering" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PHẦN 02</span>
+          <span class="dossier-meta">MÔ HÌNH AN TOÀN · EUF-CMA · CHUẨN HÓA NGỮ NGHĨA</span>
+        </div>
+        <span class="dossier-meta">TỪ THUẬT TOÁN ĐẾN GIAO THỨC</span>
+      </div>
+
+      <h2 class="section-title">Đừng chỉ ký một chuỗi dữ liệu — hãy ký toàn bộ "Ý nghĩa" và Ngữ cảnh</h2>
+      <p class="prose">
+        Một sai lầm phổ biến là xem chữ ký số như "mã hóa bằng khóa riêng". Thực tế, chữ ký số được định nghĩa bởi bộ ba $(\text{KeyGen}, \text{Sign}, \text{Verify})$ với mục tiêu an toàn chuẩn mực là <strong>EUF-CMA</strong> (Không thể giả mạo tồn tại dưới tấn công chọn bản tin): kẻ tấn công được phép gửi truy vấn tới bộ tiên tri ký (CI/CD, API ký tài liệu) cho các thông điệp $M_1, \dots, M_q$, nhưng vẫn không thể tạo ra cặp $(M^*, \sigma^*)$ hợp lệ với bất kỳ $M^*$ mới nào (kể cả thông điệp vô nghĩa). Nếu tính khả biến (malleability) cho phép tạo $\sigma^*$ mới trên cùng $M$ cũ (như $(r, n-s)$ ở ECDSA), hệ thống cần chuẩn mạnh hơn là <strong>SUF-CMA</strong>.
+      </p>
+
+      <div class="split-equal" style="margin-top:var(--space-lg);">
+        <!-- Interactive Sign Meaning Toggle -->
+        <div class="figure-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <h3 class="subhead" style="margin:0;">Thí nghiệm: Ký chuỗi thô vs. Ký chuẩn tắc</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="btn-msg-bad" aria-pressed="true" onclick="setMsgDesign('bad')">Thiết kế lỗi</button>
+              <button type="button" class="btn btn-secondary" id="btn-msg-good" aria-pressed="false" onclick="setMsgDesign('good')">Thiết kế chuẩn tắc</button>
+            </div>
+          </div>
+
+          <div id="msg-design-box" class="aside-box" style="border-radius:var(--rounded); margin-bottom:var(--space-md); border-top:3px solid var(--error); background:var(--tint-error);">
+            <span class="control-label" id="msg-design-status" style="color:var(--error);">RỦI RO NGỮ NGHĨA &amp; PHÁT LẠI CAO</span>
+            <p class="mono" id="msg-design-payload" style="margin:var(--space-xs) 0; word-break:break-word; font-weight:600;">
+              σ = Sign_sk("approve:1000")
+            </p>
+            <p class="caption" id="msg-design-desc" style="margin:0; color:var(--on-surface);">
+              Cùng một dãy byte hợp lệ này có thể bị kẻ tấn công phát lại vào ngày mai, dùng cho tài khoản khác, đổi đơn vị từ 1000 VND thành 1000 USD, hoặc mang sang một giao thức hoàn toàn khác.
+            </p>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:var(--space-xs);">
+            <div class="pipe-step" id="chk-context">
+              <strong style="font-size:0.875rem;">1. Ràng buộc ngữ cảnh (Context Binding)</strong>
+              <span class="caption" id="chk-context-txt">Thiếu app-id &amp; role → Dễ bị tấn công tái sử dụng liên giao thức (Cross-protocol).</span>
+            </div>
+            <div class="pipe-step" id="chk-canonical">
+              <strong style="font-size:0.875rem;">2. Mã hóa chuẩn tắc (Canonical Encoding)</strong>
+              <span class="caption" id="chk-canonical-txt">Không tách trường rõ ràng → Dễ nhập nhằng nối chuỗi ("ab"||"c" vs "a"||"bc").</span>
+            </div>
+            <div class="pipe-step" id="chk-fresh">
+              <strong style="font-size:0.875rem;">3. Tính mới &amp; Phân quyền (Freshness &amp; AuthZ)</strong>
+              <span class="caption" id="chk-fresh-txt">Thiếu nonce/expiry → Ký 1 lần, phát lại mãi mãi; chữ ký đúng chưa chắc người ký được phép duyệt.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hash-then-Sign & Signing Styles -->
+        <div class="figure-card" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <h3 class="subhead" style="margin:0;">Kiến trúc Hash-then-Sign &amp; Ba chế độ Ngẫu nhiên</h3>
+          <svg viewBox="0 0 460 135" style="width:100%; height:auto;" role="img" aria-label="Sơ đồ quy trình Hash-then-Sign">
+            <rect x="6" y="20" width="112" height="68" rx="4" fill="var(--surface-container)" stroke="var(--outline-secondary)"/>
+            <text x="62" y="45" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">NGỮ CẢNH + M</text>
+            <text x="62" y="64" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">Mã hóa chuẩn tắc</text>
+            <text x="62" y="79" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">X = Encode(...)</text>
+
+            <line x1="118" y1="54" x2="148" y2="54" stroke="var(--secondary)" stroke-width="2" marker-end="url(#arrow-active)"/>
+
+            <rect x="152" y="20" width="96" height="68" rx="4" fill="var(--tint-secondary)" stroke="var(--secondary)"/>
+            <text x="200" y="45" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">BĂM KHÁNG VA CHẠM</text>
+            <text x="200" y="65" text-anchor="middle" font-family="var(--font-headline)" font-size="14" font-weight="600" fill="var(--on-surface)">H(X)</text>
+            <text x="200" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">Xóa cấu trúc đại số</text>
+
+            <line x1="248" y1="54" x2="278" y2="54" stroke="var(--secondary)" stroke-width="2" marker-end="url(#arrow-active)"/>
+
+            <rect x="282" y="20" width="104" height="68" rx="4" fill="var(--surface-container)" stroke="var(--outline-secondary)"/>
+            <text x="334" y="45" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">THUẬT TOÁN KÝ</text>
+            <text x="334" y="65" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="600" fill="var(--on-surface)">Sign(sk, H(X); ρ)</text>
+            <text x="334" y="80" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">PSS / EdDSA / ML-DSA</text>
+
+            <line x1="386" y1="54" x2="412" y2="54" stroke="var(--secondary)" stroke-width="2" marker-end="url(#arrow-active)"/>
+
+            <circle cx="432" cy="54" r="18" fill="var(--primary-container)" stroke="var(--outline)"/>
+            <text x="432" y="59" text-anchor="middle" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-primary-container)">σ</text>
+
+            <text x="230" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--error)">
+              Cảnh báo: Nếu H(M) = H(M'), chữ ký trên M sẽ hợp lệ luôn cho M' (Signature Transfer).
+            </text>
+          </svg>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Chế độ $\rho$</th>
+                  <th>Lợi ích</th>
+                  <th>Rủi ro kỹ thuật</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Ngẫu nhiên</strong> (ECDSA, PSS)</td>
+                  <td>Giảm lộ kênh kề nhờ muối/nonce tươi</td>
+                  <td>RNG yếu sẽ làm lộ $sk$ ngay lập tức</td>
+                </tr>
+                <tr>
+                  <td><strong>Tất định</strong> (EdDSA, RFC 6979)</td>
+                  <td>Không cần RNG lúc ký, kết quả lặp lại được</td>
+                  <td>Dễ lộ dấu vết thông qua tấn công chèn lỗi (fault)</td>
+                </tr>
+                <tr>
+                  <td><strong>Kết hợp (Hedged)</strong> (FIPS 204)</td>
+                  <td>Trộn khóa bí mật + thông điệp + RNG dự phòng</td>
+                  <td>An toàn ngay cả khi RNG hoặc fault gặp trục trặc</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: CLASSICAL STANDARDIZED SIGNATURES -->
+    <section id="sec-classical" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PHẦN 03</span>
+          <span class="dossier-meta">CÁC CHUẨN CỔ ĐIỂN · RSA-PSS · ECDSA · EDDSA</span>
+        </div>
+        <span class="dossier-meta">FIPS 186-5 · RFC 8017 · RFC 8032</span>
+      </div>
+
+      <h2 class="section-title">So sánh ba họ Chữ ký Cổ điển và tại sao "RSA Thô" không phải chữ ký</h2>
+      <p class="prose">
+        Nếu chỉ định nghĩa chữ ký RSA là $\sigma = m^d \bmod n$ và kiểm tra $m \equiv \sigma^e \pmod n$, hệ thống sụp đổ ngay lập tức trước hai đòn giả mạo toán học không cần khóa bí mật: (1) <strong>Giả mạo 0 truy vấn</strong>: chọn bất kỳ $\sigma^*$, tính ngược $m^* = (\sigma^*)^e \bmod n$ là cặp $(m^*, \sigma^*)$ tự hợp lệ; (2) <strong>Tính nhân</strong>: từ $(m_1, \sigma_1)$ và $(m_2, \sigma_2)$, tích $(m_1 m_2, \sigma_1 \sigma_2)$ tự động hợp lệ. Đó là lý do thực tế bắt buộc dùng bộ mã hóa ngẫu nhiên <strong>RSASSA-PSS</strong>.
+      </p>
+
+      <div class="card-grid" style="margin-bottom:var(--space-lg);">
+        <article class="figure-card">
+          <span class="index-num">01 · RSASSA-PSS</span>
+          <h3 class="subhead" style="margin-top:var(--space-sm);">Đệm xác suất với Salt &amp; MGF1</h3>
+          <p class="prose" style="font-size:0.9375rem;">
+            Băm thông điệp $mHash = H(M)$, ghép thêm muối ngẫu nhiên (<code>salt</code>) để tạo $H' = H(0^8 \| mHash \| salt)$, dùng hàm tạo mặt nạ <code>MGF1</code> che <code>DB = PS || 0x01 || salt</code> thành khối <code>EM = maskedDB || H' || 0xbc</code> trước khi lũy thừa $d \bmod n$.
+          </p>
+          <p class="caption" style="margin-bottom:0;">
+            <strong>Quy tắc kiểm tra:</strong> Phải tái dựng và kiểm tra toàn bộ cấu trúc đệm chặt chẽ; tuyệt đối không dùng lại khóa RSA giải mã cho tác vụ ký. (PKCS#1 v1.5 chỉ giữ cho tương thích cũ).
+          </p>
+        </article>
+
+        <article class="figure-card">
+          <span class="index-num">02 · ECDSA</span>
+          <h3 class="subhead" style="margin-top:var(--space-sm);">Phương trình tuyến tính nhạy cảm Nonce $k$</h3>
+          <p class="prose" style="font-size:0.9375rem;">
+            Chọn nonce $k \in [1, n-1]$, tính $R = kG = (x_R, y_R)$, $r = x_R \bmod n$, và $s = k^{-1}(z + rd) \bmod n$. Chữ ký là cặp $(r, s)$.
+          </p>
+          <p class="caption" style="margin-bottom:0;">
+            <strong>Điểm yếu chí mạng:</strong> Bất kỳ sự lặp lại, thiên lệch bit (bias) hay rò rỉ thời gian của $k$ đều giúp kẻ tấn công lập hệ phương trình khôi phục $d$ mà không cần giải ECDLP. Cặp $(r, n-s)$ cũng hợp lệ (tính khả biến).
+          </p>
+        </article>
+
+        <article class="figure-card">
+          <span class="index-num">03 · EdDSA (Ed25519)</span>
+          <h3 class="subhead" style="margin-top:var(--space-sm);">Schnorr tất định trên đường cong Edwards</h3>
+          <p class="prose" style="font-size:0.9375rem;">
+            Từ seed bí mật rút ra scalar $a$ và <code>prefix</code>; $A = aB$. Nonce được tạo tất định $r = H(\text{prefix} \| M) \bmod L$, thử thách $h = H(R \| A \| M) \bmod L$ ràng buộc trực tiếp khóa công khai $A$ vào chữ ký, đáp ứng $S = (r + ha) \bmod L$.
+          </p>
+          <p class="caption" style="margin-bottom:0;">
+            <strong>Ưu thế vận hành:</strong> Không cần RNG mỗi lần ký; công thức đầy đủ dễ viết mã constant-time; gọn nhẹ (32 B khóa công khai, 64 B chữ ký). Lưu ý không trộn lẫn <code>Ed25519</code>, <code>Ed25519ctx</code>, <code>Ed25519ph</code>.
+          </p>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thuật toán</th>
+              <th>Cơ sở độ khó</th>
+              <th>Ngẫu nhiên mỗi lần ký</th>
+              <th>Rủi ro triển khai chính</th>
+              <th>Kích thước ($pk$ / $\sigma$)</th>
+              <th>Trước lượng tử (Shor)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RSA-PSS</strong></td>
+              <td>Phân tích thừa số nguyên</td>
+              <td>Salt ngẫu nhiên</td>
+              <td>Lỗi parser đệm, tấn công lỗi RSA-CRT, kênh kề</td>
+              <td class="num-col">256–512 B / 256–512 B</td>
+              <td><span class="tag tag-error">Bị phá vỡ</span></td>
+            </tr>
+            <tr>
+              <td><strong>ECDSA (P-256)</strong></td>
+              <td>Logarit rời rạc Elliptic (ECDLP)</td>
+              <td>Nonce $k$ tối quan trọng (hoặc RFC 6979)</td>
+              <td>Tái sử dụng/lệch $k$, tính khả biến $(r, n-s)$, thiếu kiểm tra điểm</td>
+              <td class="num-col">64 B / 64 B</td>
+              <td><span class="tag tag-error">Bị phá vỡ</span></td>
+            </tr>
+            <tr>
+              <td><strong>EdDSA (Ed25519)</strong></td>
+              <td>Logarit rời rạc Elliptic (ECDLP)</td>
+              <td>Tạo tất định từ <code>prefix</code> &amp; $M$</td>
+              <td>Sai khác mã hóa điểm/nhóm con, nhầm biến thể API</td>
+              <td class="num-col">32 B / 64 B</td>
+              <td><span class="tag tag-error">Bị phá vỡ</span></td>
+            </tr>
+            <tr>
+              <td><strong>DSA</strong></td>
+              <td>DLP trường hữu hạn</td>
+              <td>Nonce $k$</td>
+              <td>Lỗi thời — FIPS 186-5 ngừng phê duyệt cho chữ ký mới</td>
+              <td class="num-col">Lịch sử</td>
+              <td><span class="tag tag-error">Không khuyến nghị</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 04: 7-LAYER ATTACK SURFACE & INTERACTIVE LABS -->
+    <section id="sec-cryptanalysis" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PHẦN 04</span>
+          <span class="dossier-meta">PHÂN TÍCH MÃ 7 LỚP · PHÒNG LAB GIẢI PHẪU LỖI</span>
+        </div>
+        <span class="dossier-meta">TƯ DUY TẤN CÔNG ĐƯỜNG NGẮN NHẤT</span>
+      </div>
+
+      <h2 class="section-title">Bề mặt Tấn công 7 Lớp: Kẻ tấn công hiếm khi giải bài toán toán học khó</h2>
+      <p class="prose">
+        Một mật mã toán học vững chắc vẫn sụp đổ nếu để hở bất kỳ mắt xích nào trong 7 lớp bảo vệ. Chọn từng lớp trong tháp phân tích bên dưới để xem lỗ hổng điển hình và biện pháp vá, sau đó thử nghiệm trực tiếp cách giải phương trình lấy lại khóa bí mật khi ECDSA dùng lại nonce.
+      </p>
+
+      <!-- Interactive 7-Layer Stack -->
+      <div class="split-grid" style="margin-top:var(--space-lg);">
+        <div class="layer-list" role="tablist" aria-label="Bảy lớp bề mặt tấn công chữ ký số">
+          <button type="button" class="layer-btn" role="tab" aria-selected="true" id="ltab-1" onclick="selectAttackLayer(1)">
+            <span class="index-num">LỚP 01</span>
+            <strong>Giả định Toán học Cốt lõi</strong>
+            <span class="caption">Factoring / ECDLP / LWE</span>
+          </button>
+          <button type="button" class="layer-btn" role="tab" aria-selected="false" id="ltab-2" onclick="selectAttackLayer(2)">
+            <span class="index-num">LỚP 02</span>
+            <strong>Tham số &amp; Sinh khóa (KeyGen)</strong>
+            <span class="caption">Shared primes, đường cong yếu</span>
+          </button>
+          <button type="button" class="layer-btn" role="tab" aria-selected="false" id="ltab-3" onclick="selectAttackLayer(3)">
+            <span class="index-num">LỚP 03</span>
+            <strong>Ngẫu nhiên &amp; Nonce ($k$)</strong>
+            <span class="caption">Nonce reuse, HNP / LLL</span>
+          </button>
+          <button type="button" class="layer-btn" role="tab" aria-selected="false" id="ltab-4" onclick="selectAttackLayer(4)">
+            <span class="index-num">LỚP 04</span>
+            <strong>Mã hóa &amp; Phân tích cú pháp (Parser)</strong>
+            <span class="caption">PKCS#1 v1.5, bỏ qua kiểm biên</span>
+          </button>
+          <button type="button" class="layer-btn" role="tab" aria-selected="false" id="ltab-5" onclick="selectAttackLayer(5)">
+            <span class="index-num">LỚP 05</span>
+            <strong>Kênh kề &amp; Chèn lỗi Phần cứng</strong>
+            <span class="caption">Timing, Power/EM, CRT Fault</span>
+          </button>
+          <button type="button" class="layer-btn" role="tab" aria-selected="false" id="ltab-6" onclick="selectAttackLayer(6)">
+            <span class="index-num">LỚP 06</span>
+            <strong>Quản lý Khóa &amp; Lưu trữ (Custody)</strong>
+            <span class="caption">CI/CD env, Dump flash MAC</span>
+          </button>
+          <button type="button" class="layer-btn" role="tab" aria-selected="false" id="ltab-7" onclick="selectAttackLayer(7)">
+            <span class="index-num">LỚP 07</span>
+            <strong>Ngữ nghĩa Giao thức &amp; Tin cậy PKI</strong>
+            <span class="caption">Replay, Rollback, Alg Confusion</span>
+          </button>
+        </div>
+
+        <div class="figure-card" id="layer-detail-card" aria-live="polite">
+          <span class="tag" id="layer-tag">LỚP 01 · TOÁN HỌC</span>
+          <h3 class="subhead" id="layer-title" style="margin-top:var(--space-sm);">Giả định Toán học Cốt lõi</h3>
+          <p class="prose" id="layer-mechanism" style="font-size:0.9375rem;">
+            Tấn công trực diện vào độ khó bài toán nền tảng (như thuật toán sàng trường số cho RSA, Pollard's Rho độ phức tạp $O(\sqrt{n})$ cho ECDLP, hoặc thuật toán Shor trên máy tính lượng tử CRQC).
+          </p>
+          <div class="aside-box" style="margin-bottom:var(--space-md);">
+            <span class="control-label">Ví dụ thực tế</span>
+            <p class="prose" id="layer-example" style="font-size:0.9375rem; margin-top:var(--space-xs);">
+              Chọn đường cong <code>secp128r2</code> (128 bit) khiến mức an toàn trước Pollard's Rho chỉ còn ~64 bit, không đạt chuẩn 128 bit của NIST.
+            </p>
+          </div>
+          <p class="prose" id="layer-mitigation" style="font-size:0.9375rem; margin-bottom:0;">
+            <strong>Phòng thủ:</strong> Chọn mức tham số tối thiểu 128 bit cổ điển (RSA ≥ 2048–3072 bit, P-256/Ed25519) và lên lộ trình di trú PQC (ML-DSA / SLH-DSA) cho các khóa xác minh dài hạn.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive ECDSA Nonce Reuse Lab -->
+      <div class="figure-card" style="margin-top:var(--space-xl);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <div>
+            <span class="tag tag-error">PHÒNG LAB TƯƠNG TÁC · SONY PS3 (2010) &amp; ANDROID BITCOIN (2013)</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 0;">Giải phẫu Tấn công Tái sử dụng Nonce ECDSA (và Bẫy Chuẩn hóa Low-$s$)</h3>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="runNonceLab()">Tính lại từng bước</button>
+        </div>
+        <p class="prose">
+          Khi hai chữ ký dưới cùng một khóa riêng $d$ dùng chung một nonce $k$, giá trị $r = x([k]G) \bmod n$ sẽ trùng nhau. Thử nghiệm trên một nhóm bậc nguyên tố nhỏ ($n = 97$, khóa bí mật thật $d = 42$, $r = 31$ từ $k = 19$) để thấy kẻ tấn công giải hệ 2 phương trình tuyến tính ra ngay $d$ mà không cần đụng tới ECDLP.
+        </p>
+
+        <div class="control-row" style="margin-bottom:var(--space-md);">
+          <div class="control-group" style="flex:0 1 150px;">
+            <label class="control-label" for="lab-z1">Băm $z_1$ (0–96)</label>
+            <input type="number" id="lab-z1" min="1" max="96" value="15" oninput="runNonceLab()">
+          </div>
+          <div class="control-group" style="flex:0 1 150px;">
+            <label class="control-label" for="lab-z2">Băm $z_2$ (khác $z_1$)</label>
+            <input type="number" id="lab-z2" min="1" max="96" value="64" oninput="runNonceLab()">
+          </div>
+          <div class="control-group" style="flex:1 1 240px;">
+            <label class="control-label" for="lab-lows">Chuẩn hóa Low-s trên chữ ký 2</label>
+            <select id="lab-lows" onchange="runNonceLab()">
+              <option value="none">Không chuẩn hóa (dùng nguyên s2)</option>
+              <option value="flip">Bị chuẩn hóa (s2 bị lật thành n - s2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pipeline-row" id="nonce-lab-output" aria-live="polite">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Interactive 7-Case Diagnostic Quiz -->
+      <div style="margin-top:var(--space-xl);">
+        <h3 class="subhead">Thực hành Chẩn đoán: Xác định lớp bị phá vỡ &amp; Biện pháp vá tối thiểu</h3>
+        <p class="caption" style="margin-top:0;">7 tình huống phân tích mã thực tế từ tài liệu Tuần 11. Chọn lớp bị vi phạm để kiểm tra chẩn đoán của bạn.</p>
+        <div class="card-grid" id="diag-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: POST-QUANTUM SIGNATURES -->
+    <section id="sec-pqc" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PHẦN 05</span>
+          <span class="dossier-meta">CHỮ KÝ HẬU LƯỢNG TỬ (PQC) · NIST FIPS 204 &amp; 205</span>
+        </div>
+        <span class="dossier-meta">CHIẾN LƯỢC CHUYỂN DỊCH</span>
+      </div>
+
+      <h2 class="section-title">Di trú Hậu lượng tử: Chữ ký số đối mặt mối đe dọa nào và Cái giá của Kích thước?</h2>
+      <p class="prose">
+        Khác với mã hóa đối mặt nguy cơ "Thu thập hôm nay, giải mã sau" (Harvest now, decrypt later), chữ ký số chỉ có thể bị giả mạo tại thời điểm bên xác minh vẫn còn chấp nhận khóa công khai cũ. Do đó, rủi ro cấp bách nhất tập trung vào <strong>các khóa xác minh dài hạn</strong> (khóa gốc firmware ghi cứng trong ROM thiết bị, Root CA, tài liệu lưu trữ 10–20 năm) vì việc thay thế khóa gốc trên hàng triệu thiết bị là cực kỳ tốn kém.
+      </p>
+
+      <div class="split-grid" style="margin-top:var(--space-lg);">
+        <!-- Size Comparison Chart (Log Scale) -->
+        <div class="figure-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <h3 class="subhead" style="margin:0;">So sánh Kích thước Khóa công khai &amp; Chữ ký (Byte)</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="pqc-mode-log" aria-pressed="true" onclick="setPqcChartScale('logarithmic')">Thang Log</button>
+              <button type="button" class="btn btn-secondary" id="pqc-mode-lin" aria-pressed="false" onclick="setPqcChartScale('linear')">Thang Tuyến tính</button>
+            </div>
+          </div>
+          <p class="caption" style="margin-top:0;">
+            So sánh từ Ed25519 (64 B) đến ML-DSA-44 (2.420 B, lớn hơn ~38×) và SLH-DSA-256f (49.856 B, lớn hơn ~779×).
+          </p>
+          <div class="chart-box" style="min-height:360px;">
+            <canvas id="pqcSizeChart" aria-label="Biểu đồ so sánh kích thước khóa công khai và chữ ký cổ điển so với hậu lượng tử"></canvas>
+          </div>
+        </div>
+
+        <!-- ML-DSA vs SLH-DSA + FN-DSA -->
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="figure-card">
+            <span class="tag tag-positive">FIPS 204 (2024) · CRYSTALS-DILITHIUM</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">ML-DSA: Mạng Mô-đun + Fiat–Shamir với Từ chối</h3>
+            <p class="prose" style="font-size:0.9375rem;">
+              Hoạt động trên vành đa thức $R_q = \mathbb{Z}_q[X]/(X^{256}+1)$ với $\mathbf{t} = \mathbf{A}\mathbf{s}_1 + \mathbf{s}_2$. Khi ký, nếu vector phản hồi $\mathbf{z} = \mathbf{y} + c\mathbf{s}_1$ hoặc bit thấp vượt ngưỡng thì phải <strong>từ chối và làm lại (abort &amp; restart)</strong> để tránh làm rò rỉ bí mật $\mathbf{s}_1$. Chế độ mặc định là <em>hedged signing</em>.
+            </p>
+            <p class="caption" style="margin-bottom:0;">
+              <strong>Bề mặt lỗi mới:</strong> Rò rỉ kênh kề qua số lần lặp từ chối, tấn công chèn lỗi bỏ qua bước kiểm tra ngưỡng, số học NTT không constant-time.
+            </p>
+          </div>
+
+          <div class="figure-card">
+            <span class="tag tag-secondary">FIPS 205 (2024) · SPHINCS+</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">SLH-DSA: Chỉ dựa trên Hàm băm, Không trạng thái</h3>
+            <p class="prose" style="font-size:0.9375rem;">
+              Khóa công khai chỉ là gốc Merkle 32–64 B, nhưng mỗi chữ ký (8–50 KB) mang theo toàn bộ chuỗi chứng minh gồm: chữ ký FORS, các chữ ký một lần WOTS+ và đường xác thực siêu cây XMSS nhiều tầng. Biến thể <code>s</code> ưu tiên chữ ký nhỏ (ký chậm); <code>f</code> ưu tiên ký nhanh (chữ ký lớn).
+            </p>
+            <p class="caption" style="margin-bottom:0;">
+              <strong>Vai trò chiến lược:</strong> Phương án dự phòng bảo thủ nếu giả định mạng tinh thể (lattice) gặp đột phá; hợp cho Root CA, Firmware Root, Lưu trữ dài hạn. <em>Lưu ý:</em> LMS/XMSS (SP 800-208) có trạng thái nên sẽ sụp đổ nếu khôi phục snapshot VM; FN-DSA/Falcon (FIPS 206) đang hoàn thiện.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual & Composite Migration Flow -->
+      <div class="figure-card" style="margin-top:var(--space-lg);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <h3 class="subhead" style="margin:0;">Cơ chế Chữ ký Kép (Dual) &amp; Tổ hợp (Composite): Chống tấn công Hạ cấp</h3>
+          <button type="button" class="btn btn-secondary" id="btn-strip-pq" onclick="toggleStripAttack()">Mô phỏng kẻ tấn công xóa σ_PQ</button>
+        </div>
+        <p class="prose">
+          Trong giai đoạn chuyển tiếp, đối tượng chuẩn tắc $X$ mang đồng thời chữ ký cổ điển $\sigma_C$ (ECDSA/EdDSA) và hậu lượng tử $\sigma_{PQ}$ (ML-DSA), hoặc đóng gói thành một chữ ký tổ hợp (Composite ML-DSA). Chính sách phía xác minh phải gắn chặt định danh thuật toán và <strong>bắt buộc cả hai cùng hợp lệ (AND)</strong>.
+        </p>
+
+        <div class="pipeline-row" id="dual-sig-flow" aria-live="polite">
+          <div class="pipe-step is-pass" id="dual-step-1">
+            <span class="control-label">Đối tượng đầu vào</span>
+            <strong>X + alg-ids + version</strong>
+            <span class="caption">Chữ ký kép $\sigma_C$ và $\sigma_{PQ}$</span>
+          </div>
+          <div class="pipe-step is-pass" id="dual-step-2">
+            <span class="control-label">Verify_C (Cổ điển)</span>
+            <strong>Ed25519 / ECDSA → Hợp lệ</strong>
+            <span class="caption">Chống lỗi triển khai mới của PQC</span>
+          </div>
+          <div class="pipe-step is-pass" id="dual-step-3">
+            <span class="control-label">Verify_PQ (Hậu lượng tử)</span>
+            <strong id="dual-pq-status">ML-DSA-65 → Hợp lệ</strong>
+            <span class="caption" id="dual-pq-desc">Chống máy tính lượng tử (Shor)</span>
+          </div>
+          <div class="pipe-step is-pass" id="dual-step-4">
+            <span class="control-label">Cổng Chính sách (AND)</span>
+            <strong id="dual-final-status">CHẤP NHẬN</strong>
+            <span class="caption" id="dual-final-desc">Cả hai đều đạt; tuyệt đối không fallback.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: REAL-WORLD APPLICATIONS & PKI / TLS BRIDGE -->
+    <section id="sec-apps-pki" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PHẦN 06</span>
+          <span class="dossier-meta">6 MẪU ỨNG DỤNG THỰC TẾ · CẦU NỐI SANG TUẦN 12–13 (PKI &amp; TLS)</span>
+        </div>
+        <span class="dossier-meta">TỪ CHỮ KÝ ĐÚNG ĐẾN KHÓA ĐÁNG TIN</span>
+      </div>
+
+      <h2 class="section-title">Sáu mẫu Ứng dụng Thực chiến &amp; Câu hỏi mở sang Hạ tầng PKI</h2>
+      <p class="prose">
+        Áp dụng chữ ký số vào phần mềm đòi hỏi kết hợp chính xác giữa mật mã, logic nghiệp vụ và giới hạn phần cứng. Dưới đây là 6 mẫu triển khai chuẩn cùng chuỗi phòng thủ khép kín (fail-closed) cho cập nhật firmware.
+      </p>
+
+      <!-- 6 Application Patterns Grid -->
+      <div class="card-grid" style="margin-bottom:var(--space-xl);">
+        <article class="figure-card-tight">
+          <span class="index-num">01 · FIRMWARE OTA</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs); font-size:1.05rem;">Cập nhật Đóng an toàn (Fail-Closed)</h3>
+          <p class="caption" style="margin-bottom:0; color:var(--on-surface);">
+            Thứ tự bắt buộc trên thiết bị: Xác minh $\sigma$ bằng $pk_{\text{ROM}}$ → Khớp <code>vendor/product/hw-rev</code> → Kiểm tra bộ đếm chống cài lại bản cũ ($\text{counter}_X \ge \text{counter}_{\text{dev}}$) → Khớp $H(\text{image})$ → Cài đặt &amp; tăng bộ đếm.
+          </p>
+        </article>
+        <article class="figure-card-tight">
+          <span class="index-num">02 · GIAO DỊCH TÀI CHÍNH</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs); font-size:1.05rem;">Phê duyệt Nghiệp vụ &amp; Kiểm toán</h3>
+          <p class="caption" style="margin-bottom:0; color:var(--on-surface);">
+            Ký đầy đủ <code>tenant, account, payee, amount, currency, invoice-id, nonce, expiry</code>. Lưu lại đúng dãy byte gốc để sổ cái, hệ thống rủi ro và kiểm toán viên (1-nhiều) kiểm chứng độc lập.
+          </p>
+        </article>
+        <article class="figure-card-tight">
+          <span class="index-num">03 · JWS / API TOKENS</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs); font-size:1.05rem;">Phân biệt HS256 và ES256/EdDSA</h3>
+          <p class="caption" style="margin-bottom:0; color:var(--on-surface);">
+            Với HS256 (MAC), mọi resource server đều đúc được token giả. Tránh lỗ hổng <strong>Algorithm Confusion</strong>: không tin vào trường <code>alg</code> từ header gửi lên (như <code>"none"</code> hoặc ép verify HS256 bằng byte của khóa công khai <code>pk</code>). Xác minh trên byte thô nhận được, không tuần tự hóa lại JSON.
+          </p>
+        </article>
+        <article class="figure-card-tight">
+          <span class="index-num">04 · HTTP MESSAGE SIGS</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs); font-size:1.05rem;">Ủy quyền Yêu cầu API</h3>
+          <p class="caption" style="margin-bottom:0; color:var(--on-surface);">
+            Chữ ký phải bao phủ <code>@method</code>, <code>@authority</code>, <code>@path</code>, <code>content-digest</code>, <code>created</code>, <code>nonce</code>. Ngăn chặn chữ ký của <code>GET /balance</code> bị lạm dụng cho <code>POST /transfer</code>.
+          </p>
+        </article>
+        <article class="figure-card-tight">
+          <span class="index-num">05 · TÀI LIỆU DÀI HẠN</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs); font-size:1.05rem;">Lưu trữ &amp; Dấu thời gian (TSA)</h3>
+          <p class="caption" style="margin-bottom:0; color:var(--on-surface);">
+            Hợp đồng, hồ sơ, bằng cấp cần hiệu lực hàng chục năm ngay cả khi chứng thư hết hạn. Cần dùng dấu thời gian tin cậy (TSA), đóng dấu lại định kỳ và ưu tiên chuyển sang PQC sớm.
+          </p>
+        </article>
+        <article class="figure-card-tight">
+          <span class="index-num">06 · LỆNH IOT / OT</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs); font-size:1.05rem;">An toàn Điều khiển Vật lý</h3>
+          <p class="caption" style="margin-bottom:0; color:var(--on-surface);">
+            Chữ ký chứng minh nguồn gốc lệnh, nhưng <strong>không chứng minh lệnh đó an toàn cho trạng thái vật lý hiện tại</strong>. Phải kiểm tra thêm số thứ tự đơn điệu và chính sách an toàn cục bộ trước khi thực thi.
+          </p>
+        </article>
+      </div>
+
+      <!-- Bridge to Week 12-13: PKI & TLS Certificate Validation -->
+      <div class="figure-card" style="border-top:3px solid var(--secondary);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <div>
+            <span class="tag tag-secondary">CẦU NỐI TUẦN 11 → TUẦN 12–13 · X.509 PKI &amp; TLS 1.3</span>
+            <h3 class="subhead" style="margin:var(--space-xs) 0 0;">Chữ ký hợp lệ — nhưng làm sao biết khóa công khai $pk$ thuộc về ai?</h3>
+          </div>
+        </div>
+        <p class="prose">
+          Toán học Tuần 11 coi $pk$ là đầu vào có sẵn. Thực tế trên Internet, trình duyệt phải trả lời 5 câu hỏi trước khi tin một chữ ký: <em>$pk$ từ đâu tới? Đại diện cho tên miền/dịch vụ nào? Còn hạn không? Đã bị thu hồi chưa? Và Neo tin cậy (Root CA) nào bảo chứng?</em> Hệ thống <strong>PKI (X.509 v3)</strong> giải quyết điều này bằng Chuỗi tin cậy phân tầng (Root CA ngoại tuyến → Intermediate CA → Leaf Cert) kết hợp bản ghi DNS <strong>CAA</strong> và tự động hóa gia hạn <strong>ACME</strong>.
+        </p>
+
+        <!-- Interactive X.509 & TLS 9-Step Validator Simulator -->
+        <div class="split-grid" style="margin-top:var(--space-md);">
+          <div>
+            <p class="control-label" style="margin-bottom:var(--space-xs);">Sơ đồ Chuỗi Tin cậy &amp; Mô phỏng Lỗi Xác thực TLS (OpenSSL)</p>
+            <div class="control-group" style="margin-bottom:var(--space-md);">
+              <label class="control-label" for="tls-fault-select">Tiêm lỗi cấu hình chứng thư để quan sát mã lỗi OpenSSL</label>
+              <select id="tls-fault-select" onchange="updateTlsValidator()">
+                <option value="ok">Chuỗi hợp lệ hoàn chỉnh (Leaf + Intermediate → Root Trust Store)</option>
+                <option value="err20">Thiếu chứng thư Trung gian (Server chỉ gửi Leaf Cert)</option>
+                <option value="err10">Chứng thư hết hạn (Gia hạn ACME thất bại)</option>
+                <option value="err62">Sai tên miền (Host không khớp dNSName trong SAN)</option>
+                <option value="err18">Chứng thư tự ký (Self-signed Leaf không nằm trong Trust Store)</option>
+                <option value="err26">Sai mục đích EKU (Thiếu extendedKeyUsage = serverAuth)</option>
+              </select>
+            </div>
+
+            <svg viewBox="0 0 540 165" style="width:100%; height:auto; background:var(--background); border:1px solid var(--outline-variant); border-radius:var(--rounded);" role="img" aria-label="Chuỗi chứng thư Root CA, Intermediate CA và Leaf Certificate">
+              <!-- Root CA -->
+              <rect id="cert-root-box" x="14" y="28" width="144" height="106" rx="5" fill="var(--surface-container)" stroke="var(--outline)"/>
+              <text x="86" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">TRUST STORE</text>
+              <text x="86" y="70" text-anchor="middle" font-family="var(--font-headline)" font-size="14" font-weight="600" fill="var(--on-surface)">Root CA</text>
+              <text x="86" y="90" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Tự ký · Khóa ngoại tuyến</text>
+              <text x="86" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--positive)">CA:TRUE · Neo tin cậy</text>
+
+              <line id="cert-link-1" x1="158" y1="81" x2="194" y2="81" stroke="var(--positive)" stroke-width="2" marker-end="url(#arrow-active)"/>
+
+              <!-- Intermediate CA -->
+              <rect id="cert-ica-box" x="198" y="28" width="144" height="106" rx="5" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="1.5"/>
+              <text x="270" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">KÝ CẤP PHÁT</text>
+              <text x="270" y="70" text-anchor="middle" font-family="var(--font-headline)" font-size="14" font-weight="600" fill="var(--on-surface)">Intermediate CA</text>
+              <text x="270" y="90" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Cô lập rủi ro nếu bị lộ</text>
+              <text x="270" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--secondary)">CA:TRUE · CRL / OCSP</text>
+
+              <line id="cert-link-2" x1="342" y1="81" x2="378" y2="81" stroke="var(--positive)" stroke-width="2" marker-end="url(#arrow-active)"/>
+
+              <!-- Leaf Cert -->
+              <rect id="cert-leaf-box" x="382" y="28" width="144" height="106" rx="5" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="1.5"/>
+              <text x="454" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--secondary)">END-ENTITY</text>
+              <text x="454" y="70" text-anchor="middle" font-family="var(--font-headline)" font-size="14" font-weight="600" fill="var(--on-surface)">shop.example.vn</text>
+              <text x="454" y="90" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">SAN + serverAuth EKU</text>
+              <text x="454" y="114" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--secondary)">CertificateVerify(sk)</text>
+            </svg>
+          </div>
+
+          <div class="aside-box" id="tls-result-panel" aria-live="polite" style="border-radius:var(--rounded-lg);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+              <span class="tag tag-positive" id="tls-code-badge">VERIFY CODE: 0 (OK)</span>
+              <span class="mono" id="tls-step-label">9/9 BƯỚC ĐẠT</span>
+            </div>
+            <h4 class="subhead" id="tls-result-title" style="font-size:1.05rem;">Kênh TLS 1.3 được xác thực và thiết lập an toàn</h4>
+            <p class="prose" id="tls-result-desc" style="font-size:0.9375rem;">
+              Client hoàn tất 9 bước: dựng đường dẫn tới Trust Store → xác minh chữ ký từng mắt xích → kiểm tra hạn dùng → kiểm tra CA:TRUE &amp; EKU serverAuth → đối chiếu SAN (bỏ qua CN) → kiểm tra thu hồi CRL/CT → xác minh CertificateVerify bằng khóa lá trên bản ghi bắt tay.
+            </p>
+            <p class="caption" id="tls-result-fix" style="margin-bottom:0;">
+              <strong>Thực hành bảo mật:</strong> Bật HSTS chống SSL stripping, khai báo DNS CAA giới hạn CA được phép cấp phát, và tự động hóa gia hạn bằng ACME (Certbot).
+            </p>
+          </div>
+        </div>
+
+        <!-- Comparison: Week 12 Public Web vs Week 13 Private Domain (mTLS & PQC) -->
+        <div class="table-wrap" style="margin-top:var(--space-lg);">
+          <table>
+            <thead>
+              <tr>
+                <th>Chiều so sánh Triển khai</th>
+                <th>Web Công khai (Tuần 12 · HTTPS)</th>
+                <th>Miền Tin cậy Nội bộ (Tuần 13 · mTLS)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bên được xác thực</strong></td>
+                <td>Chỉ xác thực máy chủ (Server-only)</td>
+                <td>Xác thực hai chiều (mTLS mọi chặng dịch vụ)</td>
+              </tr>
+              <tr>
+                <td><strong>Định danh trong SAN</strong></td>
+                <td>Tên miền DNS (<code>dNSName</code>)</td>
+                <td>URI dịch vụ (ví dụ <code>spiffe://...</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>CA &amp; Neo tin cậy</strong></td>
+                <td>CA công khai qua ACME · Trust Store của OS/Trình duyệt</td>
+                <td>Root CA &amp; Issuing CA riêng · Ghim (pin) 1 Root nội bộ</td>
+              </tr>
+              <tr>
+                <td><strong>Thuật toán &amp; Chuyển dịch PQC</strong></td>
+                <td>Trao đổi khóa lai <code>X25519MLKEM768</code> (chống thu thập giải mã sau) + Chứng thư <code>ECDSA P-256</code> (do trình duyệt chưa nhận ML-DSA công khai)</td>
+                <td>Có thể chuyển thẳng sang PQC thuần: <code>MLKEM768</code> + Chứng thư <code>ML-DSA-65</code> (Ed25519) trong phạm vi nội bộ</td>
+              </tr>
+              <tr>
+                <td><strong>Sau khi bắt tay TLS</strong></td>
+                <td>Không có thêm kiểm tra danh tính tầng TLS</td>
+                <td>Đối chiếu token chủ thể + chính sách phân quyền từng request</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Collapsible Summary Checklist & Sources -->
+      <details class="inline-detail" style="margin-top:var(--space-lg);">
+        <summary>Bảng Tóm tắt 6 Điểm Neo Cốt lõi &amp; Nguồn tài liệu tham chiếu</summary>
+        <ol style="margin:0 0 var(--space-md); padding-left:1.25rem; font-size:0.9375rem;">
+          <li><strong>Tách quyền ký &amp; xác minh:</strong> MAC dùng chung $K$ thất bại ở mô hình 1-nhiều; chữ ký số cô lập $sk$ trong HSM và phân phát $pk$.</li>
+          <li><strong>An toàn giao thức:</strong> Đạt EUF-CMA/SUF-CMA thôi chưa đủ — phải chuẩn hóa ngữ nghĩa thông điệp, gắn ngữ cảnh, chống phát lại, phân quyền và quản lý khóa chặt chẽ.</li>
+          <li><strong>Cơ chế lỗi cổ điển:</strong> RSA-PSS khắc phục tính nhân của RSA thô; ECDSA rất mong manh trước tái sử dụng/rò rỉ nonce $k$; Ed25519 giải quyết bằng nonce tất định.</li>
+          <li><strong>Tư duy phân tích mã 7 lớp:</strong> Lỗ hổng thường nằm ở RNG, parser, kênh kề, chèn lỗi CRT hoặc tin vào trường <code>alg</code> của kẻ tấn công hơn là giải toán học.</li>
+          <li><strong>Hậu lượng tử (PQC):</strong> Chuẩn chính thức là ML-DSA (FIPS 204) và SLH-DSA (FIPS 205); ưu tiên di trú khóa gốc dài hạn trước và luôn dùng chính sách <code>AND</code> chống hạ cấp.</li>
+          <li><strong>Cầu nối PKI/TLS:</strong> Chữ ký chỉ gắn với $pk$, còn X.509/PKI gắn $pk$ với danh tính thực. Web công khai bảo vệ trao đổi khóa bằng lai ghép <code>X25519MLKEM768</code> ngay từ hôm nay.</li>
+        </ol>
+        <p class="caption" style="margin:0;">
+          <strong>Nguồn tổng hợp:</strong> Giáo trình NT219 – Mật mã học (Tuần 03–08 về AES/RSA/DLP/ECC, Tuần 09 về Hash/MAC/HMAC, Tuần 11 về Chữ ký số, Ứng dụng &amp; PQC, Tuần 13 về TLS &amp; Truyền thông An toàn, và tài liệu Ôn tập cuối kỳ X.509/PKI); các chuẩn tham chiếu NIST FIPS 186-5, FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), SP 800-208, RFC 8017, RFC 6979, RFC 8032, RFC 9325.
+        </p>
+      </details>
+    </section>
+
+  </main>
+
+  <script>
+    // Helper to read CSS custom properties without hardcoding hex colors in JS
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // 1. INTERACTIVE KNOWLEDGE MAP (SECTION 00)
+    // =========================================================================
+    const KNOWLEDGE_NODES = {
+      n1: {
+        badge: `NÚT 01 · NỀN TẢNG`,
+        week: `TUẦN 09 → TUẦN 11`,
+        title: `Từ MAC sang Chữ ký số: Tách quyền Ký & Xác minh`,
+        summary: `Trong mô hình MAC/HMAC, mọi bên xác minh đều phải nắm giữ chung bí mật K, dẫn đến khả năng giả mạo chéo và rủi ro sụp đổ dây chuyền khi triển khai 1-nhiều. Chữ ký số cô lập khóa bí mật sk tại một điểm duy nhất (như HSM) và phân phát khóa công khai pk cho hàng triệu thiết bị.`,
+        children: [
+          `Nghịch lý MAC 1-nhiều: quyền xác minh = quyền tạo thẻ giả mạo`,
+          `Mô hình phơi nhiễm Pr[lộ] = 1 - (1 - p)^N tiến tới 100% khi N lớn`,
+          `Tác động: chuyển bài toán từ "giữ bí mật K" sang "xác thực nguồn gốc pk" (PKI)`
+        ],
+        impact: `Tác động tiếp theo: Đặt nền cho mô hình EUF-CMA và cầu nối X.509.`,
+        href: `#sec-mac-sig`,
+        btnText: `Đi tới Phần 01`,
+        connectedEdges: [`edge-n1-n2`]
+      },
+      n2: {
+        badge: `NÚT 02 · KỸ THUẬT KÝ`,
+        week: `TUẦN 11 · MỤC 2`,
+        title: `Mô hình EUF-CMA & Ký "Ý nghĩa" Chuẩn tắc`,
+        summary: `Chữ ký không phải "mã hóa bằng khóa riêng". Hệ thống cần đạt tính không thể giả mạo EUF-CMA (hoặc SUF-CMA chống khả biến), băm trước khi ký (Hash-then-Sign) để triệt tiêu cấu trúc đại số, và mã hóa chuẩn tắc đầy đủ ngữ cảnh nghiệp vụ.`,
+        children: [
+          `Gắn Context Binding (app-id, role) chống tái sử dụng liên giao thức`,
+          `Gắn Freshness (nonce, counter, expiry) chống phát lại & quay lui`,
+          `Phân tách rõ Xác thực chữ ký (AuthN) và Quyền phê duyệt (AuthZ)`
+        ],
+        impact: `Tác động tiếp theo: Quyết định trực tiếp tính an toàn của 6 mẫu ứng dụng thực tế.`,
+        href: `#sec-engineering`,
+        btnText: `Đi tới Phần 02`,
+        connectedEdges: [`edge-n1-n2`, `edge-n2-n3`, `edge-n2-n6`]
+      },
+      n3: {
+        badge: `NÚT 03 · CHUẨN CỔ ĐIỂN`,
+        week: `TUẦN 06–08 & 11`,
+        title: `RSA-PSS, ECDSA và EdDSA (FIPS 186-5)`,
+        summary: `Ba họ chữ ký phổ biến hiện nay dựa trên bài toán phân tích thừa số nguyên (RSA) và logarit rời rạc đường cong Elliptic (ECDSA, Ed25519). Cả ba đều giải quyết nhược điểm của "RSA thô", nhưng lại đối mặt với các chế độ lỗi triển khai rất khác nhau và đều bị thuật toán Shor phá vỡ trong tương lai lượng tử.`,
+        children: [
+          `RSA-PSS: dùng muối ngẫu nhiên + MGF1, khắc phục tính nhân của RSA thô`,
+          `ECDSA: cực kỳ nhạy cảm với chất lượng nonce k (hoặc dùng RFC 6979)`,
+          `Ed25519: nonce tất định, công thức đầy đủ, 32 B pk / 64 B chữ ký`
+        ],
+        impact: `Tác động tiếp theo: Dẫn tới các lỗ hổng tầng triển khai (Lớp 3–5) và yêu cầu di trú PQC.`,
+        href: `#sec-classical`,
+        btnText: `Đi tới Phần 03`,
+        connectedEdges: [`edge-n2-n3`, `edge-n3-n4`, `edge-n3-n5`]
+      },
+      n4: {
+        badge: `NÚT 04 · PHÂN TÍCH MÃ`,
+        week: `TUẦN 11 · MỤC 4`,
+        title: `Bề mặt Tấn công 7 Lớp & Đường ngắn nhất`,
+        summary: `Kẻ tấn công hiếm khi tốn công giải bài toán toán học khó ở Lớp 1. Họ tấn công vào tham số yếu, tái sử dụng hoặc rò rỉ vài bit nonce k (HNP/LLL), bộ phân tích cú pháp lỏng lẻo (Bleichenbacher), lỗi phần cứng CRT, rò rỉ khóa CI/CD hoặc lừa chọn thuật toán.`,
+        children: [
+          `Lặp nonce k trong ECDSA: giải 2 phương trình bậc nhất thu ngay khóa riêng d`,
+          `1 lỗi RSA-CRT: gcd(σ_fault^e - m, n) = p làm sụp đổ mô-đun RSA`,
+          `Algorithm Confusion trên JWS: ép verifier dùng khóa công khai làm HMAC secret`
+        ],
+        impact: `Tác động tiếp theo: Bắt buộc kiểm tra nghiêm ngặt ở tầng ứng dụng & bộ xác thực TLS.`,
+        href: `#sec-cryptanalysis`,
+        btnText: `Đi tới Phần 04`,
+        connectedEdges: [`edge-n3-n4`, `edge-n4-n6`]
+      },
+      n5: {
+        badge: `NÚT 05 · HẬU LƯỢNG TỬ`,
+        week: `NIST FIPS 204 & 205`,
+        title: `ML-DSA, SLH-DSA & Chiến lược Chữ ký Kép`,
+        summary: `Chuẩn hậu lượng tử thay thế bài toán phân tích số và ECDLP bằng mạng tinh thể (ML-DSA) và cây hàm băm không trạng thái (SLH-DSA). Thách thức lớn nhất không chỉ là kênh kề mới (rò rỉ rejection sampling, NTT) mà là kích thước chữ ký phình to gấp 38× đến 779×.`,
+        children: [
+          `Ưu tiên di trú trước cho khóa xác minh dài hạn (Firmware ROM, Root CA)`,
+          `ML-DSA (1.3–4.6 KB): đa dụng; SLH-DSA (8–50 KB): dự phòng dựa trên băm`,
+          `Chính sách chữ ký kép bắt buộc Verify_C AND Verify_PQ, cấm hạ cấp`
+        ],
+        impact: `Tác động tiếp theo: Đặt yêu cầu Algorithm Agility cho X.509 PKI & khung truyền IoT.`,
+        href: `#sec-pqc`,
+        btnText: `Đi tới Phần 05`,
+        connectedEdges: [`edge-n3-n5`, `edge-n5-n6`]
+      },
+      n6: {
+        badge: `NÚT 06 · ỨNG DỤNG & PKI`,
+        week: `TUẦN 11 → TUẦN 12–13`,
+        title: `Từ Ứng dụng Thực tế đến Chuỗi tin cậy X.509 & TLS`,
+        summary: `Chữ ký số chỉ chứng minh người ký nắm giữ khóa bí mật tương ứng với pk. Hạ tầng PKI (X.509 v3, Root CA → Intermediate CA → Leaf SAN) trả lời câu hỏi còn thiếu: "pk này có thực sự thuộc về shop.example.vn không?". Web công khai hiện kết hợp trao đổi khóa lai X25519MLKEM768 với chứng thư ECDSA.`,
+        children: [
+          `6 mẫu thực tế: Firmware fail-closed, Giao dịch, JWS, HTTP Sig, Lưu trữ TSA, IoT/OT`,
+          `9 bước xác thực TLS client & mã lỗi OpenSSL (2, 10, 18, 20, 26, 62)`,
+          `Phòng thủ vận hành: ACME gia hạn tự động, HSTS, bản ghi DNS CAA`
+        ],
+        impact: `Hoàn thiện vòng khép kín: Toán học → Triển khai → Giao thức → Hạ tầng Tin cậy.`,
+        href: `#sec-apps-pki`,
+        btnText: `Đi tới Phần 06`,
+        connectedEdges: [`edge-n2-n6`, `edge-n4-n6`, `edge-n5-n6`]
+      }
+    };
+
+    function selectKnowledgeNode(nodeId) {
+      const data = KNOWLEDGE_NODES[nodeId];
+      if (!data) return;
+
+      document.querySelectorAll('.kmap-node').forEach(function (el) {
+        el.classList.remove('is-selected');
+      });
+      const target = document.getElementById('knode-' + nodeId);
+      if (target) target.classList.add('is-selected');
+
+      document.querySelectorAll('.kmap-edge').forEach(function (edge) {
+        edge.classList.remove('is-active', 'is-risk');
+        edge.setAttribute('marker-end', 'url(#arrow-muted)');
+      });
+      data.connectedEdges.forEach(function (eid) {
+        const edge = document.getElementById(eid);
+        if (edge) {
+          edge.classList.add('is-active');
+          edge.setAttribute('marker-end', 'url(#arrow-active)');
+        }
+      });
+
+      const badge = document.getElementById('kmap-detail-badge');
+      const week = document.getElementById('kmap-detail-week');
+      const title = document.getElementById('kmap-detail-title');
+      const summary = document.getElementById('kmap-detail-summary');
+      const list = document.getElementById('kmap-detail-children');
+      const impact = document.getElementById('kmap-detail-impact');
+      const link = document.getElementById('kmap-detail-link');
+
+      if (badge) badge.textContent = data.badge;
+      if (week) week.textContent = data.week;
+      if (title) title.textContent = data.title;
+      if (summary) summary.textContent = data.summary;
+      if (impact) impact.textContent = data.impact;
+      if (link) {
+        link.setAttribute('href', data.href);
+        link.textContent = data.btnText;
+      }
+      if (list) {
+        list.innerHTML = data.children.map(function (c) {
+          return `<li>${c}</li>`;
+        }).join('');
+      }
+    }
+
+    function setMapLens(lens) {
+      ['all', 'attack', 'pqc'].forEach(function (id) {
+        const btn = document.getElementById('lens-' + id);
+        if (btn) btn.setAttribute('aria-pressed', id === lens ? 'true' : 'false');
+      });
+
+      const allNodes = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
+      const allEdges = ['edge-n1-n2', 'edge-n2-n3', 'edge-n3-n4', 'edge-n3-n5', 'edge-n4-n6', 'edge-n2-n6', 'edge-n5-n6'];
+
+      allNodes.forEach(function (nid) {
+        const el = document.getElementById('knode-' + nid);
+        if (el) el.classList.remove('is-dimmed');
+      });
+      allEdges.forEach(function (eid) {
+        const el = document.getElementById(eid);
+        if (el) {
+          el.classList.remove('is-dimmed', 'is-active', 'is-risk');
+          el.setAttribute('marker-end', 'url(#arrow-muted)');
+        }
+      });
+
+      if (lens === 'attack') {
+        ['n1', 'n5'].forEach(function (nid) {
+          const el = document.getElementById('knode-' + nid);
+          if (el) el.classList.add('is-dimmed');
+        });
+        ['edge-n1-n2', 'edge-n3-n5', 'edge-n5-n6'].forEach(function (eid) {
+          const el = document.getElementById(eid);
+          if (el) el.classList.add('is-dimmed');
+        });
+        ['edge-n3-n4', 'edge-n4-n6'].forEach(function (eid) {
+          const el = document.getElementById(eid);
+          if (el) {
+            el.classList.add('is-risk');
+            el.setAttribute('marker-end', 'url(#arrow-risk)');
+          }
+        });
+        selectKnowledgeNode('n4');
+      } else if (lens === 'pqc') {
+        ['n1', 'n4'].forEach(function (nid) {
+          const el = document.getElementById('knode-' + nid);
+          if (el) el.classList.add('is-dimmed');
+        });
+        ['edge-n1-n2', 'edge-n3-n4', 'edge-n4-n6'].forEach(function (eid) {
+          const el = document.getElementById(eid);
+          if (el) el.classList.add('is-dimmed');
+        });
+        ['edge-n3-n5', 'edge-n5-n6'].forEach(function (eid) {
+          const el = document.getElementById(eid);
+          if (el) {
+            el.classList.add('is-active');
+            el.setAttribute('marker-end', 'url(#arrow-active)');
+          }
+        });
+        selectKnowledgeNode('n5');
+      } else {
+        selectKnowledgeNode('n1');
+      }
+    }
+
+    // =========================================================================
+    // 2. MAC EXPOSURE SIMULATOR & CHART (SECTION 01)
+    // =========================================================================
+    let exposureChartInstance = null;
+
+    function formatVNNumber(num) {
+      return Math.round(num).toLocaleString('vi-VN');
+    }
+
+    function updateExposureFromSlider(expVal) {
+      const n = Math.round(Math.pow(10, parseFloat(expVal)));
+      const label = document.getElementById('mac-n-val');
+      if (label) label.textContent = formatVNNumber(n);
+      updateExposureChart();
+    }
+
+    function setExposurePreset(nVal, pVal) {
+      const slider = document.getElementById('mac-n-slider');
+      const select = document.getElementById('mac-p-select');
+      const label = document.getElementById('mac-n-val');
+      if (slider) slider.value = Math.log10(nVal).toFixed(2);
+      if (select) select.value = String(pVal);
+      if (label) label.textContent = formatVNNumber(nVal);
+      updateExposureChart();
+    }
+
+    function updateExposureChart() {
+      const slider = document.getElementById('mac-n-slider');
+      const select = document.getElementById('mac-p-select');
+      const probEl = document.getElementById('kpi-mac-prob');
+      if (!slider || !select) return;
+
+      const currentN = Math.round(Math.pow(10, parseFloat(slider.value)));
+      const p = parseFloat(select.value);
+      const currentProb = (1 - Math.pow(1 - p, currentN)) * 100;
+
+      if (probEl) {
+        probEl.textContent = currentProb >= 99.99
+          ? `99.99%+`
+          : `${currentProb.toFixed(2)}%`;
+      }
+
+      const pointsX = [10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000];
+      const labels = pointsX.map(function (x) { return x.toLocaleString('vi-VN'); });
+      const macSeries = pointsX.map(function (x) {
+        return Number(((1 - Math.pow(1 - p, x)) * 100).toFixed(2));
+      });
+      const sigSeries = pointsX.map(function () { return 0; });
+
+      const canvas = document.getElementById('exposureChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const colorError = cssVar('--data-4');
+      const colorSig = cssVar('--data-3');
+      const colorGrid = cssVar('--outline-variant');
+      const colorText = cssVar('--on-surface-variant');
+      const colorAccent = cssVar('--data-2');
+
+      // Highlight nearest point to currentN
+      const pointRadii = pointsX.map(function (x) {
+        return Math.abs(Math.log10(x) - Math.log10(currentN)) < 0.22 ? 6 : 3;
+      });
+      const pointColors = pointsX.map(function (x) {
+        return Math.abs(Math.log10(x) - Math.log10(currentN)) < 0.22 ? colorAccent : colorError;
+      });
+
+      if (exposureChartInstance) {
+        exposureChartInstance.data.datasets[0].data = macSeries;
+        exposureChartInstance.data.datasets[0].pointRadius = pointRadii;
+        exposureChartInstance.data.datasets[0].pointBackgroundColor = pointColors;
+        exposureChartInstance.update();
+        return;
+      }
+
+      exposureChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `MAC dùng chung K (Pr[lộ %])`,
+              data: macSeries,
+              borderColor: colorError,
+              backgroundColor: colorError,
+              borderWidth: 2.5,
+              pointRadius: pointRadii,
+              pointBackgroundColor: pointColors,
+              tension: 0.2
+            },
+            {
+              label: `Chữ ký số (0 khóa bí mật tại N thiết bị)`,
+              data: sigSeries,
+              borderColor: colorSig,
+              backgroundColor: colorSig,
+              borderWidth: 2.5,
+              borderDash: [6, 4],
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: cssVar('--on-surface'), boxWidth: 14 }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return `${ctx.dataset.label}: ${ctx.parsed.y}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: `Số lượng thiết bị xác minh (N)`, color: colorText },
+              ticks: { color: colorText },
+              grid: { color: colorGrid }
+            },
+            y: {
+              min: 0,
+              max: 105,
+              title: { display: true, text: `Xác suất lộ khóa (%)`, color: colorText },
+              ticks: { color: colorText },
+              grid: { color: colorGrid }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. CANONICAL MESSAGE DESIGN TOGGLE (SECTION 02)
+    // =========================================================================
+    function setMsgDesign(mode) {
+      const btnBad = document.getElementById('btn-msg-bad');
+      const btnGood = document.getElementById('btn-msg-good');
+      const box = document.getElementById('msg-design-box');
+      const status = document.getElementById('msg-design-status');
+      const payload = document.getElementById('msg-design-payload');
+      const desc = document.getElementById('msg-design-desc');
+
+      const c1 = document.getElementById('chk-context');
+      const c1t = document.getElementById('chk-context-txt');
+      const c2 = document.getElementById('chk-canonical');
+      const c2t = document.getElementById('chk-canonical-txt');
+      const c3 = document.getElementById('chk-fresh');
+      const c3t = document.getElementById('chk-fresh-txt');
+
+      if (!box || !btnBad || !btnGood) return;
+
+      if (mode === 'good') {
+        btnBad.setAttribute('aria-pressed', 'false');
+        btnGood.setAttribute('aria-pressed', 'true');
+        box.style.borderTop = '3px solid var(--positive)';
+        box.style.background = 'var(--tint-positive)';
+        if (status) {
+          status.textContent = `AN TOÀN NGỮ NGHĨA · ĐẦY ĐỦ NGỮ CẢNH & CHỐNG PHÁT LẠI`;
+          status.style.color = 'var(--positive)';
+        }
+        if (payload) payload.textContent = `σ = Sign_sk(Encode(app="bank-v2", op="approve", acct="00192", amt="1000", ccy="VND", ctr=4821, exp="2026-12-16T10:00Z"))`;
+        if (desc) desc.textContent = `Chữ ký bị khóa chặt vào đúng ứng dụng, vai trò, tài khoản, loại tiền tệ, bộ đếm tăng dần và hạn dùng. Bên xác minh kiểm tra bộ đếm và chính sách phân quyền trước khi thực thi.`;
+
+        if (c1) c1.className = 'pipe-step is-pass';
+        if (c1t) c1t.textContent = `Khóa chặt app="bank-v2" & op="approve" → Chặn tái sử dụng liên giao thức.`;
+        if (c2) c2.className = 'pipe-step is-pass';
+        if (c2t) c2t.textContent = `Encode(...) chuẩn tắc có độ dài/tên trường rõ ràng → Không nhập nhằng byte.`;
+        if (c3) c3.className = 'pipe-step is-pass';
+        if (c3t) c3t.textContent = `ctr=4821 & exp hợp lệ, cộng kiểm tra AuthZ (hạn mức) trước khi chi tiền.`;
+      } else {
+        btnBad.setAttribute('aria-pressed', 'true');
+        btnGood.setAttribute('aria-pressed', 'false');
+        box.style.borderTop = '3px solid var(--error)';
+        box.style.background = 'var(--tint-error)';
+        if (status) {
+          status.textContent = `RỦI RO NGỮ NGHĨA & PHÁT LẠI CAO`;
+          status.style.color = 'var(--error)';
+        }
+        if (payload) payload.textContent = `σ = Sign_sk("approve:1000")`;
+        if (desc) desc.textContent = `Cùng một dãy byte hợp lệ này có thể bị kẻ tấn công phát lại vào ngày mai, dùng cho tài khoản khác, đổi đơn vị từ 1000 VND thành 1000 USD, hoặc mang sang một giao thức hoàn toàn khác.`;
+
+        if (c1) c1.className = 'pipe-step is-fail';
+        if (c1t) c1t.textContent = `Thiếu app-id & role → Dễ bị tấn công tái sử dụng liên giao thức (Cross-protocol).`;
+        if (c2) c2.className = 'pipe-step is-fail';
+        if (c2t) c2t.textContent = `Không tách trường rõ ràng → Dễ nhập nhằng nối chuỗi ("ab"||"c" vs "a"||"bc").`;
+        if (c3) c3.className = 'pipe-step is-fail';
+        if (c3t) c3t.textContent = `Thiếu nonce/expiry → Ký 1 lần, phát lại mãi mãi; chữ ký đúng chưa chắc người ký được phép duyệt.`;
+      }
+    }
+
+    // =========================================================================
+    // 4. 7-LAYER ATTACK SURFACE & ECDSA NONCE LAB (SECTION 04)
+    // =========================================================================
+    const ATTACK_LAYERS = {
+      1: {
+        tag: `LỚP 01 · TOÁN HỌC`,
+        title: `Giả định Toán học Cốt lõi`,
+        mechanism: `Tấn công trực diện vào độ khó bài toán nền tảng (như thuật toán sàng trường số cho RSA, Pollard's Rho độ phức tạp O(√n) cho ECDLP, hoặc thuật toán Shor trên máy tính lượng tử CRQC).`,
+        example: `Chọn đường cong secp128r2 (128 bit) khiến mức an toàn trước Pollard's Rho chỉ còn ~64 bit, không đạt chuẩn 128 bit của NIST.`,
+        mitigation: `Phòng thủ: Chọn mức tham số tối thiểu 128 bit cổ điển (RSA ≥ 2048–3072 bit, P-256/Ed25519) và lên lộ trình di trú PQC (ML-DSA / SLH-DSA) cho các khóa xác minh dài hạn.`
+      },
+      2: {
+        tag: `LỚP 02 · THAM SỐ & KEYGEN`,
+        title: `Tham số yếu & Lỗi Sinh khóa (KeyGen)`,
+        mechanism: `Nếu bộ sinh số ngẫu nhiên (CSPRNG) kém chất lượng tạo ra các số nguyên tố trùng lặp, gcd(n1, n2) = p sẽ lập tức phân tích được cả hai mô-đun RSA công khai.`,
+        example: `Nhiều thiết bị nhúng khởi động với entropy thấp tạo chung một thừa số nguyên tố p; chỉ cần thu thập khóa công khai và chạy Euclid mở rộng là lấy được khóa riêng.`,
+        mitigation: `Phòng thủ: Dùng CSPRNG chuẩn của hệ điều hành/HSM, chọn đường cong chuẩn hóa (Ed25519, P-256) và kiểm tra tham số miền trước khi sử dụng.`
+      },
+      3: {
+        tag: `LỚP 03 · NGẪU NHIÊN & NONCE`,
+        title: `Tái sử dụng hoặc Thiên lệch Nonce (k)`,
+        mechanism: `Trong ECDSA, tái sử dụng k cho ra cùng giá trị r, biến bài toán khó ECDLP thành hệ 2 phương trình tuyến tính 2 ẩn (k, d). Ngay cả khi k chỉ lộ vài bit cao/thấp trên nhiều chữ ký, bài toán Hidden Number Problem (HNP) kết hợp giảm mạng LLL/BKZ vẫn khôi phục được d.`,
+        example: `Vụ lộ khóa gốc Sony PS3 (2010) do dùng hằng số k cố định, và ví Bitcoin Android (2013) do lỗi SecureRandom của Java.`,
+        mitigation: `Phòng thủ: Dùng ECDSA tất định (RFC 6979), EdDSA hoặc cơ chế hedged signing (FIPS 204).`
+      },
+      4: {
+        tag: `LỚP 04 · ENCODING & PARSER`,
+        title: `Bộ phân tích cú pháp (Parser) lỏng lẻo`,
+        mechanism: `Toán học đúng nhưng parser cẩu thả cho phép bỏ qua byte rác hoặc dữ liệu dư trong khối đệm, biến lỗi định dạng thành chữ ký giả mạo.`,
+        example: `Tấn công Bleichenbacher (2006) trên RSASSA-PKCS1-v1_5 với số mũ công khai nhỏ e = 3: kẻ tấn công chèn dữ liệu rác sau ASN.1 mà verifier không kiểm tra độ dài tổng.`,
+        mitigation: `Phòng thủ: Dùng RSASSA-PSS, kiểm tra nghiêm ngặt toàn bộ cấu trúc đệm, ép mã hóa chuẩn tắc và kiểm biên 1 ≤ r, s ≤ n − 1.`
+      },
+      5: {
+        tag: `LỚP 05 · KÊNH KỀ & FAULT`,
+        title: `Rò rỉ Kênh kề & Chèn lỗi Phần cứng`,
+        mechanism: `Đo thời gian thực thi, bộ nhớ cache, công suất/điện từ (Power/EM) khi nhân vô hướng hoặc lũy thừa bí mật; hoặc chiếu tia/làm sụt áp để tạo một chữ ký RSA-CRT bị lỗi σ̃, từ đó tính gcd(σ̃^e − m, n) = p.`,
+        example: `Trên ML-DSA, chèn lỗi bỏ qua bước kiểm tra ngưỡng từ chối (rejection sampling) hoặc đo số lần lặp cũng có thể làm lộ vector bí mật s1.`,
+        mitigation: `Phòng thủ: Cài đặt constant-time, làm mù RSA (blinding), kiểm tra lại kết quả trước khi xuất (verify-before-output) và cảm biến chống chèn lỗi.`
+      },
+      6: {
+        tag: `LỚP 06 · QUẢN LÝ KHÓA`,
+        title: `Lưu trữ Khóa & Phân quyền Ký (Custody)`,
+        mechanism: `Dù thuật toán hoàn hảo, việc để lộ khóa ký trong biến môi trường CI/CD, sao lưu VM quay lui làm lặp trạng thái/nonce, hoặc phân phát khóa MAC cho N thiết bị yếu đều phá hủy hoàn toàn hệ thống.`,
+        example: `Lưu khóa ký phát hành phần mềm trong biến môi trường CI dùng chung cho mọi build job, hoặc dùng HMAC cho 50.000 thiết bị đầu cuối.`,
+        mitigation: `Phòng thủ: Lưu sk trong HSM/KMS với nhật ký kiểm toán và giới hạn tốc độ (rate limit), tách riêng khóa theo từng vai trò (release, document, CA).`
+      },
+      7: {
+        tag: `LỚP 07 · GIAO THỨC & PKI`,
+        title: `Ngữ nghĩa Giao thức, Replay & Tin cậy Khóa`,
+        mechanism: `Chữ ký hợp lệ về mặt toán học nhưng thiếu thông tin ngữ cảnh/bộ đếm dẫn đến phát lại hoặc cài đặt lại firmware cũ; hoặc verifier tin mù quáng vào trường alg trong object gửi tới.`,
+        example: `Lỗ hổng JWS alg: none hoặc lấy khóa công khai pk làm khóa bí mật cho HS256; hoặc chữ ký hợp lệ nhưng thuộc về khóa của kẻ tấn công (thiếu PKI).`,
+        mitigation: `Phòng thủ: Chính sách verifier tự quy định thuật toán chấp nhận, gắn bộ đếm chống quay lui, và dùng PKI X.509 xác thực chủ sở hữu pk.`
+      }
+    };
+
+    function selectAttackLayer(idx) {
+      for (let i = 1; i <= 7; i++) {
+        const btn = document.getElementById('ltab-' + i);
+        if (btn) btn.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      }
+      const data = ATTACK_LAYERS[idx];
+      if (!data) return;
+
+      const tag = document.getElementById('layer-tag');
+      const title = document.getElementById('layer-title');
+      const mech = document.getElementById('layer-mechanism');
+      const ex = document.getElementById('layer-example');
+      const mit = document.getElementById('layer-mitigation');
+
+      if (tag) tag.textContent = data.tag;
+      if (title) title.textContent = data.title;
+      if (mech) mech.textContent = data.mechanism;
+      if (ex) ex.textContent = data.example;
+      if (mit) mit.innerHTML = `<strong>${data.mitigation.split(':')[0]}:</strong>${data.mitigation.split(':').slice(1).join(':')}`;
+    }
+
+    // Modular arithmetic helpers for the ECDSA Nonce Reuse Lab
+    function mod(a, m) {
+      return ((a % m) + m) % m;
+    }
+    function modInv(a, m) {
+      let a0 = mod(a, m);
+      for (let x = 1; x < m; x++) {
+        if (mod(a0 * x, m) === 1) return x;
+      }
+      return null;
+    }
+
+    function runNonceLab() {
+      const n = 97;
+      const dTrue = 42;
+      const kTrue = 19;
+      const r = 31;
+
+      const z1Input = document.getElementById('lab-z1');
+      const z2Input = document.getElementById('lab-z2');
+      const lowsSelect = document.getElementById('lab-lows');
+      const out = document.getElementById('nonce-lab-output');
+      if (!z1Input || !z2Input || !lowsSelect || !out) return;
+
+      const z1 = mod(parseInt(z1Input.value, 10) || 15, n);
+      let z2 = mod(parseInt(z2Input.value, 10) || 64, n);
+      if (z1 === z2) z2 = mod(z1 + 1, n);
+
+      const kInv = modInv(kTrue, n);
+      const rInv = modInv(r, n);
+      const s1 = mod(kInv * (z1 + r * dTrue), n);
+      let s2 = mod(kInv * (z2 + r * dTrue), n);
+      const isFlipped = lowsSelect.value === 'flip';
+      if (isFlipped) {
+        s2 = mod(n - s2, n);
+      }
+
+      // Naive formula: k' = (z1 - z2) * inv(s1 - s2)
+      const diffMinus = mod(s1 - s2, n);
+      const invMinus = diffMinus !== 0 ? modInv(diffMinus, n) : null;
+      const kNaive = invMinus !== null ? mod((z1 - z2) * invMinus, n) : null;
+      const dNaive = kNaive !== null ? mod((s1 * kNaive - z1) * rInv, n) : null;
+
+      // Robust formula (checks both s1 - s2 and s1 + s2)
+      const diffPlus = mod(s1 + s2, n);
+      const invPlus = diffPlus !== 0 ? modInv(diffPlus, n) : null;
+      const kPlus = invPlus !== null ? mod((z1 - z2) * invPlus, n) : null;
+      const dPlus = kPlus !== null ? mod((s1 * kPlus - z1) * rInv, n) : null;
+
+      const naiveMatched = dNaive === dTrue;
+      const robustD = naiveMatched ? dNaive : dPlus;
+      const robustK = naiveMatched ? kNaive : kPlus;
+
+      out.innerHTML = `
+        <div class="pipe-step">
+          <span class="control-label">1. Dữ liệu quan sát (n=${n}, r=${r})</span>
+          <strong class="mono">σ₁=(31, ${s1}), σ₂=(31, ${s2})</strong>
+          <span class="caption">Cùng r=${r} trên z₁=${z1}, z₂=${z2}${isFlipped ? ' (s₂ đã lật thành n − s₂)' : ''}.</span>
+        </div>
+        <div class="pipe-step ${naiveMatched ? 'is-pass' : 'is-fail'}">
+          <span class="control-label">2. Công thức chuẩn (s₁ − s₂)⁻¹</span>
+          <strong class="mono">k'=${kNaive !== null ? kNaive : 'N/A'}, d'=${dNaive !== null ? dNaive : 'N/A'}</strong>
+          <span class="caption">${naiveMatched ? 'Khớp [d\']G = Q! Tìm đúng d = 42.' : 'Thất bại! Vì s₂ bị chuẩn hóa nên hiệu phải là (s₁ + s₂).'}</span>
+        </div>
+        <div class="pipe-step is-pass">
+          <span class="control-label">3. Công thức đầy đủ (s₁ ∓ s₂)⁻¹</span>
+          <strong class="mono">k=${robustK}, d=${robustD}</strong>
+          <span class="caption">Thử cả hai mẫu số rồi kiểm chứng [d']G = Q (không chỉ kiểm tra x([k']G)=r).</span>
+        </div>
+      `;
+    }
+
+    // Interactive 7-Case Cryptanalysis Diagnosis
+    const DIAG_CASES = [
+      {
+        id: 1,
+        prompt: `Hai chữ ký ECDSA khác thông điệp nhưng có cùng giá trị r.`,
+        correctLayer: `3`,
+        repair: `Tái sử dụng nonce k (Lớp 3). Vá: Dùng ECDSA tất định RFC 6979 hoặc Ed25519.`
+      },
+      {
+        id: 2,
+        prompt: `Verifier RSA chấp nhận chữ ký dù có byte khác 0 nằm lọt bên trong khối đệm đã giải mã.`,
+        correctLayer: `4`,
+        repair: `Bộ phân tích cú pháp lỏng lẻo kiểu Bleichenbacher (Lớp 4). Vá: Dùng RSASSA-PSS và kiểm tra nghiêm ngặt toàn bộ khối EM.`
+      },
+      {
+        id: 3,
+        prompt: `Một bản firmware cũ chứa lỗ hổng nhưng được ký hợp lệ vẫn cài đặt được lên thiết bị.`,
+        correctLayer: `7`,
+        repair: `Thiếu chống quay lui ở tầng giao thức/manifest (Lớp 7). Vá: Bắt buộc kiểm tra bộ đếm đơn điệu counter_X ≥ counter_dev.`
+      },
+      {
+        id: 4,
+        prompt: `Chữ ký giao dịch chỉ bao phủ "amount=1000", bỏ sót loại tiền tệ, số tài khoản và nonce.`,
+        correctLayer: `7`,
+        repair: `Ràng buộc ngữ nghĩa không đầy đủ (Lớp 7). Vá: Ký mã hóa chuẩn tắc toàn bộ trường nghiệp vụ, tiền tệ, tài khoản và hạn dùng.`
+      },
+      {
+        id: 5,
+        prompt: `Dịch vụ ký lưu khóa riêng trong biến môi trường CI hiển thị với mọi build job.`,
+        correctLayer: `6`,
+        repair: `Lỗi bảo vệ & quản lý khóa ký (Lớp 6). Vá: Đưa khóa vào HSM/KMS, tách quyền authZ trước khi ký và giới hạn tốc độ.`
+      },
+      {
+        id: 6,
+        prompt: `Verifier tin vào trường "alg" trong đối tượng gửi lên và âm thầm hạ xuống thuật toán cũ.`,
+        correctLayer: `7`,
+        repair: `Lỗi tin cậy chính sách / Algorithm Confusion (Lớp 7). Vá: Verifier tự ghim thuật toán theo key-id, cấm tuyệt đối fallback.`
+      },
+      {
+        id: 7,
+        prompt: `50.000 đồng hồ thông minh xác thực firmware bằng HMAC; 1 thiết bị bị trích xuất bộ nhớ flash và tung khóa lên mạng.`,
+        correctLayer: `6`,
+        repair: `Lỗi kiến trúc tin cậy 1-nhiều bằng khóa đối xứng K (Lớp 6 / Mô hình tin cậy). Vá: Chuyển sang chữ ký số; thiết bị chỉ giữ pk.`
+      }
+    ];
+
+    function renderDiagCards() {
+      const grid = document.getElementById('diag-grid');
+      if (!grid) return;
+      grid.innerHTML = DIAG_CASES.map(function (item) {
+        return `
+          <div class="diag-item">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="index-num">TÌNH HUỐNG 0${item.id}</span>
+            </div>
+            <p class="prose" style="font-size:0.9375rem; margin:0;">${item.prompt}</p>
+            <div class="control-group">
+              <label class="control-label" for="diag-sel-${item.id}">Chọn lớp bị vi phạm</label>
+              <select id="diag-sel-${item.id}" onchange="checkDiag(${item.id}, this.value)">
+                <option value="">-- Chọn đáp án (Lớp 1–7) --</option>
+                <option value="1">Lớp 1: Giả định toán học</option>
+                <option value="2">Lớp 2: Tham số &amp; Sinh khóa</option>
+                <option value="3">Lớp 3: Nonce / Ngẫu nhiên</option>
+                <option value="4">Lớp 4: Encoding &amp; Parser</option>
+                <option value="5">Lớp 5: Kênh kề &amp; Chèn lỗi</option>
+                <option value="6">Lớp 6: Quản lý &amp; Lưu trữ khóa</option>
+                <option value="7">Lớp 7: Giao thức &amp; Chính sách</option>
+              </select>
+            </div>
+            <div id="diag-fb-${item.id}" class="diag-feedback" aria-live="polite"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkDiag(id, val) {
+      const fb = document.getElementById('diag-fb-' + id);
+      const item = DIAG_CASES.find(function (d) { return d.id === id; });
+      if (!fb || !item) return;
+
+      if (!val) {
+        fb.className = 'diag-feedback';
+        fb.textContent = '';
+        return;
+      }
+
+      if (val === item.correctLayer) {
+        fb.className = 'diag-feedback is-shown is-ok';
+        fb.innerHTML = `<strong>Chính xác:</strong> ${item.repair}`;
+      } else {
+        fb.className = 'diag-feedback is-shown is-err';
+        fb.innerHTML = `<strong>Chưa đúng:</strong> Hãy kiểm tra lại nguyên nhân gốc rễ. Gợi ý: ${item.repair}`;
+      }
+    }
+
+    // =========================================================================
+    // 5. PQC SIZE COMPARISON CHART & DUAL SIG SIMULATOR (SECTION 05)
+    // =========================================================================
+    let pqcChartInstance = null;
+
+    function initPqcChart(scaleType) {
+      const canvas = document.getElementById('pqcSizeChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const labels = [
+        `Ed25519`,
+        `ECDSA P-256`,
+        `RSA-2048 PSS`,
+        `ML-DSA-44 (Cat 2)`,
+        `ML-DSA-65 (Cat 3)`,
+        `SLH-DSA-128s`,
+        `SLH-DSA-128f`,
+        `SLH-DSA-256f`
+      ];
+      const pkSizes = [32, 64, 256, 1312, 1952, 32, 32, 64];
+      const sigSizes = [64, 64, 256, 2420, 3309, 7856, 17088, 49856];
+
+      const colorPk = cssVar('--data-1');
+      const colorSig = cssVar('--data-2');
+      const colorText = cssVar('--on-surface-variant');
+      const colorGrid = cssVar('--outline-variant');
+
+      if (pqcChartInstance) {
+        pqcChartInstance.options.scales.y.type = scaleType;
+        pqcChartInstance.update();
+        return;
+      }
+
+      pqcChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `Khóa công khai pk (Bytes)`,
+              data: pkSizes,
+              backgroundColor: colorPk
+            },
+            {
+              label: `Chữ ký σ (Bytes)`,
+              data: sigSizes,
+              backgroundColor: colorSig
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: cssVar('--on-surface'), boxWidth: 14 }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('vi-VN')} B`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: colorText },
+              grid: { display: false }
+            },
+            y: {
+              type: scaleType,
+              min: scaleType === 'logarithmic' ? 10 : 0,
+              title: { display: true, text: `Kích thước (Bytes)`, color: colorText },
+              ticks: { color: colorText },
+              grid: { color: colorGrid }
+            }
+          }
+        }
+      });
+    }
+
+    function setPqcChartScale(scaleType) {
+      const btnLog = document.getElementById('pqc-mode-log');
+      const btnLin = document.getElementById('pqc-mode-lin');
+      if (btnLog) btnLog.setAttribute('aria-pressed', scaleType === 'logarithmic' ? 'true' : 'false');
+      if (btnLin) btnLin.setAttribute('aria-pressed', scaleType === 'linear' ? 'true' : 'false');
+      initPqcChart(scaleType);
+    }
+
+    let pqStripped = false;
+    function toggleStripAttack() {
+      pqStripped = !pqStripped;
+      const btn = document.getElementById('btn-strip-pq');
+      const step3 = document.getElementById('dual-step-3');
+      const step4 = document.getElementById('dual-step-4');
+      const s3Title = document.getElementById('dual-pq-status');
+      const s3Desc = document.getElementById('dual-pq-desc');
+      const s4Title = document.getElementById('dual-final-status');
+      const s4Desc = document.getElementById('dual-final-desc');
+
+      if (pqStripped) {
+        if (btn) btn.textContent = `Khôi phục chữ ký kép đầy đủ`;
+        if (step3) step3.className = 'pipe-step is-fail';
+        if (step4) step4.className = 'pipe-step is-fail';
+        if (s3Title) s3Title.textContent = `BỊ XÓA / THIẾU σ_PQ`;
+        if (s3Desc) s3Desc.textContent = `Kẻ tấn công cắt bỏ phần hậu lượng tử để ép hạ cấp.`;
+        if (s4Title) s4Title.textContent = `TỪ CHỐI (REJECT)`;
+        if (s4Desc) s4Desc.textContent = `Chính sách bắt buộc Verify_C AND Verify_PQ → chặn đứng tấn công hạ cấp.`;
+      } else {
+        if (btn) btn.textContent = `Mô phỏng kẻ tấn công xóa σ_PQ`;
+        if (step3) step3.className = 'pipe-step is-pass';
+        if (step4) step4.className = 'pipe-step is-pass';
+        if (s3Title) s3Title.textContent = `ML-DSA-65 → Hợp lệ`;
+        if (s3Desc) s3Desc.textContent = `Chống máy tính lượng tử (Shor)`;
+        if (s4Title) s4Title.textContent = `CHẤP NHẬN`;
+        if (s4Desc) s4Desc.textContent = `Cả hai đều đạt; tuyệt đối không fallback.`;
+      }
+    }
+
+    // =========================================================================
+    // 6. TLS / X.509 VALIDATOR SIMULATOR (SECTION 06)
+    // =========================================================================
+    const TLS_SCENARIOS = {
+      ok: {
+        badgeClass: `tag tag-positive`,
+        badgeText: `VERIFY CODE: 0 (OK)`,
+        stepLabel: `9/9 BƯỚC ĐẠT`,
+        title: `Kênh TLS 1.3 được xác thực và thiết lập an toàn`,
+        desc: `Client hoàn tất 9 bước: dựng đường dẫn tới Trust Store → xác minh chữ ký từng mắt xích → kiểm tra hạn dùng → kiểm tra CA:TRUE & EKU serverAuth → đối chiếu SAN (bỏ qua CN) → kiểm tra thu hồi CRL/CT → xác minh CertificateVerify bằng khóa lá trên bản ghi bắt tay.`,
+        fix: `Thực hành bảo mật: Bật HSTS chống SSL stripping, khai báo DNS CAA giới hạn CA được phép cấp phát, và tự động hóa gia hạn bằng ACME (Certbot).`,
+        icaStroke: `var(--positive)`,
+        leafStroke: `var(--positive)`
+      },
+      err20: {
+        badgeClass: `tag tag-error`,
+        badgeText: `OPENSSL CODE 20 / 21`,
+        stepLabel: `DỪNG Ở BƯỚC 1 (BUILD PATH)`,
+        title: `Lỗi: Unable to get local issuer certificate`,
+        desc: `Máy chủ chỉ gửi chứng thư Leaf mà quên đính kèm Intermediate CA. Client chỉ lưu Root CA trong Trust Store nên đứt gãy chuỗi tin cậy và không thể nối về gốc.`,
+        fix: `Khắc phục: Cấu hình NGINX/Apache gửi đủ fullchain.pem (Leaf + Intermediate, không cần gửi Root CA).`,
+        icaStroke: `var(--error)`,
+        leafStroke: `var(--secondary)`
+      },
+      err10: {
+        badgeClass: `tag tag-error`,
+        badgeText: `OPENSSL CODE 10`,
+        stepLabel: `DỪNG Ở BƯỚC 3 (VALIDITY)`,
+        title: `Lỗi: Certificate has expired`,
+        desc: `Thời gian hiện tại vượt quá trường notAfter của Leaf hoặc Intermediate CA. Gia hạn thủ công thường xuyên quên hạn dẫn đến sập dịch vụ diện rộng.`,
+        fix: `Khắc phục: Tự động hóa gia hạn bằng ACME (certbot renew --dry-run) và thiết lập cảnh báo khi hạn còn < 14 ngày.`,
+        icaStroke: `var(--positive)`,
+        leafStroke: `var(--error)`
+      },
+      err62: {
+        badgeClass: `tag tag-error`,
+        badgeText: `OPENSSL CODE 62`,
+        stepLabel: `DỪNG Ở BƯỚC 6 (NAME CHECK)`,
+        title: `Lỗi: Hostname mismatch (Sai tên miền SAN)`,
+        desc: `Tên miền người dùng gõ không khớp bất kỳ dNSName nào trong phần mở rộng SAN (RFC 9525; trường CN cũ bị bỏ qua). Đây cũng là lỗi chết người nếu client C++ quên gọi SSL_set1_host.`,
+        fix: `Khắc phục: Cấp chứng thư đúng tên miền trong SAN, cấu hình SNI/vhost chuẩn xác và luôn bật kiểm tra hostname ở client.`,
+        icaStroke: `var(--positive)`,
+        leafStroke: `var(--error)`
+      },
+      err18: {
+        badgeClass: `tag tag-error`,
+        badgeText: `OPENSSL CODE 18`,
+        stepLabel: `DỪNG Ở BƯỚC 1 (TRUST ANCHOR)`,
+        title: `Lỗi: Self-signed certificate`,
+        desc: `Chứng thư Leaf tự ký bằng chính khóa của mình và không xuất hiện trong Trust Store của hệ điều hành/trình duyệt. Kẻ tấn công MITM có thể tự tạo chứng thư tương tự bất kỳ lúc nào.`,
+        fix: `Khắc phục: Xin chứng thư từ CA công khai (ACME) cho web ngoài Internet, hoặc ghim Root CA nội bộ cho mạng riêng.`,
+        icaStroke: `var(--outline-variant)`,
+        leafStroke: `var(--error)`
+      },
+      err26: {
+        badgeClass: `tag tag-error`,
+        badgeText: `OPENSSL CODE 26`,
+        stepLabel: `DỪNG Ở BƯỚC 5 (PURPOSE)`,
+        title: `Lỗi: Unsuitable certificate purpose`,
+        desc: `Chữ ký chuỗi hợp lệ nhưng trường Extended Key Usage (EKU) của chứng thư lá thiếu serverAuth (ví dụ lấy nhầm chứng thư ký email hoặc clientAuth đem gắn vào máy chủ web).`,
+        fix: `Khắc phục: Xin cấp lại chứng thư đúng hồ sơ máy chủ TLS (EKU: serverAuth).`,
+        icaStroke: `var(--positive)`,
+        leafStroke: `var(--error)`
+      }
+    };
+
+    function updateTlsValidator() {
+      const sel = document.getElementById('tls-fault-select');
+      if (!sel) return;
+      const sc = TLS_SCENARIOS[sel.value] || TLS_SCENARIOS.ok;
+
+      const badge = document.getElementById('tls-code-badge');
+      const step = document.getElementById('tls-step-label');
+      const title = document.getElementById('tls-result-title');
+      const desc = document.getElementById('tls-result-desc');
+      const fix = document.getElementById('tls-result-fix');
+      const icaBox = document.getElementById('cert-ica-box');
+      const leafBox = document.getElementById('cert-leaf-box');
+
+      if (badge) {
+        badge.className = sc.badgeClass;
+        badge.textContent = sc.badgeText;
+      }
+      if (step) step.textContent = sc.stepLabel;
+      if (title) title.textContent = sc.title;
+      if (desc) desc.textContent = sc.desc;
+      if (fix) fix.innerHTML = `<strong>${sc.fix.split(':')[0]}:</strong>${sc.fix.split(':').slice(1).join(':')}`;
+      if (icaBox) icaBox.setAttribute('stroke', sc.icaStroke);
+      if (leafBox) leafBox.setAttribute('stroke', sc.leafStroke);
+    }
+
+    // =========================================================================
+    // INIT ON DOM READY
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      selectKnowledgeNode('n1');
+      updateExposureChart();
+      setMsgDesign('bad');
+      selectAttackLayer(1);
+      runNonceLab();
+      renderDiagCards();
+      initPqcChart('logarithmic');
+      updateTlsValidator();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Bản đồ Kiến thức NT219 — AES & Các Chế độ Vận hành Mã khối</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-button: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --tag-bg: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+      --error-tint: #f9e4e2;
+      --positive: #2b6e52;
+      --positive-tint: #e3f1eb;
+      --warning: #9a6100;
+      --warning-tint: #f7ecd6;
+      --secondary-tint: #e5eff3;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Plus Jakarta Sans', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.06em;
+
+      /* Focus ring */
+      --focus: #1f4e5f;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.6rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.5vw, 2.2rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Dossier bar & typography */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.03em;
+    }
+
+    h1.title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin-top: var(--space-md);
+      margin-bottom: 0;
+      max-width: 68ch;
+      line-height: 1.45;
+    }
+    .prose-lead {
+      max-width: 66ch;
+      margin-top: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    h3.sub-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-deck {
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    /* Cards & figure panels */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      display: inline-block;
+      margin-right: var(--space-xs);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+    }
+    .math-inline {
+      font-family: var(--font-label);
+      font-size: 0.92em;
+      background: var(--surface-container);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--badge-radius);
+      border: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+
+    /* Quick pillar nav grid */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .pillar-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .pillar-card:hover {
+      background: var(--surface-container);
+      transform: translateY(-2px);
+    }
+    .pillar-card .pillar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pillar-card .pillar-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: var(--on-surface);
+    }
+    .pillar-card .pillar-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .pillar-card .pillar-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Badges & Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .tag-gold { background: var(--tag-bg); color: var(--tertiary); }
+    .tag-slate { background: var(--secondary-tint); color: var(--secondary); }
+    .tag-good { background: var(--positive-tint); color: var(--positive); }
+    .tag-bad { background: var(--error-tint); color: var(--error); }
+    .tag-warn { background: var(--warning-tint); color: var(--warning); }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid var(--outline-button);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .btn:hover { background: var(--surface-container); }
+    .btn.is-active, .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.is-active:hover, .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+    .btn-gold:hover {
+      background: var(--tag-bg);
+    }
+
+    /* Two-column asymmetric layout for interactive explorers */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-equal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-sidebar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Container query wrapper */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .adaptive-pair { grid-template-columns: minmax(0, 1fr); }
+    }
+    @container (min-width: 521px) {
+      .adaptive-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    }
+    .adaptive-pair {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Interactive Concept Map SVG */
+    .concept-map-wrap {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .concept-svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    .cmap-node {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .cmap-node rect {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+      transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out);
+    }
+    .cmap-node:hover rect {
+      fill: var(--surface-container);
+      stroke: var(--secondary);
+    }
+    .cmap-node.is-selected rect {
+      fill: var(--primary-container);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .cmap-node.is-related rect {
+      fill: var(--secondary-tint);
+      stroke: var(--secondary);
+      stroke-width: 2;
+    }
+    .cmap-node.is-dimmed {
+      opacity: 0.38;
+    }
+    .cmap-edge {
+      stroke: var(--data-context);
+      stroke-width: 1.5;
+      fill: none;
+      transition: stroke var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .cmap-edge.is-highlighted {
+      stroke: var(--secondary);
+      stroke-width: 2.5;
+    }
+    .cmap-edge.is-risk {
+      stroke-dasharray: 4 3;
+    }
+    .cmap-edge.is-risk.is-highlighted {
+      stroke: var(--error);
+    }
+    .cmap-edge.is-dimmed {
+      opacity: 0.22;
+    }
+    .cmap-title {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+    .cmap-sub {
+      font-family: var(--font-label);
+      font-size: 10px;
+      fill: var(--on-surface-variant);
+    }
+    .cmap-tier-label {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--secondary);
+      text-transform: uppercase;
+    }
+
+    /* AES 4x4 State Matrix */
+    .state-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+      max-width: 340px;
+    }
+    .state-cell {
+      border: var(--card-border);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-xs);
+      text-align: center;
+      font-family: var(--font-label);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .state-cell:hover {
+      background: var(--surface-container-high);
+    }
+    .state-cell.is-focus {
+      background: var(--primary-container);
+      border-color: var(--outline);
+      font-weight: 700;
+    }
+    .state-cell.is-col {
+      background: var(--secondary-tint);
+      border-color: var(--secondary);
+    }
+    .state-cell .cell-idx {
+      display: block;
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+    .state-cell .cell-val {
+      display: block;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    table.dossier-table th {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      white-space: nowrap;
+    }
+    table.dossier-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.dossier-table tr:last-child td { border-bottom: none; }
+    table.dossier-table tr:hover td { background: var(--background); }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Pattern Leakage visual demo */
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: var(--space-xs);
+      max-width: 320px;
+      padding: var(--space-sm);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .p-block {
+      aspect-ratio: 1;
+      border-radius: var(--badge-radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .p-bg { background: var(--surface-container-high); color: var(--on-surface-variant); }
+    .p-fg { background: var(--secondary); color: var(--on-primary); }
+    .p-gold { background: var(--primary-container); color: var(--on-primary-container); }
+    .p-rand-1 { background: var(--data-1); color: var(--on-primary); }
+    .p-rand-2 { background: var(--data-2); color: var(--on-primary); }
+    .p-rand-3 { background: var(--data-3); color: var(--on-primary); }
+    .p-rand-4 { background: var(--data-4); color: var(--on-primary); }
+    .p-rand-5 { background: var(--on-surface-variant); color: var(--on-primary); }
+
+    /* Stepper / flow cards */
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .step-btn {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover { background: var(--surface-container-high); }
+    .step-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--outline);
+    }
+    .step-btn .step-kicker {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--secondary);
+      font-weight: 600;
+      display: block;
+    }
+    .step-btn.is-active .step-kicker { color: var(--on-primary-container); }
+    .step-btn .step-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    /* Callout & warning strips */
+    .callout {
+      border-left: 4px solid var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+    }
+    .callout.is-danger {
+      border-left-color: var(--error);
+      background: var(--error-tint);
+    }
+    .callout.is-gold {
+      border-left-color: var(--primary-container);
+      background: var(--warning-tint);
+    }
+    .callout.is-good {
+      border-left-color: var(--positive);
+      background: var(--positive-tint);
+    }
+
+    /* Quiz / Exercise cards */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-xs);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover { background: var(--surface-container); }
+    .quiz-option.is-correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .quiz-option.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+
+    /* Collapsible details */
+    details.dossier-details {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.dossier-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--secondary);
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    details.dossier-details[open] summary {
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Input group with always-visible label */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .input-group label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .input-control {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline-button);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+    }
+    select.input-control {
+      padding-right: var(--space-xl);
+    }
+
+    /* Footer */
+    .dossier-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .split-layout, .split-equal, .split-sidebar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-xl);
+        gap: var(--space-lg);
+      }
+      .figure-card { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / MASTHEAD -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">NT219 · MẬT MÃ HỌC</span>
+          <span class="dossier-meta">TUẦN 4 (AES) &amp; TUẦN 5 (CHẾ ĐỘ VẬN HÀNH MÃ KHỐI) · UIT VNU-HCM</span>
+        </div>
+        <span class="dossier-meta">BẢN ĐỒ KIẾN THỨC TRỰC QUAN</span>
+      </div>
+      <h1 class="title">Từ Nguyên thủy Khối AES đến Hệ thống Mã hóa An toàn</h1>
+      <p class="standfirst">Một thuật toán mã khối mạnh về toán học không tự động tạo nên hệ mật an toàn. Sức mạnh thực tế được quyết định qua chuỗi phụ thuộc ba tầng: Nguyên thủy an toàn → Chế độ vận hành an toàn → Triển khai an toàn.</p>
+      <p class="prose-lead">Bản đồ này hệ thống hóa toàn bộ kiến thức Tuần 4 và Tuần 5 theo cấu trúc phân cấp: giải phẫu lõi AES-128/192/256 trên trường hữu hạn, cầu nối mở rộng từ một khối 128-bit sang thông điệp dài, sơ đồ luồng 11 chế độ vận hành, cơ chế hỏng hóc khi dùng sai (rò rỉ mẫu, sửa bit, padding oracle, tái sử dụng nonce), và các tấn công triển khai (kênh kề, tiêm lỗi DFA).</p>
+
+      <nav aria-label="Điều hướng nhanh theo tầng kiến thức" class="pillar-grid">
+        <button type="button" class="pillar-card" onclick="jumpToSection('sec-map')">
+          <div class="pillar-head">
+            <span class="pillar-title">00 · Bản đồ Phân cấp</span>
+            <span class="pillar-tag">TỔNG QUAN</span>
+          </div>
+          <span class="pillar-desc">Cây liên kết 4 tầng giữa nguyên thủy AES, chế độ vận hành, lỗ hổng và phòng vệ.</span>
+        </button>
+        <button type="button" class="pillar-card" onclick="jumpToSection('sec-aes')">
+          <div class="pillar-head">
+            <span class="pillar-title">01 · Nguyên thủy AES</span>
+            <span class="pillar-tag">TUẦN 4</span>
+          </div>
+          <span class="pillar-desc">State 4×4 theo cột, 4 phép biến đổi vòng, số học GF(2⁸) và chiến lược Wide-Trail.</span>
+        </button>
+        <button type="button" class="pillar-card" onclick="jumpToSection('sec-modes-conf')">
+          <div class="pillar-head">
+            <span class="pillar-title">02 · Chế độ Bảo mật</span>
+            <span class="pillar-tag">TUẦN 5</span>
+          </div>
+          <span class="pillar-desc">ECB, CBC, CFB, OFB, CTR: sơ đồ luồng, IV vs Nonce, rò rỉ mẫu và malleability.</span>
+        </button>
+        <button type="button" class="pillar-card" onclick="jumpToSection('sec-aead')">
+          <div class="pillar-head">
+            <span class="pillar-title">03 · AEAD, Lưu trữ &amp; DFA</span>
+            <span class="pillar-tag">TUẦN 4–5</span>
+          </div>
+          <span class="pillar-desc">GCM, CCM, GCM-SIV, XTS, KW/KWP, cây quyết định chọn chế độ và kênh kề / DFA.</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- SECTION 0: INTERACTIVE HIERARCHICAL KNOWLEDGE MAP -->
+    <section id="sec-map" aria-labelledby="h-map">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">TỔNG QUAN HỆ THỐNG</span>
+          <span class="dossier-meta">SƠ ĐỒ PHÂN CẤP &amp; MỐI LIÊN HỆ NHÂN QUẢ</span>
+        </div>
+        <span class="dossier-meta">NHẤP VÀO NÚT BẤT KỲ ĐỂ TRUY VẾT QUAN HỆ</span>
+      </div>
+      <h2 id="h-map" class="section-title">00 · Bản đồ Kiến thức Phân tầng: Khi mỗi tầng phụ thuộc tầng trước</h2>
+      <p class="section-deck">Nhấp vào một khái niệm trong sơ đồ để làm nổi bật các phụ thuộc trực tiếp, mối đe dọa liên quan và đọc tóm tắt kỹ thuật ở khung bên cạnh.</p>
+
+      <div class="split-sidebar">
+        <div class="concept-map-wrap">
+          <svg class="concept-svg" viewBox="0 0 760 460" role="img" aria-label="Sơ đồ phân cấp kiến thức Tuần 4 và Tuần 5 môn Mật mã học">
+            <defs>
+              <marker id="arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)"/>
+              </marker>
+              <marker id="arrow-risk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/>
+              </marker>
+            </defs>
+
+            <!-- Tier labels -->
+            <text x="12" y="24" class="cmap-tier-label">Tầng 1 · Triết lý 3 lớp</text>
+            <text x="12" y="122" class="cmap-tier-label">Tầng 2 · Tuần 4: Lõi AES (1 khối 128-bit)</text>
+            <text x="12" y="246" class="cmap-tier-label">Tầng 3 · Tuần 5: Chế độ Vận hành (Dữ liệu thực tế)</text>
+            <text x="12" y="370" class="cmap-tier-label">Tầng 4 · Bề mặt Tấn công &amp; Phòng vệ</text>
+
+            <!-- Edges -->
+            <path id="edge-root-aes" class="cmap-edge" data-from="root" data-to="aes-core" d="M 380 78 L 220 132" marker-end="url(#arrow-solid)"/>
+            <path id="edge-root-mode" class="cmap-edge" data-from="root" data-to="mode-bridge" d="M 380 78 L 540 132" marker-end="url(#arrow-solid)"/>
+
+            <path id="edge-aes-spn" class="cmap-edge" data-from="aes-core" data-to="wide-trail" d="M 140 184 L 105 256" marker-end="url(#arrow-solid)"/>
+            <path id="edge-aes-bridge" class="cmap-edge" data-from="aes-core" data-to="mode-bridge" d="M 310 158 L 430 158" marker-end="url(#arrow-solid)"/>
+
+            <path id="edge-bridge-conf" class="cmap-edge" data-from="mode-bridge" data-to="conf-modes" d="M 480 184 L 315 256" marker-end="url(#arrow-solid)"/>
+            <path id="edge-bridge-aead" class="cmap-edge" data-from="mode-bridge" data-to="aead-modes" d="M 540 184 L 500 256" marker-end="url(#arrow-solid)"/>
+            <path id="edge-bridge-spec" class="cmap-edge" data-from="mode-bridge" data-to="spec-modes" d="M 600 184 L 665 256" marker-end="url(#arrow-solid)"/>
+
+            <!-- Risk edges -->
+            <path id="edge-aes-sca" class="cmap-edge is-risk" data-from="aes-core" data-to="sca-dfa" d="M 180 184 C 180 280, 120 320, 120 380" marker-end="url(#arrow-risk)"/>
+            <path id="edge-wt-sca" class="cmap-edge is-risk" data-from="wide-trail" data-to="sca-dfa" d="M 105 310 L 115 380" marker-end="url(#arrow-risk)"/>
+            <path id="edge-conf-ecb" class="cmap-edge is-risk" data-from="conf-modes" data-to="mode-attacks" d="M 290 310 L 310 380" marker-end="url(#arrow-risk)"/>
+            <path id="edge-conf-nonce" class="cmap-edge is-risk" data-from="conf-modes" data-to="nonce-fail" d="M 355 310 L 470 380" marker-end="url(#arrow-risk)"/>
+            <path id="edge-aead-nonce" class="cmap-edge is-risk" data-from="aead-modes" data-to="nonce-fail" d="M 495 310 L 495 380" marker-end="url(#arrow-risk)"/>
+            <path id="edge-aead-def" class="cmap-edge" data-from="aead-modes" data-to="defense" d="M 545 310 L 650 380" marker-end="url(#arrow-solid)"/>
+            <path id="edge-spec-def" class="cmap-edge" data-from="spec-modes" data-to="defense" d="M 665 310 L 665 380" marker-end="url(#arrow-solid)"/>
+
+            <!-- Nodes: Tier 1 -->
+            <g class="cmap-node is-selected" data-node="root" onclick="selectConceptNode('root')">
+              <rect x="235" y="34" width="290" height="44" rx="6"/>
+              <text x="380" y="54" text-anchor="middle" class="cmap-title">Hệ mật An toàn = 3 Tầng Phụ thuộc</text>
+              <text x="380" y="70" text-anchor="middle" class="cmap-sub">Lõi AES → Chế độ Vận hành → Triển khai Sạch</text>
+            </g>
+
+            <!-- Nodes: Tier 2 -->
+            <g class="cmap-node" data-node="aes-core" onclick="selectConceptNode('aes-core')">
+              <rect x="70" y="132" width="240" height="52" rx="6"/>
+              <text x="190" y="154" text-anchor="middle" class="cmap-title">Kiến trúc SPN của AES-128/192/256</text>
+              <text x="190" y="171" text-anchor="middle" class="cmap-sub">State 4×4 cột · SB · SR · MC · ARK · KeyExp</text>
+            </g>
+            <g class="cmap-node" data-node="mode-bridge" onclick="selectConceptNode('mode-bridge')">
+              <rect x="430" y="132" width="240" height="52" rx="6"/>
+              <text x="550" y="154" text-anchor="middle" class="cmap-title">Cầu nối: 1 Khối → Thông điệp Dài</text>
+              <text x="550" y="171" text-anchor="middle" class="cmap-sub">Mục tiêu: Pᵢ = Pⱼ ⇏ Cᵢ = Cⱼ (IV/Nonce/Tweak)</text>
+            </g>
+
+            <!-- Nodes: Tier 3 -->
+            <g class="cmap-node" data-node="wide-trail" onclick="selectConceptNode('wide-trail')">
+              <rect x="20" y="256" width="175" height="54" rx="6"/>
+              <text x="107" y="278" text-anchor="middle" class="cmap-title">Kháng Vi sai &amp; Tuyến tính</text>
+              <text x="107" y="295" text-anchor="middle" class="cmap-sub">S-box GF(2⁸) + MDS ≥ 25 S-box</text>
+            </g>
+            <g class="cmap-node" data-node="conf-modes" onclick="selectConceptNode('conf-modes')">
+              <rect x="215" y="256" width="185" height="54" rx="6"/>
+              <text x="307" y="278" text-anchor="middle" class="cmap-title">Chế độ Chỉ Bảo mật</text>
+              <text x="307" y="295" text-anchor="middle" class="cmap-sub">ECB · CBC · CFB · OFB · CTR</text>
+            </g>
+            <g class="cmap-node" data-node="aead-modes" onclick="selectConceptNode('aead-modes')">
+              <rect x="420" y="256" width="160" height="54" rx="6"/>
+              <text x="500" y="278" text-anchor="middle" class="cmap-title">Chế độ AEAD</text>
+              <text x="500" y="295" text-anchor="middle" class="cmap-sub">GCM · CCM · GCM-SIV</text>
+            </g>
+            <g class="cmap-node" data-node="spec-modes" onclick="selectConceptNode('spec-modes')">
+              <rect x="598" y="256" width="146" height="54" rx="6"/>
+              <text x="671" y="278" text-anchor="middle" class="cmap-title">Lưu trữ &amp; Khóa</text>
+              <text x="671" y="295" text-anchor="middle" class="cmap-sub">XTS · GMAC · KW/KWP</text>
+            </g>
+
+            <!-- Nodes: Tier 4 -->
+            <g class="cmap-node" data-node="sca-dfa" onclick="selectConceptNode('sca-dfa')">
+              <rect x="20" y="382" width="195" height="56" rx="6"/>
+              <text x="117" y="404" text-anchor="middle" class="cmap-title">Kênh kề &amp; Tiêm lỗi DFA</text>
+              <text x="117" y="421" text-anchor="middle" class="cmap-sub">Cache/Timing · CPA/DPA · Faults</text>
+            </g>
+            <g class="cmap-node" data-node="mode-attacks" onclick="selectConceptNode('mode-attacks')">
+              <rect x="230" y="382" width="180" height="56" rx="6"/>
+              <text x="320" y="404" text-anchor="middle" class="cmap-title">Rò rỉ Mẫu &amp; Oracle</text>
+              <text x="320" y="421" text-anchor="middle" class="cmap-sub">ECB pattern · CBC bit-flip/oracle</text>
+            </g>
+            <g class="cmap-node" data-node="nonce-fail" onclick="selectConceptNode('nonce-fail')">
+              <rect x="425" y="382" width="155" height="56" rx="6"/>
+              <text x="502" y="404" text-anchor="middle" class="cmap-title">Lặp Nonce / IV</text>
+              <text x="502" y="421" text-anchor="middle" class="cmap-sub">CTR/OFB keystream · GCM H</text>
+            </g>
+            <g class="cmap-node" data-node="defense" onclick="selectConceptNode('defense')">
+              <rect x="595" y="382" width="150" height="56" rx="6"/>
+              <text x="670" y="404" text-anchor="middle" class="cmap-title">Chuẩn Thực hành</text>
+              <text x="670" y="421" text-anchor="middle" class="cmap-sub">Verify-first · AES-NI · KDF</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside id="concept-detail" class="figure-card" aria-live="polite">
+          <!-- Populated dynamically on load & click -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 1: WEEK 4 - AES CORE -->
+    <section id="sec-aes" aria-labelledby="h-aes">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">TUẦN 4 · NGUYÊN THỦY AES</span>
+          <span class="dossier-meta">NIST FIPS 197-UPD1 · MẠNG THAY THẾ – HOÁN VỊ (SPN)</span>
+        </div>
+        <span class="dossier-meta">KHỐI CỐ ĐỊNH 128 BIT</span>
+      </div>
+      <h2 id="h-aes" class="section-title">01 · Giải phẫu Lõi AES: Phi tuyến, Khuếch tán &amp; Chiến lược Wide-Trail</h2>
+      <p class="section-deck">Thay thế DES (khối 64-bit, khóa hiệu dụng 56-bit quá nhỏ), AES chuẩn hóa kích thước khối 128-bit với 3 mức khóa và lặp lại bộ bốn biến đổi trên trường hữu hạn GF(2⁸).</p>
+
+      <!-- Variant table + Bridge -->
+      <div class="split-equal" style="margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <h3 class="sub-title">Tham số Chuẩn các Biến thể AES</h3>
+          <p class="mono-label" style="margin-bottom: var(--space-sm);">KÍCH THƯỚC KHỐI CỐ ĐỊNH N<sub>b</sub> = 4 TỪ 32-BIT (16 BYTE)</p>
+          <div class="table-scroll">
+            <table class="dossier-table">
+              <thead>
+                <tr>
+                  <th>Biến thể</th>
+                  <th>N<sub>k</sub> (từ khóa)</th>
+                  <th>Số vòng N<sub>r</sub></th>
+                  <th>Từ khóa mở rộng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>AES-128</strong></td>
+                  <td class="num-cell">4 (128 bit)</td>
+                  <td class="num-cell">10</td>
+                  <td class="num-cell">44 từ (11 khóa vòng)</td>
+                </tr>
+                <tr>
+                  <td><strong>AES-192</strong></td>
+                  <td class="num-cell">6 (192 bit)</td>
+                  <td class="num-cell">12</td>
+                  <td class="num-cell">52 từ (13 khóa vòng)</td>
+                </tr>
+                <tr>
+                  <td><strong>AES-256</strong></td>
+                  <td class="num-cell">8 (256 bit)</td>
+                  <td class="num-cell">14</td>
+                  <td class="num-cell">60 từ (15 khóa vòng)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="aside-box" style="margin-top: var(--space-md);">
+            <span class="index-num">LỊCH SỬ</span>
+            <span style="font-size: 0.9rem;">DES (16 vòng Feistel, khóa 56-bit) và 3DES hiện là di sản lịch sử, không phù hợp cho thiết kế mới do không gian khóa nhỏ và kích thước khối 64-bit dễ va chạm.</span>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <h3 class="sub-title">Ma trận Trạng thái 4×4: Quy tắc Nạp theo Cột</h3>
+          <p style="font-size: 0.95rem; margin-bottom: var(--space-sm);">16 byte đầu vào <span class="math-inline">in[0..15]</span> bắt buộc nạp <strong>theo cột</strong>: <span class="math-inline">s[r, c] = in[4c + r]</span>. Nạp nhầm theo hàng sẽ làm sai lệch toàn bộ phép dịch hàng, trộn cột và khóa vòng.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center;">
+            <div id="aes-state-grid" class="state-matrix-grid" role="group" aria-label="Ma trận trạng thái AES 4 nhân 4 nạp theo cột">
+              <!-- Populated by JS -->
+            </div>
+            <div id="aes-cell-info" style="flex: 1; min-width: 180px;">
+              <span class="tag tag-slate">VÍ DỤ FIPS 197</span>
+              <p style="font-size: 0.875rem; margin-top: var(--space-xs);">Nhấp vào một ô trong ma trận để xem chỉ số byte đầu vào <span class="math-inline">in[4c + r]</span> và cột tham gia phép MixColumns.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive AES Round Stepper -->
+      <div class="figure-card card-wrapper">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="sub-title" style="margin-bottom: 0;">Cơ chế Vận hành 1 Vòng Giữa &amp; Lịch sinh Khóa</h3>
+            <span class="mono-label">KHỞI TẠO: X(0) = P ⊕ K(0) → VÒNG 1..N<sub>r</sub>−1: ARK(MC(SR(SB(X)))) → VÒNG CUỐI: BỎ MIXCOLUMNS</span>
+          </div>
+          <span class="tag tag-gold">TƯƠNG TÁC BƯỚC VÒNG</span>
+        </div>
+
+        <div class="step-strip" role="tablist" aria-label="Các phép biến đổi trong AES">
+          <button type="button" class="step-btn is-active" data-aes-step="sb" onclick="selectAesStep('sb')">
+            <span class="step-kicker">BƯỚC 01 · PHI TUYẾN</span>
+            <span class="step-name">SubBytes (S-box)</span>
+          </button>
+          <button type="button" class="step-btn" data-aes-step="sr" onclick="selectAesStep('sr')">
+            <span class="step-kicker">BƯỚC 02 · HOÁN VỊ BYTE</span>
+            <span class="step-name">ShiftRows</span>
+          </button>
+          <button type="button" class="step-btn" data-aes-step="mc" onclick="selectAesStep('mc')">
+            <span class="step-kicker">BƯỚC 03 · KHUẾCH TÁN MDS</span>
+            <span class="step-name">MixColumns</span>
+          </button>
+          <button type="button" class="step-btn" data-aes-step="ark" onclick="selectAesStep('ark')">
+            <span class="step-kicker">BƯỚC 04 · TRỘN KHÓA</span>
+            <span class="step-name">AddRoundKey</span>
+          </button>
+          <button type="button" class="step-btn" data-aes-step="ks" onclick="selectAesStep('ks')">
+            <span class="step-kicker">ĐỘC LẬP · SINH KHÓA</span>
+            <span class="step-name">KeyExpansion</span>
+          </button>
+        </div>
+
+        <div id="aes-step-panel" class="adaptive-pair" style="margin-top: var(--space-lg); align-items: start;">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Wide-trail synthesis -->
+        <div class="callout is-good" style="margin-top: var(--space-lg);">
+          <strong>Logic Wide-Trail — Vì sao AES kháng Thám mã Vi sai &amp; Tuyến tính:</strong>
+          <ul style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-lg);">
+            <li><strong>S-box đơn lẻ:</strong> Với đầu vào khác 0 (<span class="math-inline">Δx ≠ 0</span>), số cặp trùng vi sai tối đa là 4 trên 256, nên xác suất vi sai cực đại <span class="math-inline">MDP = 4/256 = 2⁻⁶</span>; độ phi tuyến 112 cho độ tương quan tuyến tính <span class="math-inline">|Cor| ≤ 2⁻³</span>.</li>
+            <li><strong>Hiệu ứng dây chuyền 4 vòng:</strong> <span class="math-inline">MixColumns</span> là ma trận MDS có <em>branch number = 5</em> (một cột đầu vào thưa không thể giữ nguyên độ thưa sau nhân ma trận). Kết hợp <span class="math-inline">ShiftRows</span> trải byte sang các cột khác, chiến lược Wide-Trail đảm bảo tối thiểu <strong>25 S-box tích cực</strong> qua 4 vòng liên tiếp.</li>
+            <li><strong>Chặn đứng vết thám mã:</strong> Xác suất một vết vi sai qua 4 vòng <span class="math-inline">≤ (2⁻⁶)²⁵ = 2⁻¹⁵⁰</span>; độ lệch tuyến tính <span class="math-inline">≤ (2⁻³)²⁵ = 2⁻⁷⁵</span> — hoàn toàn vô hiệu trên 10–14 vòng.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BRIDGE + CLASSICAL CONFIDENTIALITY MODES -->
+    <section id="sec-modes-conf" aria-labelledby="h-conf">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">TUẦN 5 · CẦU NỐI &amp; CHẾ ĐỘ CỔ ĐIỂN</span>
+          <span class="dossier-meta">NIST SP 800-38A · TỪ MỘT KHỐI 128-BIT ĐẾN THÔNG ĐIỆP DÀI</span>
+        </div>
+        <span class="dossier-meta">CHỈ ĐẢM BẢO BÍ MẬT (KHÔNG TOÀN VẸN)</span>
+      </div>
+      <h2 id="h-conf" class="section-title">02 · Chế độ Vận hành Bảo mật Cổ điển: Cách Kết nối các Khối &amp; Lỗ hổng Điển hình</h2>
+      <p class="section-deck">Mục tiêu thiết kế cốt lõi của chế độ vận hành: bản mã không được phép làm lộ sự bằng nhau hay cấu trúc lặp lại của các khối bản rõ (P<sub>i</sub> = P<sub>j</sub> ⇏ C<sub>i</sub> = C<sub>j</sub>).</p>
+
+      <!-- Bridge: IV vs Nonce vs Tweak -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <h3 class="sub-title">Phân biệt 3 Tham số Ngữ cảnh Công khai (IV, Nonce, Tweak)</h3>
+        <div class="pillar-grid" style="margin-top: var(--space-sm);">
+          <div class="aside-box">
+            <span class="tag tag-warn">IV · INITIALIZATION VECTOR</span>
+            <p style="margin-top: var(--space-xs); font-size: 0.92rem;"><strong>Yêu cầu: Khó đoán (Unpredictable)</strong> trong chế độ mã hóa CBC. Nếu kẻ tấn công đoán trước được IV của thông điệp kế tiếp, chúng có thể thực hiện tấn công chọn bản rõ (chosen-plaintext) để kiểm tra sự trùng khớp khối đầu.</p>
+          </div>
+          <div class="aside-box">
+            <span class="tag tag-bad">NONCE · NUMBER USED ONCE</span>
+            <p style="margin-top: var(--space-xs); font-size: 0.92rem;"><strong>Yêu cầu: Duy nhất (Unique)</strong> dưới cùng một khóa <em>K</em>, không cần bí mật. Áp dụng cho CTR, GCM, CCM. Dùng bộ đếm xác định thường an toàn hơn kỳ vọng vào không gian ngẫu nhiên.</p>
+          </div>
+          <div class="aside-box">
+            <span class="tag tag-slate">TWEAK · NGỮ CẢNH VỊ TRÍ</span>
+            <p style="margin-top: var(--space-xs); font-size: 0.92rem;"><strong>Yêu cầu: Gắn vị trí dữ liệu</strong> (như số sector ổ đĩa trong XTS-AES). Cho phép cùng một dữ liệu ở hai sector khác nhau sinh ra hai bản mã khác nhau dù đọc/ghi ngẫu nhiên tại chỗ.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Mode Flow & Attack Simulator -->
+      <div class="figure-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="sub-title" style="margin-bottom: 0;">Trình Khám phá Sơ đồ Luồng &amp; Thí nghiệm Phá vỡ 5 Chế độ Cổ điển</h3>
+            <span class="mono-label">CHỌN CHẾ ĐỘ ĐỂ XEM LUỒNG XỬ LÝ, PHẦN CỨNG SONG SONG VÀ TÁC ĐỘNG KHI LỖI XẢY RA</span>
+          </div>
+          <span class="tag tag-gold">SƠ ĐỒ + THÍ NGHIỆM</span>
+        </div>
+
+        <div class="btn-row" role="tablist" aria-label="Chọn chế độ mã khối cổ điển" style="margin-bottom: var(--space-lg);">
+          <button type="button" class="btn is-active" data-mode-btn="ecb" onclick="selectConfMode('ecb')">ECB · Electronic Codebook</button>
+          <button type="button" class="btn" data-mode-btn="cbc" onclick="selectConfMode('cbc')">CBC · Cipher Block Chaining</button>
+          <button type="button" class="btn" data-mode-btn="cfb" onclick="selectConfMode('cfb')">CFB · Cipher Feedback</button>
+          <button type="button" class="btn" data-mode-btn="ofb" onclick="selectConfMode('ofb')">OFB · Output Feedback</button>
+          <button type="button" class="btn" data-mode-btn="ctr" onclick="selectConfMode('ctr')">CTR · Counter Mode</button>
+        </div>
+
+        <div id="conf-mode-panel" class="split-equal">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Comparison Table for 5 Classical Modes -->
+      <div style="margin-top: var(--space-lg);">
+        <h3 class="sub-title">Bảng So sánh Nhanh 5 Chế độ Chỉ Bảo mật</h3>
+        <div class="table-scroll">
+          <table class="dossier-table">
+            <thead>
+              <tr>
+                <th>Chế độ</th>
+                <th>Ẩn mẫu lặp</th>
+                <th>Padding</th>
+                <th>Song song Mã hóa</th>
+                <th>Song song Giải mã</th>
+                <th>Truy cập ngẫu nhiên</th>
+                <th>Toàn vẹn</th>
+                <th>Rủi ro chính &amp; Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ECB</strong></td>
+                <td><span class="tag tag-bad">Không</span></td>
+                <td>Có</td>
+                <td>Có</td>
+                <td>Có</td>
+                <td>Có</td>
+                <td><span class="tag tag-bad">Không</span></td>
+                <td>Xác định: <em>P<sub>i</sub> = P<sub>j</sub> ⇒ C<sub>i</sub> = C<sub>j</sub></em>, lộ cấu trúc dữ liệu. Không dùng cho thông điệp.</td>
+              </tr>
+              <tr>
+                <td><strong>CBC</strong></td>
+                <td><span class="tag tag-good">Có</span></td>
+                <td>Có</td>
+                <td>Không</td>
+                <td>Có</td>
+                <td>Hạn chế</td>
+                <td><span class="tag tag-bad">Không</span></td>
+                <td>Cần IV khó đoán; dễ bị sửa bit (<span class="math-inline">C<sub>i−1</sub> ⊕ Δ</span>) và tấn công Padding Oracle (~4096 truy vấn/khối).</td>
+              </tr>
+              <tr>
+                <td><strong>CFB</strong></td>
+                <td><span class="tag tag-good">Có</span></td>
+                <td>Không</td>
+                <td>Không</td>
+                <td>Có (CFB-128)</td>
+                <td>Hạn chế</td>
+                <td><span class="tag tag-bad">Không</span></td>
+                <td>Chỉ cần <span class="math-inline">E<sub>K</sub></span>; tự đồng bộ sau vài khối nếu mất bit, nhưng dễ bị sửa bit.</td>
+              </tr>
+              <tr>
+                <td><strong>OFB</strong></td>
+                <td><span class="tag tag-good">Có</span></td>
+                <td>Không</td>
+                <td>Không</td>
+                <td>Không</td>
+                <td>Không</td>
+                <td><span class="tag tag-bad">Không</span></td>
+                <td>Sinh dòng khóa tuần tự (tiền tính được); <strong>lặp IV là thảm họa</strong>, mất đồng bộ bit hỏng toàn bộ phần sau.</td>
+              </tr>
+              <tr>
+                <td><strong>CTR</strong></td>
+                <td><span class="tag tag-good">Có</span></td>
+                <td>Không</td>
+                <td>Có</td>
+                <td>Có</td>
+                <td>Có</td>
+                <td><span class="tag tag-bad">Không</span></td>
+                <td><strong>Tốt nhất cho chỉ-bảo-mật:</strong> song song toàn phần, chỉ dùng <span class="math-inline">E<sub>K</sub></span>. <strong>Cấm tuyệt đối lặp Nonce</strong>; dễ bị sửa bit nếu thiếu MAC.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AEAD, STORAGE, KEY WRAPPING & DECISION FLOW -->
+    <section id="sec-aead" aria-labelledby="h-aead">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">TUẦN 5 · AEAD &amp; CHẾ ĐỘ CHUYÊN BIỆT</span>
+          <span class="dossier-meta">BẢO MẬT + TOÀN VẸN + XÁC THỰC · LƯU TRỮ &amp; BỌC KHÓA</span>
+        </div>
+        <span class="dossier-meta">CHUẨN THỰC HÀNH HIỆN ĐẠI</span>
+      </div>
+      <h2 id="h-aead" class="section-title">03 · Mã hóa Xác thực (AEAD), Chế độ Chuyên biệt &amp; Cây Quyết định Thực tế</h2>
+      <p class="section-deck">Chỉ giấu nội dung là chưa đủ: kẻ tấn công mạng có thể sửa bit bản mã (malleability), tráo khối, phát lại gói tin cũ hoặc dò thông báo lỗi giải mã. AEAD giải quyết trọn vẹn tại một giao diện thống nhất.</p>
+
+      <!-- AEAD Gold Rule -->
+      <div class="callout is-gold" style="margin-bottom: var(--space-lg);">
+        <strong>Giao diện Chuẩn AEAD &amp; Quy tắc Sống còn “Verify-then-Release”:</strong>
+        <p style="margin-top: var(--space-xs);">Mã hóa nhận <span class="math-inline">(K, N, A, P) → (C, T)</span> trong đó <strong>P</strong> vừa được mã hóa vừa được xác thực, còn <strong>A (Associated Data)</strong> như tiêu đề gói tin/số thứ tự được xác thực toàn vẹn nhưng giữ ở dạng rõ. Khi giải mã <span class="math-inline">(K, N, A, C, T)</span>: <strong>tuyệt đối không giải phóng bất kỳ byte bản rõ nào cho tầng ứng dụng trước khi thẻ <em>T</em> được xác minh hợp lệ</strong> (tránh lỗi thiết kế <em>Decrypt-before-Verify</em> như bài thực hành Tuần 3).</p>
+      </div>
+
+      <!-- 3 AEAD + 3 Specialized Cards -->
+      <div class="pillar-grid" style="margin-top: 0; margin-bottom: var(--space-lg);">
+        <article class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="tag tag-good">MẶC ĐỊNH MẠNG · TLS 1.3</span>
+            <span class="index-num">AEAD-01</span>
+          </div>
+          <h3 class="sub-title">AES-GCM (Galois/Counter Mode)</h3>
+          <p style="font-size: 0.92rem;">Kết hợp <strong>CTR</strong> (mã hóa song song) và <strong>GHASH</strong> trên trường <span class="math-inline">GF(2¹²⁸)</span> với khóa con băm <span class="math-inline">H = E<sub>K</sub>(0¹²⁸)</span>.</p>
+          <ul style="font-size: 0.875rem; padding-left: var(--space-md); margin: var(--space-sm) 0;">
+            <li>Với IV 96-bit: <span class="math-inline">J<sub>0</sub> = IV ∥ 0³¹ ∥ 1</span>. Bản rõ dùng <span class="math-inline">inc₃₂(J<sub>0</sub>)</span>; thẻ <em>T</em> dùng mặt nạ <span class="math-inline">E<sub>K</sub>(J<sub>0</sub>)</span> tách biệt.</li>
+            <li>GHASH nhân cả AAD đệm, bản mã đệm và khối độ dài 64-bit <span class="math-inline">[len(A)]₆₄ ∥ [len(C)]₆₄</span>.</li>
+          </ul>
+          <div class="callout is-danger" style="font-size: 0.85rem; padding: var(--space-sm);">
+            <strong>Thảm họa lặp Nonce:</strong> Cùng <span class="math-inline">(K, J<sub>0</sub>)</span> làm lặp dòng khóa (<span class="math-inline">C₁⊕C₂ = P₁⊕P₂</span>) VÀ lặp mặt nạ thẻ <span class="math-inline">E<sub>K</sub>(J<sub>0</sub>)</span>, cho phép giải phương trình đại số tìm ra <em>H</em> để giả mạo thẻ tùy ý!
+          </div>
+        </article>
+
+        <article class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="tag tag-slate">NHÚNG · IEEE 802.11i / WPA2</span>
+            <span class="index-num">AEAD-02</span>
+          </div>
+          <h3 class="sub-title">AES-CCM (Counter with CBC-MAC)</h3>
+          <p style="font-size: 0.92rem;">Thực hiện <strong>Authenticate-then-Encrypt</strong> bằng duy nhất khối nguyên thủy <span class="math-inline">E<sub>K</sub></span>: tính CBC-MAC trước trên bản rõ rồi mới dùng CTR mã hóa.</p>
+          <ul style="font-size: 0.875rem; padding-left: var(--space-md); margin: var(--space-sm) 0;">
+            <li>Tạo khối <span class="math-inline">B<sub>0</sub></span> (cờ + nonce + độ dài bản rõ), nối <span class="math-inline">fmt(A) ∥ P</span> qua CBC-MAC để ra giá trị xác thực.</li>
+            <li>Khối đếm <span class="math-inline">I<sub>0</sub></span> che thẻ <em>T</em>; các khối <span class="math-inline">I₁, I₂…</span> mã hóa bản rõ.</li>
+            <li><strong>Đánh đổi:</strong> Quy tắc định dạng cứng nhắc, ít song song và chậm hơn GCM trong phần mềm, vẫn bắt buộc Nonce duy nhất.</li>
+          </ul>
+        </article>
+
+        <article class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="tag tag-gold">KHÁNG LỖI NONCE · RFC 8452</span>
+            <span class="index-num">AEAD-03</span>
+          </div>
+          <h3 class="sub-title">AES-GCM-SIV (Synthetic IV)</h3>
+          <p style="font-size: 0.92rem;">Dẫn xuất cặp khóa con riêng <span class="math-inline">(K<sub>H</sub>, K<sub>E</sub>)</span> từ khóa chủ và Nonce; tính <strong>POLYVAL</strong> trên AAD và bản rõ <em>P</em>, trộn với Nonce rồi mã hóa tạo Synthetic IV/Tag <em>T</em>, sau đó dùng chính <em>T</em> làm bộ đếm CTR.</p>
+          <div class="callout is-gold" style="font-size: 0.85rem; padding: var(--space-sm); margin-top: var(--space-sm);">
+            <strong>Kháng lạm dụng ≠ Cho phép lặp:</strong> Nếu lỡ lặp Nonce, GCM-SIV không sụp đổ mất khóa <em>H</em> như GCM, nhưng 2 thông điệp giống hệt nhau vẫn cho cùng bản mã (lộ sự trùng lặp thông điệp).
+          </div>
+        </article>
+      </div>
+
+      <div class="pillar-grid" style="margin-top: 0; margin-bottom: var(--space-lg);">
+        <article class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="tag tag-slate">LƯU TRỮ SECTOR Ổ ĐĨA</span>
+            <span class="index-num">SPEC-01</span>
+          </div>
+          <h3 class="sub-title">XTS-AES</h3>
+          <p style="font-size: 0.92rem;">Dùng 2 khóa độc lập: <span class="math-inline">K₁</span> mã hóa dữ liệu, <span class="math-inline">K₂</span> tạo tweak từ chỉ số sector <em>DU</em>. Mỗi khối trong sector nhân thêm <span class="math-inline">αⁱ</span> trên <span class="math-inline">GF(2¹²⁸)</span> (<span class="math-inline">T<sub>i+1</sub> = α T<sub>i</sub></span>) nên <span class="math-inline">P<sub>i</sub> = P<sub>j</sub> ⇏ C<sub>i</sub> = C<sub>j</sub></span>.</p>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant);">Giới hạn <span class="math-inline">≤ 2²⁰</span> khối/đơn vị. <strong>Không cung cấp toàn vẹn thông điệp</strong> (không chống được tráo đổi/di dời khối nếu thiếu lớp toàn vẹn riêng).</p>
+        </article>
+
+        <article class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="tag tag-slate">CHỈ XÁC THỰC</span>
+            <span class="index-num">SPEC-02</span>
+          </div>
+          <h3 class="sub-title">AES-GMAC</h3>
+          <p style="font-size: 0.92rem;">Tách riêng nhánh xác thực GHASH của AES-GCM để tạo mã xác thực thông điệp (MAC) hiệu năng cao nhờ tăng tốc phần cứng <span class="math-inline">AES-NI / CLMUL</span>. Toàn bộ đầu vào nằm ở AAD, không mã hóa dữ liệu hàng loạt.</p>
+        </article>
+
+        <article class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <span class="tag tag-slate">BỌC KHÓA MẬT MÃ</span>
+            <span class="index-num">SPEC-03</span>
+          </div>
+          <h3 class="sub-title">AES-KW &amp; AES-KWP</h3>
+          <p style="font-size: 0.92rem;">Bảo vệ các đối tượng khóa (DEK, khóa phân cấp) theo bán khối 64-bit và thanh ghi toàn vẹn <span class="math-inline">A₀ = A6A6A6A6A6A6A6A6</span> (KW, <span class="math-inline">n ≥ 2</span>) hoặc <span class="math-inline">A65959A6 ∥ MLI</span> kèm đệm 0 (KWP). Trộn 6 lượt (<span class="math-inline">6n</span> bước AES), không dùng cho dữ liệu lớn.</p>
+        </article>
+      </div>
+
+      <!-- Interactive Decision Tree -->
+      <div class="figure-card" style="margin-bottom: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="sub-title" style="margin-bottom: 0;">Cây Quyết định Thực hành: Chọn Đúng Chế độ cho Bài toán</h3>
+            <span class="mono-label">CHỌN MỘT BÀI TOÁN ĐỂ XEM KHUYẾN NGHỊ CHUẨN VÀ LÝ DO PHẢN BIỆN</span>
+          </div>
+          <span class="tag tag-gold">QUYẾT ĐỊNH THIẾT KẾ</span>
+        </div>
+
+        <div class="split-sidebar">
+          <div class="input-group">
+            <label for="decision-select">Mô hình dữ liệu &amp; Ràng buộc vận hành</label>
+            <select id="decision-select" class="input-control" onchange="updateDecisionFlow(this.value)">
+              <option value="net">1. Dữ liệu mạng / API ứng dụng thông thường (kiểm soát tốt Nonce)</option>
+              <option value="misuse">2. Ứng dụng phân tán có rủi ro vô tình lặp Nonce (stateless / VM snapshot)</option>
+              <option value="embedded">3. Thiết bị nhúng / chuẩn công nghiệp (WPA2, chỉ có lõi AES thuần)</option>
+              <option value="disk">4. Mã hóa toàn bộ ổ đĩa / phân vùng theo từng sector cố định</option>
+              <option value="keywrap">5. Đóng gói, truyền tải hoặc lưu trữ khóa mã hóa (KEK bọc DEK)</option>
+              <option value="authonly">6. Chỉ cần xác thực tính toàn vẹn (dữ liệu không cần giấu bí mật)</option>
+            </select>
+            <div style="margin-top: var(--space-sm); font-size: 0.875rem; color: var(--on-surface-variant);">
+              <strong>Nguyên tắc khóa học:</strong> Đừng chọn một chế độ chuyên biệt chỉ vì nó dùng AES — chỉ chọn khi mục tiêu bảo mật của chế độ khớp hoàn toàn với mô hình dữ liệu.
+            </div>
+          </div>
+          <div id="decision-output" class="aside-box" aria-live="polite">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete 11-Mode Filterable Comparison Table -->
+      <div class="figure-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="sub-title" style="margin-bottom: 0;">Ma trận Toàn diện 11 Chế độ Vận hành Mã khối</h3>
+            <span class="mono-label">HIỆU NĂNG SONG SONG · TIỀN TÍNH · AN TOÀN KHI DÙNG SAI</span>
+          </div>
+          <div class="btn-row" role="group" aria-label="Lọc chế độ theo nhóm">
+            <button type="button" class="btn is-active" data-filter="all" onclick="filterModeTable('all')">Tất cả (11)</button>
+            <button type="button" class="btn" data-filter="conf" onclick="filterModeTable('conf')">Chỉ Bảo mật</button>
+            <button type="button" class="btn" data-filter="aead" onclick="filterModeTable('aead')">AEAD</button>
+            <button type="button" class="btn" data-filter="spec" onclick="filterModeTable('spec')">Lưu trữ &amp; Khóa</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="dossier-table" id="all-modes-table">
+            <thead>
+              <tr>
+                <th>Chế độ</th>
+                <th>Nhóm</th>
+                <th>Song song (Enc / Dec)</th>
+                <th>Tiền tính dòng</th>
+                <th>Rủi ro lớn nhất nếu dùng sai</th>
+                <th>Khuyến nghị thực tế</th>
+              </tr>
+            </thead>
+            <tbody id="all-modes-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: IMPLEMENTATION ATTACKS, DEPLOYMENT & SELF-CHECK -->
+    <section id="sec-impl" aria-labelledby="h-impl">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">TUẦN 4 &amp; 5 · TRIỂN KHAI &amp; PHẢN BIỆN</span>
+          <span class="dossier-meta">TẤN CÔNG KÊNH KỀ · DFA · CHUẨN TRIỂN KHAI 2026</span>
+        </div>
+        <span class="dossier-meta">TẦNG THỰC THI PHẦN CỨNG / PHẦN MỀM</span>
+      </div>
+      <h2 id="h-impl" class="section-title">04 · Tấn công Triển khai (Side-Channel &amp; DFA) và Nguyên tắc Phòng vệ</h2>
+      <p class="section-deck">Ngay cả khi lõi AES và chế độ AEAD đều chuẩn xác về toán học, một cài đặt phần mềm hoặc phần cứng bất cẩn vẫn có thể làm lộ khóa bí mật.</p>
+
+      <div class="pillar-grid" style="margin-top: 0; margin-bottom: var(--space-lg);">
+        <div class="figure-card">
+          <span class="tag tag-bad">PHẦN MỀM · CACHE / TIMING</span>
+          <h3 class="sub-title" style="margin-top: var(--space-sm);">Kênh kề Thời gian &amp; Bộ nhớ đệm</h3>
+          <p style="font-size: 0.9rem;">Cài đặt AES dùng bảng tra (T-table) thực hiện truy cập bộ nhớ ở địa chỉ phụ thuộc khóa bí mật. Độ trễ cache hit/miss tiết lộ chỉ số S-box.</p>
+          <p style="font-size: 0.875rem; color: var(--positive); font-weight: 600;">Phòng vệ: Dùng tập lệnh phần cứng (AES-NI, ARM Crypto Extensions) hoặc thuật toán bitsliced thời gian hằng.</p>
+        </div>
+
+        <div class="figure-card">
+          <span class="tag tag-bad">VẬT LÝ · POWER / EM</span>
+          <h3 class="sub-title" style="margin-top: var(--space-sm);">Phân tích Công suất &amp; Điện từ</h3>
+          <p style="font-size: 0.9rem;">Tiêu thụ điện năng hoặc bức xạ điện từ tương quan với giá trị trung gian như <span class="math-inline">S(P<sub>i</sub> ⊕ K<sub>i</sub>)</span>. Tấn công CPA/DPA và mô hình hóa (như bộ dữ liệu <strong>ASCAD</strong> trên ATMega8515, <strong>ChipWhisperer</strong>) khôi phục từng byte khóa qua độ đo entropy đoán (guessing entropy).</p>
+          <p style="font-size: 0.875rem; color: var(--positive); font-weight: 600;">Phòng vệ: Masking, hiding/cân bằng tải, xáo trộn thứ tự (shuffling), nguồn ngẫu nhiên chất lượng cao.</p>
+        </div>
+
+        <div class="figure-card">
+          <span class="tag tag-bad">PHẦN CỨNG · TIÊM LỖI DFA</span>
+          <h3 class="sub-title" style="margin-top: var(--space-sm);">Differential Fault Analysis</h3>
+          <p style="font-size: 0.9rem;">Chích xung nhịp, điện áp, laser hoặc EM vào chip khi tính AES. So sánh cặp bản mã đúng – lỗi tạo hệ phương trình tìm khóa vòng cuối chỉ với vài lỗi đặt đúng chỗ.</p>
+          <div class="callout is-danger" style="font-size: 0.85rem; padding: var(--space-sm);">
+            <strong>Hiểu lầm phổ biến:</strong> AEAD bảo vệ toàn vẹn dữ liệu truyền, nhưng <strong>không chống được DFA</strong> tiêm lỗi trực tiếp vào bên trong bộ thực thi AES! Cần tính toán dư thừa, kiểm tra chẵn lẻ và <em>infective computation</em>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Deployment Guidance 2026 -->
+      <div class="split-equal" style="margin-bottom: var(--space-lg);">
+        <div class="callout is-good">
+          <h3 class="sub-title">Nên Ưu tiên Triển khai (2026)</h3>
+          <ul style="margin: 0; padding-left: var(--space-lg); font-size: 0.93rem;">
+            <li><strong>AES-GCM</strong> (với kỷ luật Nonce nghiêm ngặt + hỗ trợ phần cứng AES-NI/CLMUL) hoặc <strong>ChaCha20-Poly1305</strong>.</li>
+            <li>Trong <strong>TLS 1.3 (RFC 9846)</strong> &amp; <strong>QUIC</strong>: chỉ dùng AEAD (<span class="math-inline">AES-128-GCM</span> bắt buộc; <span class="math-inline">AES-256-GCM</span> / <span class="math-inline">ChaCha20-Poly1305</span> khuyến nghị).</li>
+            <li><strong>AES-GCM-SIV</strong> khi khó triệt tiêu hoàn toàn rủi ro tái sử dụng Nonce.</li>
+            <li>Dùng thư viện chuẩn đã kiểm định (ví dụ lớp <span class="math-inline">AESGCM</span> trong Python <span class="math-inline">cryptography</span>) và tách khóa theo ngữ cảnh bằng KDF.</li>
+          </ul>
+        </div>
+
+        <div class="callout is-danger">
+          <h3 class="sub-title">Cần Tránh trong Thiết kế Mới</h3>
+          <ul style="margin: 0; padding-left: var(--space-lg); font-size: 0.93rem;">
+            <li><strong>ECB</strong> cho mọi dữ liệu có cấu trúc hoặc nhiều hơn 1 khối.</li>
+            <li><strong>CBC / CTR không kèm xác thực</strong> cho thông điệp ứng dụng (lỗ hổng sửa bit, padding oracle).</li>
+            <li>Tự ghép chế độ kiểu <em>“Encrypt-then-Hash”</em> tự chế, hoặc dùng <span class="math-inline">openssl enc</span> (không hỗ trợ AEAD như GCM/CCM).</li>
+            <li>Phản hồi lỗi khác biệt (padding sai vs MAC sai) hoặc rò rỉ thời gian so sánh thẻ.</li>
+            <li>Bảng tra T-table phụ thuộc khóa bí mật trên môi trường có nguy cơ side-channel.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Self-Check Exercises -->
+      <div class="figure-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="sub-title" style="margin-bottom: 0;">Kiểm tra Nhanh Tư duy Phản biện (Bài tập Tuần 4–5)</h3>
+            <span class="mono-label">CHỌN PHƯƠNG ÁN TRẢ LỜI ĐỂ XEM PHÂN TÍCH GIẢ ĐỊNH BỊ VI PHẠM</span>
+          </div>
+          <span class="tag tag-slate" id="quiz-score-badge">ĐÃ TRẢ LỜI: 0 / 4</span>
+        </div>
+        <div id="quiz-container" class="adaptive-pair">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="dossier-footer">
+      <details class="dossier-details" style="margin-bottom: var(--space-md);">
+        <summary>Ghi chú Thuật ngữ &amp; Phép tính GF(2⁸) chi tiết (Phụ lục Tuần 4)</summary>
+        <div style="font-size: 0.9rem;">
+          <p><strong>Biểu diễn đa thức trên GF(2⁸):</strong> Mỗi byte <span class="math-inline">b = (b₇b₆…b₀)₂</span> tương ứng đa thức <span class="math-inline">b₇x⁷ + … + b₀</span> modulo <span class="math-inline">m(x) = x⁸ + x⁴ + x³ + x + 1 (0x11B)</span>.</p>
+          <p><strong>Phép cộng là XOR từng bit:</strong> <span class="math-inline">0x57 ⊕ 0x83 = 0xD4</span>.</p>
+          <p><strong>Phép nhân xtime ρ(u):</strong> Dịch trái 1 bit mod 256; nếu bit cao nhất <span class="math-inline">MSB(u) = 1</span> thì XOR thêm <span class="math-inline">0x1B</span>. Phép nhân tổng quát: <span class="math-inline">0x57 ⊙ 0x83 = ρ⁰(0x57) ⊕ ρ¹(0x57) ⊕ ρ⁷(0x57) = 0xC1</span>.</p>
+        </div>
+      </details>
+      <p><strong>Nguồn học liệu đối chiếu:</strong> Bài giảng môn Mật mã học NT219 — Tuần 4 (<em>Modern Symmetric Ciphers – AES</em>) &amp; Tuần 5 (<em>Cryptanalysis the Modes of Operation of Block Ciphers</em>), TS. Nguyễn Ngọc Tú (UIT, VNU-HCM); cùng các chuẩn kỹ thuật được trích dẫn trong bài giảng: NIST FIPS 197-upd1 (AES), NIST SP 800-38A/C/D (Modes, CCM, GCM/GMAC), RFC 8452 (AES-GCM-SIV), RFC 9846 (TLS 1.3), và kho dữ liệu kênh kề ANSSI/CEA ASCAD.</p>
+    </footer>
+  </main>
+
+  <script>
+    /* ========= 1. NAVIGATION ========= */
+    function jumpToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ========= 2. CONCEPT MAP DATA & LOGIC ========= */
+    const CONCEPT_NODES = {
+      'root': {
+        title: `Triết lý Hệ mật 3 Tầng Phụ thuộc`,
+        badge: `CHỦ ĐỀ TRUNG TÂM`,
+        tagClass: `tag-gold`,
+        summary: `Một khối AES 128-bit an toàn về toán học không đồng nghĩa với một hệ thống truyền thông an toàn. Lỗ hổng thường xảy ra ở ranh giới kết nối giữa các tầng: chọn sai chế độ, lặp nonce, lộ oracle lỗi hoặc rò rỉ vật lý khi thực thi.`,
+        links: [
+          `Cần Lõi AES mạnh để làm hàm hoán vị khối giả ngẫu nhiên.`,
+          `Cần Chế độ Vận hành đúng để mở rộng sang thông điệp dài và thêm xác thực.`,
+          `Cần Triển khai constant-time / chống lỗi để giữ bí mật khóa thực thi.`
+        ],
+        related: [`aes-core`, `mode-bridge`],
+        edges: [`edge-root-aes`, `edge-root-mode`]
+      },
+      'aes-core': {
+        title: `Kiến trúc SPN của AES-128 / 192 / 256`,
+        badge: `TUẦN 4 · NGUYÊN THỦY`,
+        tagClass: `tag-slate`,
+        summary: `Mạng thay thế – hoán vị hoạt động trên ma trận State 4×4 byte nạp theo cột. Mỗi vòng giữa thực hiện 4 phép biến đổi: SubBytes → ShiftRows → MixColumns → AddRoundKey (vòng cuối bỏ MixColumns).`,
+        links: [
+          `Nạp sai theo hàng làm hỏng hoàn toàn ShiftRows, MixColumns và khóa vòng.`,
+          `KeyExpansion mở rộng 4/6/8 từ khóa thành 44/52/60 từ cho 10/12/14 vòng.`,
+          `Là hàm hoán vị E<sub>K</sub>:{0,1}¹²⁸ → {0,1}¹²⁸ làm nền cho mọi chế độ Tuần 5.`
+        ],
+        related: [`root`, `wide-trail`, `mode-bridge`, `sca-dfa`],
+        edges: [`edge-root-aes`, `edge-aes-spn`, `edge-aes-bridge`, `edge-aes-sca`]
+      },
+      'wide-trail': {
+        title: `Kháng Thám mã Vi sai & Tuyến tính (Wide-Trail)`,
+        badge: `TUẦN 4 · TOÁN HỌC`,
+        tagClass: `tag-good`,
+        summary: `SubBytes là thành phần phi tuyến duy nhất (MDP = 2⁻⁶, |Cor| ≤ 2⁻³). MixColumns có branch number = 5 kết hợp ShiftRows bắt buộc bất kỳ vết vi sai/tuyến tính nào qua 4 vòng liên tiếp phải đi qua ít nhất 25 S-box tích cực.`,
+        links: [
+          `Chặn xác suất vết vi sai 4 vòng ≤ (2⁻⁶)²⁵ = 2⁻¹⁵⁰.`,
+          `Chặn tương quan tuyến tính 4 vòng ≤ (2⁻³)²⁵ = 2⁻⁷⁵.`,
+          `Tuy nhiên, S-box dùng bảng tra T-table lại dễ gây rò rỉ cache/thời gian.`
+        ],
+        related: [`aes-core`, `sca-dfa`],
+        edges: [`edge-aes-spn`, `edge-wt-sca`]
+      },
+      'mode-bridge': {
+        title: `Cầu nối: Từ 1 Khối Cố định đến Dữ liệu Dài`,
+        badge: `CẦU NỐI TUẦN 4 → 5`,
+        tagClass: `tag-gold`,
+        summary: `AES chỉ xử lý đúng 128 bit. Khi mã hóa văn bản, ảnh, gói tin hoặc ổ đĩa, chế độ vận hành quy định cách xâu chuỗi các khối và đảm bảo nguyên lý: P<sub>i</sub> = P<sub>j</sub> ⇏ C<sub>i</sub> = C<sub>j</sub>.`,
+        links: [
+          `Sử dụng IV (khó đoán), Nonce (duy nhất) hoặc Tweak (gắn vị trí) để khử tương quan.`,
+          `Phân chia thành 3 nhóm lớn: Chỉ bảo mật, AEAD và Chế độ chuyên biệt.`
+        ],
+        related: [`root`, `aes-core`, `conf-modes`, `aead-modes`, `spec-modes`],
+        edges: [`edge-root-mode`, `edge-aes-bridge`, `edge-bridge-conf`, `edge-bridge-aead`, `edge-bridge-spec`]
+      },
+      'conf-modes': {
+        title: `Nhóm Chế độ Chỉ Bảo mật (ECB, CBC, CFB, OFB, CTR)`,
+        badge: `TUẦN 5 · CỔ ĐIỂN`,
+        tagClass: `tag-warn`,
+        summary: `Chỉ giấu nội dung bản rõ, không phát hiện sửa đổi. CTR là lựa chọn tốt nhất trong nhóm này nhờ song song hóa và không cần padding, nhưng bắt buộc phải kết hợp thêm MAC hoặc chuyển sang AEAD.`,
+        links: [
+          `ECB vi phạm P<sub>i</sub> = P<sub>j</sub> ⇏ C<sub>i</sub> = C<sub>j</sub>, làm lộ mẫu lặp.`,
+          `CBC/CFB/CTR đều có thể bị kẻ tấn công sửa bit bản rõ có kiểm soát (malleability).`,
+          `OFB và CTR sụp đổ hoàn toàn khi tái sử dụng IV/Nonce.`
+        ],
+        related: [`mode-bridge`, `mode-attacks`, `nonce-fail`],
+        edges: [`edge-bridge-conf`, `edge-conf-ecb`, `edge-conf-nonce`]
+      },
+      'aead-modes': {
+        title: `Nhóm Mã hóa Xác thực AEAD (GCM, CCM, GCM-SIV)`,
+        badge: `TUẦN 5 · KHUYẾN NGHỊ`,
+        tagClass: `tag-good`,
+        summary: `Cung cấp đồng thời tính bí mật của P và tính toàn vẹn + xác thực cho cả P lẫn dữ liệu liên kết A (AAD). Chuẩn bắt buộc trong TLS 1.3 (RFC 9846) và QUIC.`,
+        links: [
+          `AES-GCM nhanh nhất (song song + tăng tốc phần cứng), nhưng rất nhạy cảm với lặp Nonce.`,
+          `AES-GCM-SIV giảm thiểu thảm họa khi lỡ lặp Nonce (chỉ lộ nếu bản rõ trùng hệt).`,
+          `Buộc phải Verify thẻ T trước khi giải phóng bản rõ.`
+        ],
+        related: [`mode-bridge`, `nonce-fail`, `defense`],
+        edges: [`edge-bridge-aead`, `edge-aead-nonce`, `edge-aead-def`]
+      },
+      'spec-modes': {
+        title: `Nhóm Chuyên biệt: Lưu trữ, Xác thực & Bọc khóa`,
+        badge: `TUẦN 5 · CHUYÊN DỤNG`,
+        tagClass: `tag-slate`,
+        summary: `Giải quyết các bài toán không phù hợp với dòng gói tin mạng thông thường: sector ổ đĩa truy cập ngẫu nhiên (XTS-AES), chỉ xác thực tốc độ cao (GMAC), hoặc bọc khóa (KW/KWP).`,
+        links: [
+          `XTS-AES dùng 2 khóa (K₁, K₂) và Tweak lũy thừa αⁱ, không bảo vệ toàn vẹn.`,
+          `AES-KW/KWP trộn 6 lượt qua thanh ghi 64-bit, chỉ dành cho đối tượng khóa.`
+        ],
+        related: [`mode-bridge`, `defense`],
+        edges: [`edge-bridge-spec`, `edge-spec-def`]
+      },
+      'sca-dfa': {
+        title: `Tấn công Kênh kề & Tiêm lỗi Phần cứng (DFA)`,
+        badge: `RỦI RO TRIỂN KHAI`,
+        tagClass: `tag-bad`,
+        summary: `Khai thác phần mềm tra bảng T-table (timing/cache), đo công suất/điện từ (CPA/DPA trên giá trị trung gian S(P<sub>i</sub> ⊕ K<sub>i</sub>)), hoặc chích lỗi ở các vòng cuối để khôi phục khóa.`,
+        links: [
+          `Phá vỡ mật mã ngay cả khi dùng AES-256 và chế độ AEAD.`,
+          `AEAD không ngăn được DFA bên trong hàm AES; cần phần cứng AES-NI, masking, hoặc tính toán dư thừa.`
+        ],
+        related: [`aes-core`, `wide-trail`],
+        edges: [`edge-aes-sca`, `edge-wt-sca`]
+      },
+      'mode-attacks': {
+        title: `Rò rỉ Mẫu, Sửa bit (Malleability) & Padding Oracle`,
+        badge: `RỦI RO CHẾ ĐỘ`,
+        tagClass: `tag-bad`,
+        summary: `ECB để lộ hình dạng/bản ghi trùng nhau. CBC không xác thực cho phép sửa P<sub>i</sub> bằng C<sub>i−1</sub> ⊕ Δ và giải mã từng byte qua 1 bit phản hồi lỗi padding (~4096 truy vấn/khối).`,
+        links: [
+          `Giải pháp triệt để: chuyển sang AEAD và trả về thông báo lỗi đồng nhất.`
+        ],
+        related: [`conf-modes`],
+        edges: [`edge-conf-ecb`]
+      },
+      'nonce-fail': {
+        title: `Thảm họa Tái sử dụng Nonce / IV`,
+        badge: `RỦI RO NGHIÊM TRỌNG`,
+        tagClass: `tag-bad`,
+        summary: `Trong OFB và CTR, lặp (K, Nonce) tạo lại cùng keystream Z nên C₁ ⊕ C₂ = P₁ ⊕ P₂. Trong AES-GCM, ngoài lộ P₁ ⊕ P₂, mặt nạ thẻ E<sub>K</sub>(J₀) bị lặp còn để lộ khóa băm H, cho phép giả mạo thẻ xác thực.`,
+        links: [
+          `Phòng tránh bằng bộ đếm đơn điệu, tách khóa theo KDF hoặc dùng AES-GCM-SIV.`
+        ],
+        related: [`conf-modes`, `aead-modes`],
+        edges: [`edge-conf-nonce`, `edge-aead-nonce`]
+      },
+      'defense': {
+        title: `Chuẩn Thực hành An toàn (2026)`,
+        badge: `PHÒNG VỆ TỔNG THỂ`,
+        tagClass: `tag-good`,
+        summary: `Dùng AEAD mặc định (AES-GCM / ChaCha20-Poly1305), kiểm soát Nonce nghiêm ngặt, Verify-then-Release, sử dụng thư viện chuẩn kết hợp AES-NI, và giữ thông báo lỗi giải mã bất khả phân biệt.`,
+        links: [
+          `Tuyệt đối tránh ECB, CBC/CTR trần, và tự ghép Encrypt-then-Hash.`
+        ],
+        related: [`aead-modes`, `spec-modes`],
+        edges: [`edge-aead-def`, `edge-spec-def`]
+      }
+    };
+
+    function selectConceptNode(nodeId) {
+      const info = CONCEPT_NODES[nodeId];
+      if (!info) return;
+
+      const allNodes = document.querySelectorAll('.cmap-node');
+      const allEdges = document.querySelectorAll('.cmap-edge');
+
+      allNodes.forEach((n) => {
+        const id = n.getAttribute('data-node');
+        n.classList.remove('is-selected', 'is-related', 'is-dimmed');
+        if (id === nodeId) {
+          n.classList.add('is-selected');
+        } else if (info.related.includes(id)) {
+          n.classList.add('is-related');
+        } else {
+          n.classList.add('is-dimmed');
+        }
+      });
+
+      allEdges.forEach((e) => {
+        const id = e.getAttribute('id');
+        e.classList.remove('is-highlighted', 'is-dimmed');
+        if (info.edges.includes(id)) {
+          e.classList.add('is-highlighted');
+        } else {
+          e.classList.add('is-dimmed');
+        }
+      });
+
+      const panel = document.getElementById('concept-detail');
+      if (!panel) return;
+
+      const listHtml = info.links.map((item) => `<li>${item}</li>`).join('');
+      panel.innerHTML = `
+        <span class="tag ${info.tagClass}">${info.badge}</span>
+        <h3 class="sub-title" style="margin-top: var(--space-sm);">${info.title}</h3>
+        <p style="font-size: 0.94rem;">${info.summary}</p>
+        <div class="aside-box" style="margin-top: var(--space-md);">
+          <span class="mono-label" style="display: block; margin-bottom: var(--space-xs); font-weight: 600;">CÁC MỐI LIÊN KẾT TRỌNG TÂM</span>
+          <ul style="margin: 0; padding-left: var(--space-md); font-size: 0.88rem;">
+            ${listHtml}
+          </ul>
+        </div>
+      `;
+    }
+
+    /* ========= 3. AES STATE MATRIX (COLUMN-MAJOR) ========= */
+    const STATE_BYTES = [
+      { r: 0, c: 0, idx: 0, hex: `D4` }, { r: 0, c: 1, idx: 4, hex: `E0` }, { r: 0, c: 2, idx: 8, hex: `B8` }, { r: 0, c: 3, idx: 12, hex: `1E` },
+      { r: 1, c: 0, idx: 1, hex: `BF` }, { r: 1, c: 1, idx: 5, hex: `B4` }, { r: 1, c: 2, idx: 9, hex: `41` }, { r: 1, c: 3, idx: 13, hex: `27` },
+      { r: 2, c: 0, idx: 2, hex: `5D` }, { r: 2, c: 1, idx: 6, hex: `52` }, { r: 2, c: 2, idx: 10, hex: `11` }, { r: 2, c: 3, idx: 14, hex: `98` },
+      { r: 3, c: 0, idx: 3, hex: `30` }, { r: 3, c: 1, idx: 7, hex: `AE` }, { r: 3, c: 2, idx: 11, hex: `F1` }, { r: 3, c: 3, idx: 15, hex: `E5` }
+    ];
+
+    function renderAesStateGrid(focusIdx) {
+      const grid = document.getElementById('aes-state-grid');
+      if (!grid) return;
+      const focusItem = STATE_BYTES.find((b) => b.idx === focusIdx) || STATE_BYTES[0];
+      grid.innerHTML = STATE_BYTES.map((b) => {
+        const cls = b.idx === focusItem.idx ? 'is-focus' : (b.c === focusItem.c ? 'is-col' : '');
+        return `
+          <button type="button" class="state-cell ${cls}" onclick="selectStateByte(${b.idx})">
+            <span class="cell-idx">in[${b.idx}]</span>
+            <span class="cell-val">${b.hex}</span>
+          </button>
+        `;
+      }).join('');
+
+      const info = document.getElementById('aes-cell-info');
+      if (info) {
+        info.innerHTML = `
+          <span class="tag tag-gold">Ô STATE s[${focusItem.r}, ${focusItem.c}]</span>
+          <p style="font-size: 0.9rem; margin-top: var(--space-xs);">
+            Đầu vào <span class="math-inline">in[${focusItem.idx}] = 0x${focusItem.hex}</span> nằm ở <strong>hàng ${focusItem.r}, cột ${focusItem.c}</strong> vì <span class="math-inline">4×${focusItem.c} + ${focusItem.r} = ${focusItem.idx}</span>.
+          </p>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant);">Các ô tô xanh là toàn bộ cột ${focusItem.c} sẽ được trộn lẫn với nhau trong bước MixColumns.</p>
+        `;
+      }
+    }
+
+    function selectStateByte(idx) {
+      renderAesStateGrid(idx);
+    }
+
+    /* ========= 4. AES MIDDLE ROUND STEPPER ========= */
+    const AES_STEPS = {
+      sb: {
+        title: `SubBytes — Thay thế Phi tuyến trên GF(2⁸)`,
+        role: `Phép biến đổi phi tuyến duy nhất trong toàn bộ AES. Ngăn chặn AES suy biến thành một hệ phương trình tuyến tính khổng lồ dễ giải.`,
+        leftHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Cơ chế Toán học &amp; Ví dụ FIPS 197</h4>
+          <p style="font-size: 0.92rem;">Mỗi byte <em>a</em> biến đổi qua 2 bước: (1) Tìm nghịch đảo nhân trên trường <span class="math-inline">GF(2⁸)</span> (ánh xạ 00 → 00); (2) Áp dụng phép biến đổi Affine trên <span class="math-inline">F₂</span>: <span class="math-inline">c = A·b ⊕ d</span>.</p>
+          <div class="aside-box" style="margin-top: var(--space-sm);">
+            <span class="mono-label">VÍ DỤ TRA BẢNG S-BOX</span>
+            <p style="margin-top: var(--space-xs); font-family: var(--font-label); font-size: 0.9rem;">
+              a = 0x53 ──[nghịch đảo GF(2⁸)]──▶ 0xCA ──[Affine]──▶ <strong>S(0x53) = 0xED</strong>
+            </p>
+            <p style="font-size: 0.85rem; color: var(--on-surface-variant);">Chiều giải mã (InvSubBytes): ED → CA → 53.</p>
+          </div>
+        `,
+        rightHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Vai trò Mật mã học</h4>
+          <ul style="margin: 0; padding-left: var(--space-md); font-size: 0.92rem;">
+            <li>Phá vỡ cấu trúc đại số và tuyến tính giữa đầu vào/đầu ra.</li>
+            <li>Đạt xác suất vi sai tối đa cực thấp: <span class="math-inline">MDP = 4/256 = 2⁻⁶</span>.</li>
+            <li>Độ phi tuyến 112 giữ độ lệch tuyến tính <span class="math-inline">|Cor| ≤ 2⁻³</span>.</li>
+          </ul>
+        `
+      },
+      sr: {
+        title: `ShiftRows — Dịch vòng Byte giữa các Cột`,
+        role: `Di chuyển byte ngang qua các cột để bước MixColumns tiếp theo trộn được các byte có nguồn gốc từ 4 cột khác nhau.`,
+        leftHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Quy tắc Dịch trái Vòng tròn</h4>
+          <div class="table-scroll">
+            <table class="dossier-table">
+              <thead><tr><th>Hàng r</th><th>Dịch trái (Mã hóa)</th><th>Trạng thái sau dịch</th></tr></thead>
+              <tbody>
+                <tr><td class="num-cell">Hàng 0</td><td class="num-cell">⟲ 0 byte</td><td class="num-cell">a0  a1  a2  a3</td></tr>
+                <tr><td class="num-cell">Hàng 1</td><td class="num-cell">⟲ 1 byte</td><td class="num-cell">b1  b2  b3  b0</td></tr>
+                <tr><td class="num-cell">Hàng 2</td><td class="num-cell">⟲ 2 byte</td><td class="num-cell">c2  c3  c0  c1</td></tr>
+                <tr><td class="num-cell">Hàng 3</td><td class="num-cell">⟲ 3 byte</td><td class="num-cell">d3  d0  d1  d2</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        rightHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Vai trò Mật mã học</h4>
+          <p style="font-size: 0.92rem;">Tự thân ShiftRows không đổi giá trị byte nào (chỉ hoán vị vị trí). Nếu thiếu ShiftRows, 4 cột của AES sẽ biến đổi độc lập như 4 khối 32-bit riêng lẻ!</p>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Chiều giải mã (InvShiftRows) dịch phải đúng số lượng 0, 1, 2, 3 byte.</p>
+        `
+      },
+      mc: {
+        title: `MixColumns — Khuếch tán Tuyến tính chuẩn MDS`,
+        role: `Nhân từng cột 4 byte với ma trận cố định trên GF(2⁸). Đảm bảo sự thay đổi 1 byte lan tỏa ra cả 4 byte trong cột.`,
+        leftHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Ví dụ Chuẩn FIPS 197 (Cột 0)</h4>
+          <div class="aside-box">
+            <p style="font-family: var(--font-label); font-size: 0.88rem; margin-bottom: var(--space-xs);">
+              Đầu vào: [d4, bf, 5d, 30]ᵀ ──▶ Đầu ra: <strong>[04, 66, 81, e5]ᵀ</strong>
+            </p>
+            <p style="font-size: 0.85rem;">Tính byte đầu <span class="math-inline">r₀ = ({02}⊙d4) ⊕ ({03}⊙bf) ⊕ 5d ⊕ 30</span>:</p>
+            <p style="font-family: var(--font-label); font-size: 0.85rem; color: var(--secondary);">
+              {02}⊙d4 = b3 · {03}⊙bf = da · b3 ⊕ da ⊕ 5d ⊕ 30 = <strong>04</strong>
+            </p>
+          </div>
+        `,
+        rightHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Vì sao Vòng cuối bỏ MixColumns?</h4>
+          <p style="font-size: 0.92rem;">MixColumns là ánh xạ tuyến tính công khai không phụ thuộc khóa. Ở vòng cuối cùng (<em>r = N<sub>r</sub></em>), bỏ MixColumns giúp quy trình mã hóa và giải mã nghịch đảo đối xứng gọn hơn mà không làm giảm bảo mật (vì kẻ tấn công không biết khóa vòng cuối nên vẫn không thể bóc tách).</p>
+          <p style="font-size: 0.875rem; color: var(--secondary); font-weight: 600;">Tính chất MDS: tổng số byte khác 0 ở đầu vào + đầu ra của một cột luôn ≥ 5 (branch number = 5).</p>
+        `
+      },
+      ark: {
+        title: `AddRoundKey — Tiêm Khóa Bí mật từng Vòng`,
+        role: `Nơi duy nhất khóa bí mật tham gia vào trạng thái dữ liệu. Mọi phép SubBytes, ShiftRows, MixColumns đều công khai và đảo ngược được.`,
+        leftHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Phép toán XOR theo Từng Byte</h4>
+          <p style="font-size: 0.92rem;"><span class="math-inline">s'[r, c] = s[r, c] ⊕ k⁽ʳ⁾[r, c]</span>. Vì phép XOR là tự nghịch đảo (<span class="math-inline">x ⊕ k ⊕ k = x</span>), thao tác AddRoundKey trong mã hóa và giải mã dùng chung một phép toán.</p>
+        `,
+        rightHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Phân biệt Quan trọng</h4>
+          <div class="callout is-gold" style="font-size: 0.9rem;">
+            Độ phi tuyến và khuếch tán làm phức tạp hóa việc thám mã, nhưng <strong>tính bí mật cuối cùng luôn phụ thuộc vào khóa vòng K⁽ʳ⁾ không bị lộ</strong> (qua lưu trữ an toàn và chống kênh kề).
+          </div>
+        `
+      },
+      ks: {
+        title: `KeyExpansion — Mở rộng Khóa Bí mật`,
+        role: `Sinh tất cả N<sub>b</sub>(N<sub>r</sub> + 1) từ khóa vòng (44, 52 hoặc 60 từ 32-bit) một cách tất định từ khóa gốc.`,
+        leftHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Quy luật Truy hồi với i ≥ N<sub>k</sub></h4>
+          <ul style="margin: 0; padding-left: var(--space-md); font-size: 0.9rem;">
+            <li>Khi <span class="math-inline">i ≡ 0 (mod N<sub>k</sub>)</span>: <span class="math-inline">temp = SubWord(RotWord(W[i−1])) ⊕ Rcon[i/N<sub>k</sub>]</span>.</li>
+            <li>Riêng AES-256 (<span class="math-inline">N<sub>k</sub> > 6</span>) tại <span class="math-inline">i ≡ 4 (mod N<sub>k</sub>)</span>: thêm bước <span class="math-inline">SubWord(temp)</span>.</li>
+            <li>Cuối cùng: <span class="math-inline">W[i] = W[i − N<sub>k</sub>] ⊕ temp</span>.</li>
+          </ul>
+        `,
+        rightHtml: `
+          <h4 style="margin: 0 0 var(--space-xs) 0;">Ý nghĩa Hằng số Rcon &amp; SubWord</h4>
+          <p style="font-size: 0.92rem;"><strong>RotWord + SubWord</strong> phá vỡ tính đối xứng và tính tuyến tính giữa các khóa vòng, còn hằng số vòng <span class="math-inline">Rcon[i] = [RC<sub>i</sub>, 00, 00, 00]</span> (với <span class="math-inline">RC₁=01, RC<sub>i+1</sub>=02⊙RC<sub>i</sub></span>) ngăn các vòng khác nhau tạo khóa vòng giống nhau.</p>
+        `
+      }
+    };
+
+    function selectAesStep(stepKey) {
+      const data = AES_STEPS[stepKey];
+      if (!data) return;
+      document.querySelectorAll('[data-aes-step]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-aes-step') === stepKey);
+      });
+      const panel = document.getElementById('aes-step-panel');
+      if (!panel) return;
+      panel.innerHTML = `
+        <div class="aside-box" style="grid-column: 1 / -1; margin-bottom: var(--space-xs);">
+          <h4 style="margin: 0 0 var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.2rem;">${data.title}</h4>
+          <p style="font-size: 0.95rem;">${data.role}</p>
+        </div>
+        <div>${data.leftHtml}</div>
+        <div>${data.rightHtml}</div>
+      `;
+    }
+
+    /* ========= 5. CLASSICAL MODES FLOW & INTERACTIVE FAILURE DEMO ========= */
+    let ecbDemoEncrypted = false;
+    let cbcFlipMask = '0x01';
+    let ctrXorShown = false;
+
+    const CONF_MODES = {
+      ecb: {
+        name: `ECB — Electronic Codebook`,
+        formula: `Mã hóa: C<sub>i</sub> = E<sub>K</sub>(P<sub>i</sub>)   |   Giải mã: P<sub>i</sub> = D<sub>K</sub>(C<sub>i</sub>)`,
+        svg: `
+          <svg viewBox="0 0 420 170" style="width:100%; height:auto;" role="img" aria-label="Sơ đồ chế độ ECB">
+            <g font-family="var(--font-label)" font-size="11" text-anchor="middle">
+              <rect x="35" y="14" width="80" height="28" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="75" y="32" fill="var(--on-surface)">P₁</text>
+              <rect x="170" y="14" width="80" height="28" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="210" y="32" fill="var(--on-surface)">P₂ (= P₁)</text>
+              <rect x="305" y="14" width="80" height="28" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="345" y="32" fill="var(--on-surface)">P₃</text>
+
+              <line x1="75" y1="42" x2="75" y2="66" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="210" y1="42" x2="210" y2="66" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="345" y1="42" x2="345" y2="66" stroke="var(--secondary)" stroke-width="1.5"/>
+
+              <rect x="45" y="66" width="60" height="32" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="75" y="86" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <rect x="180" y="66" width="60" height="32" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="210" y="86" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <rect x="315" y="66" width="60" height="32" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="345" y="86" fill="var(--on-primary)" font-weight="700">E_K</text>
+
+              <line x1="75" y1="98" x2="75" y2="122" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="210" y1="98" x2="210" y2="122" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="345" y1="98" x2="345" y2="122" stroke="var(--secondary)" stroke-width="1.5"/>
+
+              <rect x="35" y="122" width="80" height="28" rx="4" fill="var(--error-tint)" stroke="var(--error)"/>
+              <text x="75" y="140" fill="var(--error)" font-weight="700">C₁</text>
+              <rect x="170" y="122" width="80" height="28" rx="4" fill="var(--error-tint)" stroke="var(--error)"/>
+              <text x="210" y="140" fill="var(--error)" font-weight="700">C₂ (= C₁!)</text>
+              <rect x="305" y="122" width="80" height="28" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="345" y="140" fill="var(--on-surface)">C₃</text>
+            </g>
+          </svg>
+        `,
+        analysis: `Mã hóa từng khối độc lập. Dù song song 100% và truy cập ngẫu nhiên được, tính tất định khiến hai khối bản rõ giống nhau luôn tạo ra hai bản mã y hệt (<span class="math-inline">P<sub>i</sub> = P<sub>j</sub> ⇒ C<sub>i</sub> = C<sub>j</sub></span>). Điều này vi phạm bảo mật ngữ nghĩa cho dữ liệu nhiều khối.`
+      },
+      cbc: {
+        name: `CBC — Cipher Block Chaining`,
+        formula: `Mã hóa: C<sub>i</sub> = E<sub>K</sub>(P<sub>i</sub> ⊕ C<sub>i−1</sub>), C₀ = IV   |   Giải mã: P<sub>i</sub> = D<sub>K</sub>(C<sub>i</sub>) ⊕ C<sub>i−1</sub>`,
+        svg: `
+          <svg viewBox="0 0 420 178" style="width:100%; height:auto;" role="img" aria-label="Sơ đồ chế độ CBC">
+            <g font-family="var(--font-label)" font-size="11" text-anchor="middle">
+              <rect x="12" y="54" width="44" height="24" rx="4" fill="var(--primary-container)" stroke="var(--outline)"/>
+              <text x="34" y="70" fill="var(--on-primary-container)" font-weight="700">IV</text>
+
+              <rect x="85" y="14" width="64" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="117" y="31" fill="var(--on-surface)">P₁</text>
+              <circle cx="117" cy="66" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="117" y="70" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="56" y1="66" x2="106" y2="66" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="117" y1="40" x2="117" y2="55" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="117" y1="77" x2="117" y2="94" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="87" y="94" width="60" height="28" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="117" y="112" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="117" y1="122" x2="117" y2="140" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="85" y="140" width="64" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="117" y="157" fill="var(--on-surface)">C₁</text>
+
+              <!-- Chaining C1 -> P2 XOR -->
+              <path d="M 149 153 L 185 153 L 185 66 L 236 66" fill="none" stroke="var(--data-2)" stroke-width="2"/>
+
+              <rect x="215" y="14" width="64" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="247" y="31" fill="var(--on-surface)">P₂</text>
+              <circle cx="247" cy="66" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="247" y="70" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="247" y1="40" x2="247" y2="55" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="247" y1="77" x2="247" y2="94" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="217" y="94" width="60" height="28" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="247" y="112" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="247" y1="122" x2="247" y2="140" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="215" y="140" width="64" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="247" y="157" fill="var(--on-surface)">C₂</text>
+
+              <text x="345" y="110" fill="var(--on-surface-variant)">Tuần tự khi mã hóa</text>
+              <text x="345" y="126" fill="var(--on-surface-variant)">(Giải mã song song)</text>
+            </g>
+          </svg>
+        `,
+        analysis: `Khối bản rõ XOR với bản mã trước nên phá được mẫu lặp. Tuy nhiên mã hóa không thể song song, cần IV khó đoán và padding PKCS#7. Khi thiếu xác thực, kẻ tấn công có thể sửa <span class="math-inline">C<sub>i−1</sub></span> để đổi <span class="math-inline">P<sub>i</sub></span> hoặc khai thác Padding Oracle (~4096 lần thử/khối).`
+      },
+      cfb: {
+        name: `CFB — Cipher Feedback`,
+        formula: `Mã hóa: C<sub>i</sub> = P<sub>i</sub> ⊕ E<sub>K</sub>(C<sub>i−1</sub>), C₀ = IV   |   Giải mã: P<sub>i</sub> = C<sub>i</sub> ⊕ E<sub>K</sub>(C<sub>i−1</sub>)`,
+        svg: `
+          <svg viewBox="0 0 420 175" style="width:100%; height:auto;" role="img" aria-label="Sơ đồ chế độ CFB">
+            <g font-family="var(--font-label)" font-size="11" text-anchor="middle">
+              <rect x="16" y="18" width="52" height="26" rx="4" fill="var(--primary-container)" stroke="var(--outline)"/>
+              <text x="42" y="35" fill="var(--on-primary-container)" font-weight="700">IV</text>
+              <line x1="68" y1="31" x2="96" y2="31" stroke="var(--secondary)" stroke-width="1.5"/>
+
+              <rect x="96" y="16" width="56" height="30" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="124" y="35" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="124" y1="46" x2="124" y2="85" stroke="var(--secondary)" stroke-width="1.5"/>
+
+              <rect x="20" y="83" width="50" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="45" y="100" fill="var(--on-surface)">P₁</text>
+              <line x1="70" y1="96" x2="113" y2="96" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="124" cy="96" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="124" y="100" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="124" y1="107" x2="124" y2="132" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="94" y="132" width="60" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="124" y="149" fill="var(--on-surface)">C₁</text>
+
+              <!-- Feedback C1 -> E_K 2 -->
+              <path d="M 154 145 L 200 145 L 200 31 L 246 31" fill="none" stroke="var(--data-2)" stroke-width="2"/>
+              <rect x="246" y="16" width="56" height="30" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="274" y="35" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="274" y1="46" x2="274" y2="85" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="210" y="83" width="42" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="231" y="100" fill="var(--on-surface)">P₂</text>
+              <line x1="252" y1="96" x2="263" y2="96" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="274" cy="96" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="274" y="100" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="274" y1="107" x2="274" y2="132" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="244" y="132" width="60" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="274" y="149" fill="var(--on-surface)">C₂</text>
+              <text x="362" y="98" fill="var(--on-surface-variant)">Chỉ dùng E_K</text>
+            </g>
+          </svg>
+        `,
+        analysis: `Biến mã khối thành giao diện dạng luồng (không cần padding, chỉ dùng <span class="math-inline">E<sub>K</sub></span> cho cả mã hóa và giải mã). Lỗi bit trong <span class="math-inline">C<sub>i</sub></span> làm hỏng phần tử hiện tại và một vài đoạn kế tiếp cho đến khi tự đồng bộ lại. Nay ít dùng do CTR và AEAD đơn giản, nhanh hơn.`
+      },
+      ofb: {
+        name: `OFB — Output Feedback`,
+        formula: `O₀ = IV, O<sub>i</sub> = E<sub>K</sub>(O<sub>i−1</sub>)   |   C<sub>i</sub> = P<sub>i</sub> ⊕ O<sub>i</sub>`,
+        svg: `
+          <svg viewBox="0 0 420 175" style="width:100%; height:auto;" role="img" aria-label="Sơ đồ chế độ OFB">
+            <g font-family="var(--font-label)" font-size="11" text-anchor="middle">
+              <rect x="16" y="18" width="52" height="26" rx="4" fill="var(--primary-container)" stroke="var(--outline)"/>
+              <text x="42" y="35" fill="var(--on-primary-container)" font-weight="700">IV</text>
+              <line x1="68" y1="31" x2="96" y2="31" stroke="var(--secondary)" stroke-width="1.5"/>
+
+              <rect x="96" y="16" width="56" height="30" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="124" y="35" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="124" y1="46" x2="124" y2="85" stroke="var(--secondary)" stroke-width="1.5"/>
+              <text x="142" y="68" fill="var(--tertiary)" font-weight="700">O₁</text>
+
+              <!-- Feedback O1 -> E_K 2 (independent of P and C!) -->
+              <path d="M 124 62 L 210 62 L 210 31 L 246 31" fill="none" stroke="var(--data-3)" stroke-width="2"/>
+
+              <rect x="20" y="83" width="50" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="45" y="100" fill="var(--on-surface)">P₁</text>
+              <line x1="70" y1="96" x2="113" y2="96" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="124" cy="96" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="124" y="100" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="124" y1="107" x2="124" y2="132" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="94" y="132" width="60" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="124" y="149" fill="var(--on-surface)">C₁</text>
+
+              <rect x="246" y="16" width="56" height="30" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="274" y="35" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="274" y1="46" x2="274" y2="85" stroke="var(--secondary)" stroke-width="1.5"/>
+              <text x="292" y="68" fill="var(--tertiary)" font-weight="700">O₂</text>
+              <rect x="210" y="83" width="42" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="231" y="100" fill="var(--on-surface)">P₂</text>
+              <line x1="252" y1="96" x2="263" y2="96" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="274" cy="96" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="274" y="100" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="274" y1="107" x2="274" y2="132" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="244" y="132" width="60" height="26" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="274" y="149" fill="var(--on-surface)">C₂</text>
+              <text x="362" y="48" fill="var(--on-surface-variant)">Dòng khóa</text>
+              <text x="362" y="64" fill="var(--on-surface-variant)">tuần tự</text>
+            </g>
+          </svg>
+        `,
+        analysis: `Tạo dòng khóa <span class="math-inline">O<sub>i</sub></span> hoàn toàn độc lập với bản rõ/bản mã, cho phép tiền tính (precompute) và không lan truyền lỗi bit. Tuy nhiên, không thể song song hóa khi sinh <span class="math-inline">O<sub>i</sub></span>, mất 1 bit làm lệch toàn bộ dòng sau, và <strong>tái sử dụng IV làm lặp lại y hệt dòng khóa</strong>.`
+      },
+      ctr: {
+        name: `CTR — Counter Mode`,
+        formula: `I<sub>i</sub> = Nonce ∥ Ctr<sub>i</sub>   |   C<sub>i</sub> = P<sub>i</sub> ⊕ E<sub>K</sub>(I<sub>i</sub>)`,
+        svg: `
+          <svg viewBox="0 0 420 175" style="width:100%; height:auto;" role="img" aria-label="Sơ đồ chế độ CTR">
+            <g font-family="var(--font-label)" font-size="11" text-anchor="middle">
+              <rect x="42" y="12" width="90" height="26" rx="4" fill="var(--primary-container)" stroke="var(--outline)"/>
+              <text x="87" y="29" fill="var(--on-primary-container)" font-weight="700">N ∥ Ctr₁</text>
+              <line x1="87" y1="38" x2="87" y2="54" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="57" y="54" width="60" height="28" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="87" y="72" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="87" y1="82" x2="87" y2="104" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="14" y="102" width="44" height="24" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="36" y="118" fill="var(--on-surface)">P₁</text>
+              <line x1="58" y1="114" x2="76" y2="114" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="87" cy="114" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="87" y="118" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="87" y1="125" x2="87" y2="140" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="57" y="140" width="60" height="24" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="87" y="156" fill="var(--on-surface)">C₁</text>
+
+              <!-- Counter +1 -->
+              <text x="166" y="29" fill="var(--tertiary)" font-weight="700">+1 →</text>
+
+              <rect x="200" y="12" width="90" height="26" rx="4" fill="var(--primary-container)" stroke="var(--outline)"/>
+              <text x="245" y="29" fill="var(--on-primary-container)" font-weight="700">N ∥ Ctr₂</text>
+              <line x1="245" y1="38" x2="245" y2="54" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="215" y="54" width="60" height="28" rx="4" fill="var(--secondary)" stroke="var(--outline)"/>
+              <text x="245" y="72" fill="var(--on-primary)" font-weight="700">E_K</text>
+              <line x1="245" y1="82" x2="245" y2="104" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="172" y="102" width="44" height="24" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="194" y="118" fill="var(--on-surface)">P₂</text>
+              <line x1="216" y1="114" x2="234" y2="114" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="245" cy="114" r="11" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="245" y="118" fill="var(--on-surface)" font-weight="700">⊕</text>
+              <line x1="245" y1="125" x2="245" y2="140" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="215" y="140" width="60" height="24" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="245" y="156" fill="var(--on-surface)">C₂</text>
+
+              <text x="358" y="88" fill="var(--positive)" font-weight="700">Song song 100%</text>
+              <text x="358" y="104" fill="var(--on-surface-variant)">Không padding</text>
+              <text x="358" y="120" fill="var(--on-surface-variant)">Truy cập ngẫu nhiên</text>
+            </g>
+          </svg>
+        `,
+        analysis: `Chuyển mã khối thành bộ sinh dòng khóa song song hoàn toàn. Xuất sắc nhất cho mục tiêu chỉ bảo mật, nhưng bản mã trần <strong>dễ bị sửa bit trực tiếp</strong> và <strong>tuyệt đối không được lặp cặp (K, Nonce)</strong> vì <span class="math-inline">C₁ ⊕ C₂ = P₁ ⊕ P₂</span>.`
+      }
+    };
+
+    function buildModeExperimentHtml(modeKey) {
+      if (modeKey === 'ecb') {
+        const blocks = [
+          0,0,0,0,0,0,0,0,
+          0,1,1,1,1,1,1,0,
+          0,1,2,2,2,2,1,0,
+          0,1,2,1,1,2,1,0,
+          0,1,2,2,2,2,1,0,
+          0,1,1,1,1,1,1,0,
+          0,0,0,0,0,0,0,0
+        ];
+        const randClasses = ['p-rand-1', 'p-rand-2', 'p-rand-3', 'p-rand-4', 'p-rand-5'];
+        const cells = blocks.map((v, idx) => {
+          if (!ecbDemoEncrypted) {
+            const cls = v === 0 ? 'p-bg' : (v === 1 ? 'p-fg' : 'p-gold');
+            return `<div class="p-block ${cls}">${v === 0 ? 'A0' : (v === 1 ? 'B1' : 'C2')}</div>`;
+          }
+          // In ECB, identical plaintext blocks produce identical ciphertext blocks!
+          const cls = v === 0 ? 'p-rand-1' : (v === 1 ? 'p-rand-2' : 'p-rand-3');
+          const txt = v === 0 ? '7F' : (v === 1 ? '3A' : 'E9');
+          return `<div class="p-block ${cls}">${txt}</div>`;
+        }).join('');
+
+        return `
+          <div class="aside-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <span class="tag tag-bad">THÍ NGHIỆM: RÒ RỈ MẪU ECB</span>
+              <button type="button" class="btn btn-gold" onclick="toggleEcbDemo()">${ecbDemoEncrypted ? 'Xem lại Bản rõ gốc' : 'Mã hóa bằng ECB'}</button>
+            </div>
+            <div class="pattern-grid">${cells}</div>
+            <p style="font-size:0.85rem; margin-top:var(--space-sm);">
+              ${ecbDemoEncrypted
+                ? `<strong>Kết quả sau mã hóa ECB:</strong> Dù từng byte biến thành hex giả ngẫu nhiên (<code>7F, 3A, E9</code>), toàn bộ hình dạng đường viền vẫn hiện rõ mồn một vì các khối <code>A0/B1/C2</code> lặp lại ra bản mã giống hệt nhau!`
+                : `Đây là ma trận khối của một ảnh/bản ghi có cấu trúc lặp. Nhấn <strong>"Mã hóa bằng ECB"</strong> để xem vì sao cấu trúc không biến mất.`}
+            </p>
+          </div>
+        `;
+      }
+
+      if (modeKey === 'cbc') {
+        const masks = {
+          '0x00': { c1: `9A 4F 12 8C`, p1: `Chuyển 100$ cho`, p2: `người nhận: AN__`, note: `Chưa sửa bit. Bản rõ nguyên vẹn.` },
+          '0x01': { c1: `9A 4F 12 8D`, p1: `[NHIỄU NGẪU NHIÊN]`, p2: `người nhận: AN_!`, note: `Lật bit thấp nhất ở cuối C₁: P₁ hỏng hoàn toàn, nhưng cuối P₂ lật đúng ⊕ 0x01.` },
+          '0x20': { c1: `BA 4F 12 8C`, p1: `[NHIỄU NGẪU NHIÊN]`, p2: `Người nhận: AN__`, note: `Lật 0x20 tại byte đầu C₁ đổi 'n' (0x6E) thành 'N' (0x4E) trong P₂ mà không cần biết khóa K!` }
+        };
+        const cur = masks[cbcFlipMask] || masks['0x01'];
+        return `
+          <div class="aside-box">
+            <span class="tag tag-bad">THÍ NGHIỆM: SỬA BIT KHÔNG CẦN KHÓA (MALLEABILITY)</span>
+            <p style="font-size:0.85rem; margin:var(--space-xs) 0;">Công thức giải mã <span class="math-inline">P₂ = D_K(C₂) ⊕ C₁</span>. Chọn mặt nạ <span class="math-inline">Δ</span> tác động lên <span class="math-inline">C₁' = C₁ ⊕ Δ</span>:</p>
+            <div class="btn-row" style="margin-bottom:var(--space-sm);">
+              <button type="button" class="btn ${cbcFlipMask === '0x00' ? 'is-active' : ''}" onclick="setCbcMask('0x00')">Δ = 0x00 (Gốc)</button>
+              <button type="button" class="btn ${cbcFlipMask === '0x01' ? 'is-active' : ''}" onclick="setCbcMask('0x01')">Δ = 0x01 (Byte cuối)</button>
+              <button type="button" class="btn ${cbcFlipMask === '0x20' ? 'is-active' : ''}" onclick="setCbcMask('0x20')">Δ = 0x20 (Byte đầu)</button>
+            </div>
+            <div style="font-family:var(--font-label); font-size:0.85rem; background:var(--surface-container-low); padding:var(--space-sm); border:var(--card-border); border-radius:var(--rounded);">
+              <div>C₁' = <strong>${cur.c1}</strong></div>
+              <div>P₁' = ${cur.p1}</div>
+              <div>P₂' = <strong style="color:var(--error);">${cur.p2}</strong></div>
+            </div>
+            <p style="font-size:0.84rem; margin-top:var(--space-xs); color:var(--on-surface-variant);">${cur.note}</p>
+          </div>
+        `;
+      }
+
+      if (modeKey === 'ofb' || modeKey === 'ctr') {
+        return `
+          <div class="aside-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <span class="tag tag-bad">THÍ NGHIỆM: LẶP IV / NONCE (TWO-TIME PAD)</span>
+              <button type="button" class="btn btn-gold" onclick="toggleCtrXor()">${ctrXorShown ? 'Ẩn phép XOR' : 'Tính C₁ ⊕ C₂'}</button>
+            </div>
+            <div style="font-family:var(--font-label); font-size:0.84rem; background:var(--surface-container-low); padding:var(--space-sm); border:var(--card-border); border-radius:var(--rounded);">
+              <div>C₁ = P₁ ⊕ Z  =  <code>4A 19 88 C2</code></div>
+              <div>C₂ = P₂ ⊕ Z  =  <code>5E 0B 9D D5</code></div>
+              ${ctrXorShown ? `<div style="margin-top:var(--space-xs); color:var(--error); font-weight:700;">C₁ ⊕ C₂ = P₁ ⊕ P₂ = 14 12 15 17 (Dòng khóa Z bị triệt tiêu hoàn toàn!)</div>` : ''}
+            </div>
+            <p style="font-size:0.84rem; margin-top:var(--space-xs);">Khi biết trước tiêu đề chuẩn hoặc một phần bản rõ P₁ (crib), kẻ tấn công giải ngược <span class="math-inline">Z = P₁ ⊕ C₁</span> rồi giải mã toàn bộ P₂ tại các vị trí thẳng hàng.</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="aside-box">
+          <span class="tag tag-warn">HIỆN TƯỢNG LAN TRUYỀN LỖI TRONG CFB</span>
+          <p style="font-size:0.88rem; margin-top:var(--space-xs);">Nếu 1 bit trong bản mã <span class="math-inline">C<sub>i</sub></span> bị nhiễu trên đường truyền:</p>
+          <ul style="font-size:0.85rem; padding-left:var(--space-md); margin:var(--space-xs) 0 0 0;">
+            <li><strong>Tại khối i:</strong> <span class="math-inline">P<sub>i</sub> = C<sub>i</sub> ⊕ E<sub>K</sub>(C<sub>i−1</sub>)</span> chỉ bị lật đúng 1 bit tương ứng.</li>
+            <li><strong>Tại khối i+1:</strong> <span class="math-inline">C<sub>i</sub></span> bị lỗi đi vào đầu vào hàm <span class="math-inline">E<sub>K</sub></span> làm hỏng ngẫu nhiên cả khối <span class="math-inline">P<sub>i+1</sub></span>.</li>
+            <li><strong>Từ khối i+2:</strong> Nếu không mất đồng bộ độ dài, thanh ghi dịch đã nạp khối sạch nên giải mã tự phục hồi.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    let currentConfMode = 'ecb';
+    function selectConfMode(modeKey) {
+      currentConfMode = modeKey;
+      const m = CONF_MODES[modeKey];
+      if (!m) return;
+      document.querySelectorAll('[data-mode-btn]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-mode-btn') === modeKey);
+      });
+      const panel = document.getElementById('conf-mode-panel');
+      if (!panel) return;
+      panel.innerHTML = `
+        <div>
+          <h4 style="margin:0 0 var(--space-xs) 0; font-family:var(--font-headline); font-size:1.2rem;">${m.name}</h4>
+          <p class="mono-label" style="margin-bottom:var(--space-sm); color:var(--secondary); font-weight:600;">${m.formula}</p>
+          <div style="background:var(--background); border:var(--card-border); border-radius:var(--rounded); padding:var(--space-sm);">
+            ${m.svg}
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <p style="font-size:0.94rem;">${m.analysis}</p>
+          ${buildModeExperimentHtml(modeKey)}
+        </div>
+      `;
+    }
+
+    function toggleEcbDemo() {
+      ecbDemoEncrypted = !ecbDemoEncrypted;
+      selectConfMode('ecb');
+    }
+    function setCbcMask(mask) {
+      cbcFlipMask = mask;
+      selectConfMode('cbc');
+    }
+    function toggleCtrXor() {
+      ctrXorShown = !ctrXorShown;
+      selectConfMode(currentConfMode);
+    }
+
+    /* ========= 6. DECISION TREE & 11-MODE MATRIX ========= */
+    const DECISIONS = {
+      net: {
+        rec: `AES-GCM (hoặc ChaCha20-Poly1305)`,
+        badge: `CHUẨN AEAD MẶC ĐỊNH`,
+        tagClass: `tag-good`,
+        why: `Cung cấp đồng thời bảo mật + toàn vẹn + AAD, song song hóa hoàn toàn và đạt tốc độ cực cao nhờ tập lệnh AES-NI / CLMUL.`,
+        rule: `Bắt buộc đảm bảo Nonce 96-bit không bao giờ lặp dưới cùng khóa (nên dùng bộ đếm đơn điệu). Xác thực thẻ trước khi giải phóng bản rõ.`
+      },
+      misuse: {
+        rec: `AES-GCM-SIV (RFC 8452)`,
+        badge: `KHÁNG LỖI NONCE`,
+        tagClass: `tag-gold`,
+        why: `Dẫn xuất khóa con riêng cho từng Nonce và dùng thẻ tổng hợp (Synthetic IV) từ POLYVAL. Nếu vô tình lặp Nonce, kẻ tấn công không thể giải phương trình khôi phục khóa xác thực như ở GCM.`,
+        rule: `Vẫn nên dùng Nonce duy nhất/ngẫu nhiên vì lặp Nonce + lặp bản rõ vẫn cho thấy hai thông điệp giống nhau.`
+      },
+      embedded: {
+        rec: `AES-CCM (SP 800-38C)`,
+        badge: `HỆ NHÚNG / WPA2`,
+        tagClass: `tag-slate`,
+        why: `Chỉ yêu cầu duy nhất bộ tăng tốc/lõi mã hóa thuận E<sub>K</sub> của AES (không cần nhân trường GF(2¹²⁸) cho GHASH), được chuẩn hóa lâu đời trong IEEE 802.11i / WPA2.`,
+        rule: `Chú ý quy tắc định dạng khối B₀ và tham số độ dài thẻ/nonce nghiêm ngặt; không song song hóa tốt như GCM.`
+      },
+      disk: {
+        rec: `XTS-AES`,
+        badge: `LƯU TRỮ SECTOR`,
+        tagClass: `tag-slate`,
+        why: `Hỗ trợ đọc/ghi ngẫu nhiên tại chỗ từng sector đĩa mà không làm phình kích thước sector (không lưu thêm IV hay tag trong sector). Dùng tweak αⁱ để 2 sector chứa cùng dữ liệu vẫn ra bản mã khác nhau.`,
+        rule: `Giới hạn tối đa 2²⁰ khối AES mỗi đơn vị dữ liệu; lưu ý XTS không tự chống sửa đổi nếu không có tầng kiểm tra toàn vẹn riêng.`
+      },
+      keywrap: {
+        rec: `AES-KW / AES-KWP`,
+        badge: `BỌC KHÓA MẬT MÃ`,
+        tagClass: `tag-slate`,
+        why: `Thiết kế chuyên biệt cho các khóa mật mã kích thước nhỏ (KWP hỗ trợ từ 1 byte với padding 0 và MLI). Mỗi bit của khóa được trộn qua 6 lượt (6n bước AES) cùng thanh ghi kiểm tra toàn vẹn 64-bit.`,
+        rule: `Tuyệt đối không dùng KW/KWP để mã hóa dữ liệu ứng dụng kích thước lớn vì chi phí tính toán gấp 6 lần theo bán khối.`
+      },
+      authonly: {
+        rec: `AES-GMAC (hoặc HMAC-SHA256)`,
+        badge: `CHỈ XÁC THỰC`,
+        tagClass: `tag-slate`,
+        why: `Tận dụng nhánh GHASH của GCM để xác thực toàn vẹn dữ liệu công khai với tốc độ cao mà không cần thực hiện bước mã hóa CTR.`,
+        rule: `Cũng như GCM, tuyệt đối không tái sử dụng Nonce với cùng một khóa vì sẽ làm lộ khóa băm H.`
+      }
+    };
+
+    function updateDecisionFlow(val) {
+      const d = DECISIONS[val] || DECISIONS.net;
+      const out = document.getElementById('decision-output');
+      if (!out) return;
+      out.innerHTML = `
+        <span class="tag ${d.tagClass}">${d.badge}</span>
+        <h4 style="margin: var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.3rem;">Khuyến nghị: ${d.rec}</h4>
+        <p style="font-size: 0.92rem; margin-bottom: var(--space-sm);"><strong>Lý do kỹ thuật:</strong> ${d.why}</p>
+        <p style="font-size: 0.85rem; color: var(--on-surface-variant);"><strong>Điều kiện vận hành:</strong> ${d.rule}</p>
+      `;
+    }
+
+    const ALL_MODES_DATA = [
+      { mode: `ECB`, cat: `conf`, catLabel: `Chỉ Bảo mật`, par: `Có / Có`, pre: `N/A`, risk: `Rò rỉ mẫu (P<sub>i</sub> = P<sub>j</sub> ⇒ C<sub>i</sub> = C<sub>j</sub>)`, status: `Tránh cho thông điệp`, badge: `tag-bad` },
+      { mode: `CBC`, cat: `conf`, catLabel: `Chỉ Bảo mật`, par: `Không / Có`, pre: `Không`, risk: `IV dễ đoán, Padding Oracle, sửa bit`, status: `Di sản (cần MAC ngoài)`, badge: `tag-warn` },
+      { mode: `CFB`, cat: `conf`, catLabel: `Chỉ Bảo mật`, par: `Không / Có (128)`, pre: `Không`, risk: `Sửa bit trực tiếp, mã hóa tuần tự`, status: `Di sản`, badge: `tag-warn` },
+      { mode: `OFB`, cat: `conf`, catLabel: `Chỉ Bảo mật`, par: `Không / Không`, pre: `Có`, risk: `Lặp IV làm lặp keystream`, status: `Di sản`, badge: `tag-warn` },
+      { mode: `CTR`, cat: `conf`, catLabel: `Chỉ Bảo mật`, par: `Có / Có`, pre: `Có`, risk: `Lặp Nonce, sửa bit trực tiếp`, status: `Tốt nhất nếu chỉ-bảo-mật`, badge: `tag-slate` },
+      { mode: `GCM`, cat: `aead`, catLabel: `AEAD`, par: `Có / Có`, pre: `Có`, risk: `Lặp Nonce phá cả mật + xác thực`, status: `Khuyên dùng mặc định`, badge: `tag-good` },
+      { mode: `CCM`, cat: `aead`, catLabel: `AEAD`, par: `Hạn chế`, pre: `Hạn chế`, risk: `Lặp Nonce, chậm hơn GCM`, status: `Tốt cho hệ nhúng`, badge: `tag-good` },
+      { mode: `GCM-SIV`, cat: `aead`, catLabel: `AEAD`, par: `Trung bình`, pre: `Hạn chế`, risk: `Lặp Nonce lộ bản rõ trùng hệt`, status: `Khi sợ lặp Nonce`, badge: `tag-good` },
+      { mode: `XTS`, cat: `spec`, catLabel: `Lưu trữ`, par: `Có / Có`, pre: `Theo sector`, risk: `Không bảo vệ toàn vẹn / chống tráo khối`, status: `Chuẩn ổ đĩa / sector`, badge: `tag-slate` },
+      { mode: `GMAC`, cat: `spec`, catLabel: `Chỉ Xác thực`, par: `Tăng tốc phần cứng`, pre: `N/A`, risk: `Lặp Nonce lộ khóa H`, status: `MAC tốc độ cao`, badge: `tag-slate` },
+      { mode: `KW / KWP`, cat: `spec`, catLabel: `Bọc khóa`, par: `Không phải bulk`, pre: `KW: Không / KWP: Có`, risk: `Dùng sai cho dữ liệu lớn (rất chậm)`, status: `Bảo vệ đối tượng khóa`, badge: `tag-slate` }
+    ];
+
+    function filterModeTable(cat) {
+      document.querySelectorAll('[data-filter]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-filter') === cat);
+      });
+      const tbody = document.getElementById('all-modes-tbody');
+      if (!tbody) return;
+      const rows = ALL_MODES_DATA.filter((r) => cat === 'all' || r.cat === cat);
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${r.mode}</strong></td>
+          <td><span class="mono-label">${r.catLabel}</span></td>
+          <td class="num-cell">${r.par}</td>
+          <td class="num-cell">${r.pre}</td>
+          <td>${r.risk}</td>
+          <td><span class="tag ${r.badge}">${r.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    /* ========= 7. SELF-CHECK QUIZ ========= */
+    const QUIZ_ITEMS = [
+      {
+        id: 0,
+        question: `1. Vì sao CBC yêu cầu IV phải KHÓ ĐOÁN (unpredictable), còn CTR chủ yếu chỉ cần Nonce DUY NHẤT (unique)?`,
+        options: [
+          `Vì CBC dùng phép nhân trên GF(2¹²⁸) nên cần IV ngẫu nhiên.`,
+          `Vì trong CBC, kẻ tấn công chọn trước P₁ có thể triệt tiêu IV dự đoán được (P₁ = IV<sub>dự đoán</sub> ⊕ X) để kiểm tra bản rõ bị nghi ngờ; còn CTR mã hóa (Nonce ∥ Ctr) độc lập hoàn toàn với P₁.`,
+          `Vì CTR có sẵn thẻ xác thực nên không cần IV ngẫu nhiên.`
+        ],
+        correct: 1,
+        explanation: `Trong CBC, C₁ = E<sub>K</sub>(P₁ ⊕ IV). Nếu biết trước IV của lần mã hóa tới, kẻ tấn công chọn P₁' = IV<sub>mới</sub> ⊕ IV<sub>cũ</sub> ⊕ P<sub>đoán</sub> sẽ thu được C₁' = C<sub>cũ</sub> nếu phỏng đoán đúng. Với CTR, E<sub>K</sub> chỉ nhận bộ đếm công khai duy nhất nên không lộ tương tác với bản rõ.`
+      },
+      {
+        id: 1,
+        question: `2. Điều gì xảy ra khi tái sử dụng (K, Nonce) trên AES-GCM so với AES-CTR trần?`,
+        options: [
+          `Cả hai đều chỉ lộ P₁ ⊕ P₂, tính toàn vẹn của GCM vẫn giữ nguyên.`,
+          `GCM lộ P₁ ⊕ P₂ giống CTR, ĐỒNG THỜI lặp mặt nạ thẻ E<sub>K</sub>(J₀) nên lộ quan hệ đại số tìm ra khóa băm H để giả mạo thẻ xác thực mới.`,
+          `GCM tự động đổi khóa con K<sub>E</sub> nên an toàn tuyệt đối khi lặp Nonce.`
+        ],
+        correct: 1,
+        explanation: `Đây là bài học trọng tâm Tuần 5: AES-GCM vừa dựa vào CTR để mã hóa, vừa dùng E<sub>K</sub>(J₀) che đa thức GHASH<sub>H</sub>(A, C). Lặp J₀ phá hủy cả tính bí mật lẫn tính xác thực (chỉ GCM-SIV mới kháng được lỗi lặp Nonce).`
+      },
+      {
+        id: 2,
+        question: `3. Vì sao mã hóa sector ổ đĩa dùng XTS-AES thay vì CBC hoặc AES-GCM?`,
+        options: [
+          `Vì XTS có thẻ xác thực mạnh hơn GCM.`,
+          `Vì XTS hỗ trợ đọc/ghi ngẫu nhiên từng sector mà không tăng kích thước sector (không cần lưu IV/Tag đi kèm) và vẫn đổi bản mã giữa các sector nhờ Tweak.`,
+          `Vì CBC không thể giải mã song song các khối.`
+        ],
+        correct: 1,
+        explanation: `Ổ đĩa chia thành các sector kích thước cố định (ví dụ 512B/4KB), không có chỗ chứa IV hoặc Tag 16-byte như GCM. XTS dùng chỉ số sector làm Tweak để tách biệt các sector có nội dung giống nhau và hỗ trợ truy cập ngẫu nhiên.`
+      },
+      {
+        id: 3,
+        question: `4. Một hệ thống đã chuyển hoàn toàn sang AES-256-GCM. Hệ thống đó có miễn nhiễm với tấn công tiêm lỗi DFA không?`,
+        options: [
+          `Có, vì GCM kiểm tra thẻ xác thực trước khi trả dữ liệu.`,
+          `Không. AEAD bảo vệ thông điệp trên mạng, không chống được kẻ tấn công chích lỗi vật lý vào bên trong phần cứng/hàm AES để đối chiếu bản mã đúng – lỗi tìm khóa.`,
+          `Chỉ miễn nhiễm nếu dùng thêm RSA-OAEP.`
+        ],
+        correct: 1,
+        explanation: `Tuần 4 nhấn mạnh: DFA tấn công vào tầng thực thi (Implementation layer) bằng cách tiêm lỗi ở các vòng cuối AES. Chống DFA đòi hỏi tính toán dư thừa, kiểm tra chẵn lẻ trạng thái hoặc cơ chế triệt tiêu đầu ra khi phát hiện lỗi.`
+      }
+    ];
+
+    const quizAnswered = new Set();
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+      container.innerHTML = QUIZ_ITEMS.map((q) => {
+        const opts = q.options.map((opt, idx) => `
+          <button type="button" class="quiz-option" id="q-${q.id}-opt-${idx}" onclick="answerQuiz(${q.id}, ${idx})">${opt}</button>
+        `).join('');
+        return `
+          <div class="aside-box" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <strong style="font-size:0.96rem;">${q.question}</strong>
+            <div>${opts}</div>
+            <div id="q-${q.id}-feedback" style="font-size:0.86rem; display:none;"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQuiz(qId, chosenIdx) {
+      const q = QUIZ_ITEMS.find((item) => item.id === qId);
+      if (!q) return;
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qId}-opt-${idx}`);
+        if (!btn) return;
+        btn.classList.remove('is-correct', 'is-wrong');
+        if (idx === q.correct) btn.classList.add('is-correct');
+        else if (idx === chosenIdx) btn.classList.add('is-wrong');
+      });
+
+      const fb = document.getElementById(`q-${qId}-feedback`);
+      if (fb) {
+        fb.style.display = 'block';
+        const prefix = chosenIdx === q.correct ? 'Chính xác.' : 'Chưa chính xác.';
+        fb.innerHTML = `<strong>${prefix}</strong> ${q.explanation}`;
+      }
+
+      quizAnswered.add(qId);
+      const badge = document.getElementById('quiz-score-badge');
+      if (badge) badge.textContent = `ĐÃ TRẢ LỜI: ${quizAnswered.size} / ${QUIZ_ITEMS.length}`;
+    }
+
+    /* ========= INITIALIZE ========= */
+    (function init() {
+      selectConceptNode('root');
+      renderAesStateGrid(0);
+      selectAesStep('sb');
+      selectConfMode('ecb');
+      updateDecisionFlow('net');
+      filterModeTable('all');
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>

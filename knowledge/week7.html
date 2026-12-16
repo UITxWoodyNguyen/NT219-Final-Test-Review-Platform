@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Bản đồ Kiến thức NT219 Tuần 7 — Mật mã Logarit Rời rạc, DH, ElGamal &amp; Thám mã DLP</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic & Soft Tints */
+      --positive: #2b6e52;
+      --positive-bg: #e7f3ed;
+      --warning: #9a5b00;
+      --warning-bg: #f5e6c4;
+      --error-bg: #fbeae9;
+      --secondary-bg: #e8f0f3;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --badge-radius: 2px;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.06em;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.6rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Sidebar TOC (non-sticky static inside left rail or flowing cleanly) */
+    .rail-nav {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      position: sticky;
+      top: var(--space-lg);
+    }
+    .rail-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+    }
+    .rail-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .rail-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .rail-link:hover {
+      background-color: var(--surface-container-high);
+      color: var(--secondary);
+    }
+    .rail-link.is-current {
+      background-color: var(--surface-container-low);
+      border-left-color: var(--primary-container);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .rail-idx {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* Main narrative column */
+    .main-flow {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    /* Briefing Dossier Treatments */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.45;
+      margin: var(--space-sm) 0 0;
+      max-width: 68ch;
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+    .section-deck {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--secondary);
+      margin: 0 0 var(--space-lg);
+      max-width: 68ch;
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .figure-card-title {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .figure-card-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Key stats / thesis strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .kpi-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Knowledge Hierarchy Map */
+    .map-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .tier-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      position: relative;
+    }
+    .tier-row {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .tier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .tier-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+    .tier-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .node-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .map-node {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .map-node:hover {
+      border-color: var(--secondary);
+      background: var(--secondary-bg);
+    }
+    .map-node.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .map-node.is-related {
+      border-color: var(--secondary);
+      background: var(--secondary-bg);
+    }
+    .map-node.is-threat {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+    .map-node.is-dimmed {
+      opacity: 0.48;
+    }
+    .node-code {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .map-node.is-selected .node-code { color: var(--on-primary-container); }
+    .map-node.is-threat .node-code { color: var(--error); }
+    .node-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .node-desc {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+    .map-node.is-selected .node-desc { color: var(--on-primary-container); }
+
+    .tier-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      padding: 2px 0;
+    }
+
+    .inspector-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .inspector-tag {
+      display: inline-block;
+      background: var(--warning-bg);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      align-self: flex-start;
+    }
+    .inspector-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.92rem;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-toggle.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-danger.is-active {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 120px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.92rem;
+    }
+    .field-select { padding-right: 2rem; }
+    .field-input:focus-visible, .field-select:focus-visible {
+      border-color: var(--secondary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+    }
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--background); }
+
+    /* Two-column asymmetrical grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .equal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Badges & Status Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .chip-warn { background: var(--warning-bg); color: var(--tertiary); }
+    .chip-ok { background: var(--positive-bg); color: var(--positive); }
+    .chip-err { background: var(--error-bg); color: var(--error); }
+    .chip-info { background: var(--secondary-bg); color: var(--secondary); }
+
+    /* Cyclic Group & Lab Outputs */
+    .cycle-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--space-sm);
+    }
+    .cycle-cell {
+      min-width: 58px;
+      padding: 6px 8px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .cycle-cell.is-target {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    .cycle-cell.is-identity {
+      background: var(--secondary-bg);
+      border-color: var(--secondary);
+    }
+
+    /* SVG Diagram Styling */
+    .svg-box {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      min-width: 540px;
+      display: block;
+    }
+
+    /* Code blocks */
+    pre.code-block {
+      background: var(--on-surface);
+      color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      overflow-x: auto;
+      margin: 0;
+    }
+    .code-comment { color: var(--data-context); }
+    .code-cmd { color: var(--primary-container); font-weight: 600; }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      min-height: 340px;
+      width: 100%;
+    }
+
+    /* Collapsible details */
+    details.inline-details {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.inline-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--secondary);
+      padding: var(--space-xs) 0;
+      list-style-position: inside;
+    }
+    details.inline-details[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Quiz / Self-Check Cards */
+    .qa-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .qa-answer {
+      display: none;
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-xs);
+      color: var(--on-surface);
+      font-size: 0.94rem;
+    }
+    .qa-answer.is-open { display: block; }
+
+    /* Step-by-step BSGS table */
+    .bsgs-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .step-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--space-xs);
+    }
+    .step-pill {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    .step-pill.is-match {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.92rem;
+      border-left: 4px solid var(--secondary);
+      background: var(--secondary-bg);
+    }
+    .status-banner.is-danger {
+      border-left-color: var(--error);
+      background: var(--error-bg);
+    }
+    .status-banner.is-ok {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+    }
+
+    .footer-note {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Reveal animation */
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      .rail-nav {
+        position: static;
+      }
+      .rail-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .map-shell, .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+      .rail-nav {
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-grid">
+  <!-- Navigation Rail -->
+  <aside class="rail-nav" aria-label="Mục lục bản đồ kiến thức">
+    <p class="rail-title">Cấu trúc Tuần 7 · NT219</p>
+    <ul class="rail-list" id="rail-list">
+      <li><a class="rail-link is-current" href="#sec-overview"><span class="rail-idx">00</span><span>Bản đồ Phân cấp</span></a></li>
+      <li><a class="rail-link" href="#sec-rsa-bridge"><span class="rail-idx">01</span><span>Chuyển tiếp từ RSA</span></a></li>
+      <li><a class="rail-link" href="#sec-math"><span class="rail-idx">02</span><span>Nhóm Cyclic &amp; DLP/CDH/DDH</span></a></li>
+      <li><a class="rail-link" href="#sec-dh"><span class="rail-idx">03</span><span>Diffie–Hellman &amp; MITM</span></a></li>
+      <li><a class="rail-link" href="#sec-elgamal"><span class="rail-idx">04</span><span>ElGamal &amp; Tính khả biến</span></a></li>
+      <li><a class="rail-link" href="#sec-cryptanalysis"><span class="rail-idx">05</span><span>Thám mã DLP</span></a></li>
+      <li><a class="rail-link" href="#sec-defense"><span class="rail-idx">06</span><span>Phòng vệ &amp; OpenSSL</span></a></li>
+      <li><a class="rail-link" href="#sec-review"><span class="rail-idx">07</span><span>Tự kiểm tra &amp; Tổng hợp</span></a></li>
+    </ul>
+
+    <div style="margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--outline-variant);">
+      <p class="rail-title" style="margin-bottom: var(--space-xs);">Nguyên tắc Cốt lõi</p>
+      <p style="font-size: 0.82rem; color: var(--on-surface-variant); margin: 0;">
+        Thám mã không chỉ tấn công bài toán khó mà khai thác <strong>giả định bị vi phạm</strong>: tham số yếu, thiếu xác thực, tái sử dụng số ngẫu nhiên.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-flow">
+
+    <!-- HERO & INTERACTIVE HIERARCHY MAP -->
+    <section id="sec-overview" class="reveal-section">
+      <header>
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">Hồ sơ Kiến thức · NT219</span>
+            <span class="dossier-meta">Tuần 07 · Mật mã học · UIT VNU-HCM</span>
+          </div>
+          <span class="dossier-meta">Bài toán khó → Xây dựng → Tấn công → Triển khai</span>
+        </div>
+        <h1 class="title">Mật mã Logarit Rời rạc, Diffie–Hellman, ElGamal &amp; Thám mã DLP</h1>
+        <p class="standfirst">
+          Tại sao một hệ thống dùng bài toán Logarit Rời rạc (DLP) khó về mặt toán học vẫn có thể sụp đổ hoàn toàn trên thực tế? Bản đồ này sắp xếp toàn bộ logic Tuần 7 thành 4 tầng phụ thuộc từ toán học thuần túy đến triển khai OpenSSL an toàn.
+        </p>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <span class="kpi-label">Trục chuyển dịch</span>
+          <span class="kpi-value">Phân tích thừa số → DLP</span>
+          <span class="kpi-note">Chuyển nền tảng từ $n = pq$ (RSA) sang $y = g^x$ trong nhóm cyclic hữu hạn.</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Giới hạn tổng quát</span>
+          <span class="kpi-value">$O(\sqrt{q})$ phép toán</span>
+          <span class="kpi-note">BSGS và Pollard rho cắt đôi số bit an toàn: nhóm $2^s$ chỉ cho $s/2$ bit bảo mật.</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Cấu trúc chí tử</span>
+          <span class="kpi-value">Cấp mượt &amp; Thiếu xác thực</span>
+          <span class="kpi-note">Pohlig–Hellman phá nhóm cấp hợp số; MITM đánh bại DH trần không cần giải DLP.</span>
+        </div>
+      </div>
+
+      <!-- Interactive 4-Tier Knowledge Hierarchy Map -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h2 class="figure-card-title">Bản đồ Phân cấp &amp; Mạng lưới Tác động Tương tác</h2>
+            <p class="figure-card-sub" style="margin-bottom: 0;">Nhấp vào bất kỳ khối kiến thức nào để xem mối liên hệ phụ thuộc, bề mặt tấn công tương ứng và đi tới mục chi tiết.</p>
+          </div>
+          <button type="button" class="btn" onclick="resetHierarchySelection()">Xem toàn bộ</button>
+        </div>
+
+        <div class="map-shell">
+          <div class="tier-stack" id="hierarchy-tiers">
+            <!-- Tier 1 -->
+            <div class="tier-row">
+              <div class="tier-header">
+                <span class="tier-badge">Tầng 01 · Nền tảng Toán học</span>
+                <span class="tier-sub">Bất đối xứng &amp; Giả định độ khó</span>
+              </div>
+              <div class="node-row">
+                <button type="button" class="map-node" data-node="cyclic" onclick="selectMapNode('cyclic')">
+                  <span class="node-code">1.1 NHÓM CYCLIC</span>
+                  <span class="node-title">$G = \langle g \rangle$, cấp $q$</span>
+                  <span class="node-desc">$\mathbb{Z}_p^*$ và nhóm con cấp nguyên tố $q \mid (p-1)$</span>
+                </button>
+                <button type="button" class="map-node" data-node="assumptions" onclick="selectMapNode('assumptions')">
+                  <span class="node-code">1.2 BA GIẢ ĐỊNH</span>
+                  <span class="node-title">DLP · CDH · DDH</span>
+                  <span class="node-desc">Phân biệt bài toán tìm $a$, tính $g^{ab}$, phân biệt $g^c$</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tier-connector">↓ Cung cấp phép toán &amp; giả định bảo mật cho ↓</div>
+
+            <!-- Tier 2 -->
+            <div class="tier-row">
+              <div class="tier-header">
+                <span class="tier-badge">Tầng 02 · Xây dựng Giao thức &amp; Lược đồ</span>
+                <span class="tier-sub">Chuyển toán học thành công cụ mật mã</span>
+              </div>
+              <div class="node-row">
+                <button type="button" class="map-node" data-node="dh" onclick="selectMapNode('dh')">
+                  <span class="node-code">2.1 TRAO ĐỔI KHÓA</span>
+                  <span class="node-title">Diffie–Hellman (DHE)</span>
+                  <span class="node-desc">Thiết lập bí mật chung $Z = g^{ab}$ qua kênh công khai</span>
+                </button>
+                <button type="button" class="map-node" data-node="elgamal" onclick="selectMapNode('elgamal')">
+                  <span class="node-code">2.2 MÃ HÓA NGẪU NHIÊN</span>
+                  <span class="node-title">Mã hóa ElGamal</span>
+                  <span class="node-desc">Bản mã $(g^k, m \cdot y^k)$ nhờ số mũ tạm thời $k$</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tier-connector">↓ Bị thử thách bởi 2 nhánh thám mã &amp; lỗi giao thức ↓</div>
+
+            <!-- Tier 3 -->
+            <div class="tier-row">
+              <div class="tier-header">
+                <span class="tier-badge">Tầng 03 · Thám mã &amp; Bề mặt Tấn công</span>
+                <span class="tier-sub">Tấn công tổng quát vs. Khai thác cấu trúc</span>
+              </div>
+              <div class="node-row">
+                <button type="button" class="map-node" data-node="generic_atk" onclick="selectMapNode('generic_atk')">
+                  <span class="node-code">3.1 HỘP ĐEN $O(\sqrt{q})$</span>
+                  <span class="node-title">BSGS &amp; Pollard Rho</span>
+                  <span class="node-desc">Giới hạn căn bậc hai trên mọi nhóm cyclic</span>
+                </button>
+                <button type="button" class="map-node" data-node="ph_atk" onclick="selectMapNode('ph_atk')">
+                  <span class="node-code">3.2 CẤU TRÚC NHÓM</span>
+                  <span class="node-title">Pohlig–Hellman &amp; Nhóm con nhỏ</span>
+                  <span class="node-desc">Khai thác $q$ hợp số mượt hoặc phần tử cấp $r$ nhỏ</span>
+                </button>
+                <button type="button" class="map-node" data-node="proto_atk" onclick="selectMapNode('proto_atk')">
+                  <span class="node-code">3.3 GIAO THỨC &amp; ĐẠI SỐ</span>
+                  <span class="node-title">MITM · Malleability · Lỗi $k$</span>
+                  <span class="node-desc">Phá vỡ hệ thống mà không cần giải DLP</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tier-connector">↓ Buộc kỹ thuật triển khai phải áp dụng ↓</div>
+
+            <!-- Tier 4 -->
+            <div class="tier-row">
+              <div class="tier-header">
+                <span class="tier-badge">Tầng 04 · Triển khai An toàn &amp; OpenSSL</span>
+                <span class="tier-sub">Bảo vệ toàn bộ ngăn xếp mật mã</span>
+              </div>
+              <div class="node-row">
+                <button type="button" class="map-node" data-node="defense_stack" onclick="selectMapNode('defense_stack')">
+                  <span class="node-code">4.1 PHÒNG VỆ HỆ THỐNG</span>
+                  <span class="node-title">Nhóm chuẩn · Xác thực · KDF</span>
+                  <span class="node-desc">RFC 7919, kiểm tra phần tử, CSPRNG, Ephemeral + KDF</span>
+                </button>
+                <button type="button" class="map-node" data-node="openssl_lab" onclick="selectMapNode('openssl_lab')">
+                  <span class="node-code">4.2 THỰC HÀNH LAB</span>
+                  <span class="node-title">Quy trình OpenSSL</span>
+                  <span class="node-desc">genpkey, pkey, pkeyutl -derive &amp; kiểm tra $Z_A = Z_B$</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspector Panel -->
+          <aside class="inspector-card" id="node-inspector" aria-live="polite">
+            <span class="inspector-tag" id="insp-tag">Tổng quan Hệ thống</span>
+            <h3 class="figure-card-title" id="insp-title" style="margin: 0;">Chọn một khối kiến thức để truy vết liên kết</h3>
+            <p id="insp-summary" style="margin: 0; font-size: 0.94rem; color: var(--on-surface-variant);">
+              Bản đồ bên trái tổ chức nội dung Tuần 7 theo quan hệ nhân – quả: <strong>Tầng 1</strong> định nghĩa độ khó, <strong>Tầng 2</strong> xây dựng thuật toán, <strong>Tầng 3</strong> chỉ ra cách giả định bị phá vỡ, và <strong>Tầng 4</strong> khóa chặt các lỗ hổng đó trong OpenSSL.
+            </p>
+            <div>
+              <p class="rail-title" style="margin-bottom: var(--space-xs);">Quan hệ tác động &amp; Ghi nhớ trọng tâm</p>
+              <ul class="inspector-list" id="insp-bullets">
+                <li><strong>DLP $\neq$ Hệ thống an toàn:</strong> Đứng vững trước BSGS vẫn có thể sụp đổ vì MITM hoặc Pohlig–Hellman.</li>
+                <li><strong>Màu xanh dương nhạt:</strong> Các khối hỗ trợ/phụ thuộc trực tiếp.</li>
+                <li><strong>Màu đỏ nhạt:</strong> Các mối đe dọa tấn công vào khối đang chọn.</li>
+              </ul>
+            </div>
+            <div class="btn-row" id="insp-actions">
+              <a class="btn btn-primary" href="#sec-math" id="insp-jump">Đi tới phần Nền tảng Toán học →</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: BRIDGE FROM WEEK 6 (RSA) -->
+    <section id="sec-rsa-bridge" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">01</span>
+          <span class="dossier-meta">Ôn tập Tuần 6 &amp; Bước chuyển hệ tư duy</span>
+        </div>
+        <span class="dossier-meta">Từ Phân tích thừa số sang Logarit Rời rạc</span>
+      </div>
+      <h2 class="section-heading">Bài học từ RSA: Một bài toán khó không bảo vệ được các giả định bị vi phạm</h2>
+      <p class="section-deck">
+        Trước khi sang họ Logarit Rời rạc (DLP), Tuần 7 tổng kết 7 minh họa thám mã RSA để chứng minh quy luật chung cho mọi hệ mật khóa công khai.
+      </p>
+
+      <p class="prose">
+        Trong Tuần 6, nhiều cuộc tấn công vào RSA hoàn toàn không đi qua con đường "phân tích số $n = pq$". Khi hai khóa dùng chung một số nguyên tố do bộ sinh ngẫu nhiên lỗi, chỉ cần phép toán $\gcd(n_1, n_2)$ là đủ lộ khóa bí mật. Khi số mũ $e = 3$ gửi cùng một thông điệp thô không đệm (padding) cho nhiều người nhận, định lý thặng dư Trung Hoa (CRT) kết hợp khai căn bậc 3 khôi phục nguyên bản rõ. Điều này đặt ra câu hỏi chuyển tiếp: <em>Liệu mật mã khóa công khai có nhất thiết phải dựa trên phân tích thừa số?</em> Câu trả lời là <strong>không</strong> — chúng ta chuyển sang phép lũy thừa trong nhóm hữu hạn.
+      </p>
+
+      <div class="equal-grid">
+        <div class="figure-card">
+          <h3 class="figure-card-title">So sánh hai họ bài toán bất đối xứng</h3>
+          <p class="figure-card-sub">Chiều thuận tính nhanh (đa thức) — Chiều ngược khó (dưới tham số chuẩn)</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Họ RSA (Tuần 6)</th>
+                  <th>Họ Logarit Rời rạc (Tuần 7)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cấu trúc công khai</strong></td>
+                  <td>Modulus $n = p \cdot q$</td>
+                  <td>Phần tử sinh $g$, khóa công khai $y = g^x$</td>
+                </tr>
+                <tr>
+                  <td><strong>Chiều dễ (Thuận)</strong></td>
+                  <td>Nhân hai số nguyên tố: $(p, q) \mapsto n$</td>
+                  <td>Lũy thừa mô-đun (bình phương liên tiếp): $x \mapsto g^x$</td>
+                </tr>
+                <tr>
+                  <td><strong>Chiều khó (Ngược)</strong></td>
+                  <td>Phân tích thừa số: $n \mapsto (p, q)$</td>
+                  <td>Logarit rời rạc (DLP): $g^x \mapsto x$</td>
+                </tr>
+                <tr>
+                  <td><strong>Ứng dụng tiêu biểu</strong></td>
+                  <td>Mã hóa (RSA-OAEP), Chữ ký (RSA-PSS)</td>
+                  <td>Trao đổi khóa (DH/DHE), Mã hóa (ElGamal), Chữ ký</td>
+                </tr>
+                <tr>
+                  <td><strong>Rủi ro tham số</strong></td>
+                  <td>$p, q$ gần nhau (Fermat), $d$ quá nhỏ (Wiener), chung prime</td>
+                  <td>Nhóm/cấp nhóm con yếu, cấp mượt (Pohlig–Hellman), số mũ $x$ dễ đoán</td>
+                </tr>
+                <tr>
+                  <td><strong>Rủi ro giao thức</strong></td>
+                  <td>Textbook RSA tất định, dùng chung modulus $n$</td>
+                  <td>DH không xác thực (MITM), ElGamal khả biến, tái dùng số $k$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="aside-box">
+          <p class="aside-label">7 Minh họa RSA chuyển giao tư duy sang Tuần 7</p>
+          <ul style="margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: var(--space-xs); font-size: 0.92rem;">
+            <li><strong>Shared prime ($\gcd$):</strong> Hỏng CSPRNG $\Rightarrow$ lộ nhân tử chung $\Rightarrow$ rò khóa riêng.</li>
+            <li><strong>Fermat ($p, q$ quá gần):</strong> Cấu trúc thừa số bất thường $\Rightarrow$ hiệu hai bình phương.</li>
+            <li><strong>Wiener ($d$ quá nhỏ):</strong> Chọn tham số tối ưu tốc độ thái quá $\Rightarrow$ phân số liên tục.</li>
+            <li><strong>Broadcast ($e=3$):</strong> Không ngẫu nhiên hóa bản rõ $\Rightarrow$ CRT + khai căn nguyên.</li>
+            <li><strong>Common modulus:</strong> Tái sử dụng $n$ cho nhiều khóa $\Rightarrow$ đẳng thức Bézout.</li>
+            <li><strong>OAEP:</strong> Phòng vệ bắt buộc bằng mã hóa ngẫu nhiên thay cho Textbook RSA.</li>
+            <li><strong>CRT fault:</strong> Lỗi tính toán phần cứng / kênh kề $\Rightarrow$ đồng dư + $\gcd$ phân tích $n$.</li>
+          </ul>
+          <p style="margin: var(--space-sm) 0 0; font-size: 0.88rem; color: var(--secondary); font-weight: 600;">
+            Quy trình thám mã thống nhất: Quan sát → Nhận diện cấu trúc → Lập quan hệ → Quy giản bài toán khó → Khôi phục / Giả mạo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: MATHEMATICAL FOUNDATIONS & DLP/CDH/DDH -->
+    <section id="sec-math" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">02</span>
+          <span class="dossier-meta">Nền tảng Toán học</span>
+        </div>
+        <span class="dossier-meta">Nhóm Cyclic · Cấp phần tử · DLP / CDH / DDH</span>
+      </div>
+      <h2 class="section-heading">Nhóm Cyclic và Bộ ba giả định DLP – CDH – DDH không hề giống nhau</h2>
+      <p class="section-deck">
+        Nói chung chung "DLP là bài toán khó" chưa đủ để chứng minh bảo mật. Độ khó phụ thuộc trực tiếp vào nhóm $G$, cấp nhóm con $q$ và cấu trúc phân tích thừa số của $q$.
+      </p>
+
+      <div class="split-grid">
+        <div class="figure-card">
+          <h3 class="figure-card-title">1. Giải phẫu Nhóm hữu hạn &amp; Nhóm con trong $\mathbb{Z}_p^*$</h3>
+          <p style="font-size: 0.94rem; margin-top: 0;">
+            Một nhóm $(G, \circ)$ gồm 4 tính chất: <strong>Đóng</strong> ($a \circ b \in G$), <strong>Kết hợp</strong>, có <strong>Phần tử đơn vị</strong> $e$, và mỗi phần tử đều có <strong>Nghịch đảo</strong> $a^{-1}$. Với DH và ElGamal, ta dùng <strong>nhóm cyclic hữu hạn</strong> sinh bởi phần tử sinh $g$:
+          </p>
+          <p style="font-family: var(--font-label); background: var(--surface-container); padding: var(--space-sm) var(--space-md); border-radius: var(--rounded); font-size: 0.9rem;">
+            $G = \langle g \rangle = \{g^0, g^1, g^2, \dots, g^{q-1}\}$, với cấp nhóm $|G| = q$ sao cho $g^q = 1$.
+          </p>
+          <p style="font-size: 0.94rem;">
+            Trong lớp học, ta làm việc trên nhóm nhân modulo số nguyên tố $p$: $\mathbb{Z}_p^* = \{1, 2, \dots, p-1\}$ có cấp toàn phần là $p-1$. Để an toàn, ta chọn phần tử sinh $g$ tạo ra một <strong>nhóm con cấp nguyên tố lớn</strong> $q \mid (p-1)$ (ví dụ chuẩn <code>FFDHE2048</code> trong RFC 7919).
+          </p>
+          <div class="status-banner is-danger" style="margin-top: var(--space-sm);">
+            <strong>Cảnh báo cấp phần tử:</strong> Cấp của một phần tử $h$ là số nguyên dương nhỏ nhất $r$ sao cho $h^r = 1$. Kẻ tấn công có thể lợi dụng một nhóm con cấp $r$ nhỏ ngay cả khi số $p$ có kích thước hàng nghìn bit!
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <h3 class="figure-card-title">2. Phân biệt 3 bài toán: DLP vs. CDH vs. DDH</h3>
+          <p class="figure-card-sub">Mũi tên phụ thuộc: Giải được bài toán trên $\Rightarrow$ giải được bài toán dưới</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bài toán</th>
+                  <th>Đầu vào</th>
+                  <th>Mục tiêu kẻ tấn công</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="chip chip-info">DLP</span></td>
+                  <td>$g, \; g^a$</td>
+                  <td>Tìm chính xác số mũ bí mật $a$</td>
+                </tr>
+                <tr>
+                  <td><span class="chip chip-warn">CDH</span></td>
+                  <td>$g, \; g^a, \; g^b$</td>
+                  <td>Tính khóa chung $g^{ab}$ (DH cần giả định này)</td>
+                </tr>
+                <tr>
+                  <td><span class="chip chip-ok">DDH</span></td>
+                  <td>$g, \; g^a, \; g^b, \; g^c$</td>
+                  <td>Phân biệt $c \equiv ab \pmod q$ hay $c$ ngẫu nhiên (ElGamal cần giả định này)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0;">
+            <strong>Tại sao phải tách bạch?</strong> Tấn công nghe lén DH chỉ cần giải <em>CDH</em> (không nhất thiết phải tìm ra $a$ hay $b$). Chứng minh tính không phân biệt bản mã của ElGamal lại đòi hỏi <em>DDH</em> phải khó trong nhóm đang chọn.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Cyclic Group Explorer (Toy Example p=23, g=5 & p=31, g=5) -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <h3 class="figure-card-title">Phòng thí nghiệm Tương tác: Trực quan hóa Nhóm Cyclic &amp; Bài toán DLP (Ví dụ trên lớp)</h3>
+        <p class="figure-card-sub">
+          Chú ý: Ví dụ số nhỏ chỉ để quan sát cơ chế lũy thừa tuần hoàn và cấp nhóm con — tuyệt đối không dùng số nhỏ ngoài thực tế.
+        </p>
+
+        <div class="control-row">
+          <div class="field-group">
+            <label class="field-label" for="toy-preset">Bộ tham số mẫu</label>
+            <select id="toy-preset" class="field-select" onchange="applyToyPreset(this.value)">
+              <option value="23,5,17">Bài giảng Tuần 7: p = 23, g = 5, tìm y = 17</option>
+              <option value="31,5,3">Ví dụ chuyển tiếp: p = 31, g = 5, tìm y = 3</option>
+              <option value="23,2,9">Nhóm con cấp q = 11: p = 23, g = 2, y = 9</option>
+              <option value="23,22,22">Nhóm con cực yếu (cấp 2): p = 23, g = 22, y = 22</option>
+            </select>
+          </div>
+          <div class="field-group" style="max-width: 110px;">
+            <label class="field-label" for="toy-p">Số nguyên tố p</label>
+            <input type="number" id="toy-p" class="field-input" value="23" min="5" max="97" oninput="renderToyGroup()">
+          </div>
+          <div class="field-group" style="max-width: 110px;">
+            <label class="field-label" for="toy-g">Phần tử sinh g</label>
+            <input type="number" id="toy-g" class="field-input" value="5" min="2" max="96" oninput="renderToyGroup()">
+          </div>
+          <div class="field-group" style="max-width: 120px;">
+            <label class="field-label" for="toy-y">Giá trị y = g^x</label>
+            <input type="number" id="toy-y" class="field-input" value="17" min="1" max="96" oninput="renderToyGroup()">
+          </div>
+        </div>
+
+        <div id="toy-summary" class="status-banner"></div>
+        <div id="toy-cycle-grid" class="cycle-grid" aria-live="polite"></div>
+      </div>
+
+      <div class="aside-box" style="margin-top: var(--space-md);">
+        <p class="aside-label">5 câu hỏi kiểm tra trước khi khẳng định "DLP khó"</p>
+        <p style="margin: 0; font-size: 0.93rem;">
+          (1) Thực hiện trên <strong>nhóm nào</strong> ($\mathbb{Z}_p^*$ hay đường cong Elliptic)? · (2) <strong>Cấp nhóm con $q$</strong> lớn cỡ nào? · (3) <strong>$q$ phân tích thừa số</strong> ra sao (nguyên tố hay mượt)? · (4) Có <strong>thuật toán đặc thù</strong> cho biểu diễn nhóm (như Index Calculus trên $\mathbb{Z}_p^*$) không? · (5) <strong>Phần tử đối tác</strong> gửi tới có được kiểm tra thuộc nhóm con hợp lệ không?
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 03: DIFFIE-HELLMAN & MITM -->
+    <section id="sec-dh" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">03</span>
+          <span class="dossier-meta">Thiết lập Khóa Diffie–Hellman (DHE)</span>
+        </div>
+        <span class="dossier-meta">Thỏa thuận khóa $\neq$ Xác thực · Vai trò của KDF</span>
+      </div>
+      <h2 class="section-heading">Diffie–Hellman thiết lập bí mật chung — nhưng sụp đổ trước MITM nếu thiếu xác thực</h2>
+      <p class="section-deck">
+        Tính đúng đắn ($Z_A = Z_B = g^{ab}$) chỉ chứng minh hai bên hợp lệ tính ra cùng một số. Nó không chứng minh hai bên đang nói chuyện đúng với nhau.
+      </p>
+
+      <!-- Interactive DH Passive vs MITM Diagram -->
+      <div class="figure-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="figure-card-title">Sơ đồ luồng Giao thức Diffie–Hellman</h3>
+            <p class="figure-card-sub" style="margin-bottom: 0;">Chuyển đổi mô hình kẻ tấn công để quan sát sự khác biệt giữa Nghe lén thụ động (Eve) và Tấn công xen giữa chủ động (Mallory)</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-toggle is-active" id="btn-dh-passive" onclick="setDhMode('passive')">Chế độ 1: Eve Nghe lén (Thụ động)</button>
+            <button type="button" class="btn btn-danger" id="btn-dh-mitm" onclick="setDhMode('mitm')">Chế độ 2: Mallory MITM (Chủ động)</button>
+          </div>
+        </div>
+
+        <div class="svg-box" id="dh-diagram-box">
+          <!-- Rendered dynamically via JS for crisp interactive state -->
+        </div>
+
+        <div id="dh-explanation" class="status-banner" style="margin-top: var(--space-md);"></div>
+      </div>
+
+      <!-- Engineering rules & Static vs Ephemeral -->
+      <div class="equal-grid" style="margin-top: var(--space-lg);">
+        <div class="figure-card">
+          <h3 class="figure-card-title">Tại sao không dùng thẳng $Z = g^{ab}$ làm khóa AES?</h3>
+          <p style="font-size: 0.94rem; margin-top: 0;">
+            Giá trị chung $Z = g^{ab} \in G$ chỉ là <strong>vật liệu khóa thô (raw secret material)</strong>, không phân bố đều theo từng bit và không gắn ngữ cảnh phiên. Quy trình chuẩn trong kỹ thuật mật mã luôn tách thành hai bước:
+          </p>
+          <p style="font-family: var(--font-label); background: var(--surface-container); padding: var(--space-sm) var(--space-md); border-radius: var(--rounded); font-size: 0.9rem;">
+            Bước 1: $Z = g^{ab}$ &nbsp;→&nbsp; Bước 2: $K = \text{KDF}(Z, \; \text{context})$
+          </p>
+          <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            Tham số <code>context</code> ràng buộc vai trò giao thức, bản ghi trao đổi (transcript), danh tính và thuật toán đích, ngăn ngừa tấn công nhầm lẫn khóa giữa các phiên hoặc các mục đích khác nhau.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <h3 class="figure-card-title">Static DH vs. Ephemeral DH (DHE)</h3>
+          <p class="figure-card-sub">Vòng đời khóa bí mật quyết định hậu quả khi khóa dài hạn bị lộ</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Static DH (Khóa tĩnh)</th>
+                  <th>Ephemeral DHE (Khóa tạm thời)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Vòng đời số mũ</strong></td>
+                  <td>Tái sử dụng lâu dài qua nhiều phiên</td>
+                  <td>Sinh mới hoàn toàn cho mỗi phiên ($a, b \xleftarrow{\$} \mathbb{Z}_q$)</td>
+                </tr>
+                <tr>
+                  <td><strong>Khi lộ khóa dài hạn</strong></td>
+                  <td>Có thể giải mã lại các phiên cũ đã ghi âm</td>
+                  <td>Các phiên trước vẫn an toàn nếu xóa khóa tạm (<strong>Forward Secrecy</strong>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Yêu cầu kèm theo</strong></td>
+                  <td>Vẫn cần xác thực khóa công khai</td>
+                  <td>Phải ký / xác thực bản ghi trao đổi (chữ ký số, chứng chỉ, PSK)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: ELGAMAL ENCRYPTION -->
+    <section id="sec-elgamal" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">04</span>
+          <span class="dossier-meta">Mã hóa ElGamal</span>
+        </div>
+        <span class="dossier-meta">Ngẫu nhiên hóa $\neq$ Chống biến đổi (Non-malleability)</span>
+      </div>
+      <h2 class="section-heading">Từ DH sang ElGamal: Ngẫu nhiên hóa bản mã nhưng vẫn dễ bị sửa đổi đại số</h2>
+      <p class="section-deck">
+        ElGamal biến bí mật chung DH dùng một lần ($y^k = g^{xk}$) thành lớp mặt nạ che giấu bản rõ $m \in G$. Nhờ $k$ tươi mới, cùng một thông điệp cho ra bản mã khác nhau — nhưng bản mã vẫn có thể bị thao túng.
+      </p>
+
+      <div class="split-grid">
+        <!-- ElGamal Flow Diagram & Math -->
+        <div class="figure-card">
+          <h3 class="figure-card-title">Cơ chế Sinh khóa, Mã hóa &amp; Giải mã ElGamal</h3>
+          <p class="figure-card-sub">Làm việc trên nhóm cyclic $G = \langle g \rangle$ cấp $q$, với bản rõ $m \in G$</p>
+          <div class="svg-box" style="margin-bottom: var(--space-md);">
+            <svg viewBox="0 0 640 215" class="diagram-svg" aria-hidden="true">
+              <!-- KeyGen -->
+              <rect x="12" y="14" width="180" height="185" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+              <text x="26" y="38" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--secondary)">1. NGƯỜI NHẬN (KEYGEN)</text>
+              <text x="26" y="66" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="var(--on-surface)">Chọn ngẫu nhiên x ∈ Z_q</text>
+              <text x="26" y="90" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">sk = x (Giữ bí mật)</text>
+              <text x="26" y="118" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="var(--on-surface)">Tính y = g^x</text>
+              <rect x="24" y="135" width="154" height="48" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.2"/>
+              <text x="34" y="156" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="var(--secondary)">pk = (G, q, g, y)</text>
+              <text x="34" y="174" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Công bố cho người gửi</text>
+
+              <!-- Arrow 1->2 -->
+              <line x1="194" y1="106" x2="224" y2="106" stroke="var(--secondary)" stroke-width="2"/>
+              <polygon points="222,101 232,106 222,111" fill="var(--secondary)"/>
+
+              <!-- Encrypt -->
+              <rect x="234" y="14" width="188" height="185" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="248" y="38" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--tertiary)">2. NGƯỜI GỬI (ENCRYPT)</text>
+              <text x="248" y="64" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="var(--on-surface)">Bản rõ m ∈ G</text>
+              <text x="248" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="var(--error)">Chọn k mới ∈ Z_q (không lặp!)</text>
+              <text x="248" y="114" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="var(--on-surface)">c1 = g^k</text>
+              <text x="248" y="136" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="var(--on-surface)">c2 = m · y^k</text>
+              <rect x="246" y="150" width="164" height="34" rx="4" fill="var(--primary-container)"/>
+              <text x="260" y="171" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--on-primary-container)">C = (c1, c2)</text>
+
+              <!-- Arrow 2->3 -->
+              <line x1="424" y1="106" x2="452" y2="106" stroke="var(--primary)" stroke-width="2"/>
+              <polygon points="450,101 460,106 450,111" fill="var(--primary)"/>
+
+              <!-- Decrypt -->
+              <rect x="462" y="14" width="166" height="185" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+              <text x="476" y="38" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--positive)">3. GIẢI MÃ (DECRYPT)</text>
+              <text x="476" y="66" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="var(--on-surface)">Tính phần tử che:</text>
+              <text x="476" y="88" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--on-surface)">c1^x = (g^k)^x = y^k</text>
+              <text x="476" y="116" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="var(--on-surface)">Nhân nghịch đảo:</text>
+              <text x="476" y="138" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--on-surface)">c2 · (c1^x)^(-1) = m</text>
+              <rect x="474" y="152" width="142" height="32" rx="4" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.2"/>
+              <text x="488" y="172" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--positive)">Khôi phục m</text>
+            </svg>
+          </div>
+          <p style="font-size: 0.92rem; margin: 0;">
+            <strong>Chứng minh đúng đắn:</strong> $c_2 \cdot (c_1^x)^{-1} = m y^k (g^{kx})^{-1} = m (g^x)^k (g^{kx})^{-1} = m$. So với Textbook RSA ($c = m^e \bmod n$), ElGamal <em>ngẫu nhiên hóa</em> được bản mã nhờ $k$. Nhưng nếu tái sử dụng $k$ cho $m_1, m_2$, kẻ tấn công chỉ cần chia $c_{2}^{(1)} / c_{2}^{(2)} = m_1 / m_2$.
+          </p>
+        </div>
+
+        <!-- Interactive Malleability Sandbox -->
+        <div class="figure-card">
+          <h3 class="figure-card-title">Thí nghiệm Tính khả biến (Malleability)</h3>
+          <p class="figure-card-sub">Tham số minh họa: $p = 47, g = 5, x = 14 \Rightarrow y = 5^{14} \bmod 47 = 42$</p>
+
+          <div class="control-row">
+            <div class="field-group" style="max-width: 110px;">
+              <label class="field-label" for="elg-m">Bản rõ $m \in \mathbb{Z}_{47}^*$</label>
+              <input type="number" id="elg-m" class="field-input" value="10" min="1" max="46" oninput="updateElgamalDemo()">
+            </div>
+            <div class="field-group" style="max-width: 110px;">
+              <label class="field-label" for="elg-k">Số ngẫu nhiên $k$</label>
+              <input type="number" id="elg-k" class="field-input" value="7" min="1" max="45" oninput="updateElgamalDemo()">
+            </div>
+            <div class="field-group" style="max-width: 130px;">
+              <label class="field-label" for="elg-alpha">Hệ số sửa $\alpha$ (Kẻ tấn công)</label>
+              <input type="number" id="elg-alpha" class="field-input" value="3" min="1" max="46" oninput="updateElgamalDemo()">
+            </div>
+          </div>
+
+          <div id="elg-output" style="display: flex; flex-direction: column; gap: var(--space-sm); font-size: 0.92rem;"></div>
+
+          <div class="btn-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn" onclick="randomizeElgamalK()">Đổi $k$ mới (chứng minh ngẫu nhiên hóa)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: DLP CRYPTANALYSIS -->
+    <section id="sec-cryptanalysis" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">05</span>
+          <span class="dossier-meta">Thám mã Logarit Rời rạc</span>
+        </div>
+        <span class="dossier-meta">Tấn công Tổng quát vs. Khai thác Cấu trúc</span>
+      </div>
+      <h2 class="section-heading">Hai hướng phá giải DLP: Tấn công căn bậc hai $O(\sqrt{q})$ và Tấn công cấp mượt</h2>
+      <p class="section-deck">
+        Giống như Tuần 6, thám mã DLP chia làm hai nhánh: coi nhóm như "hộp đen" (BSGS, Pollard rho) hoặc khai thác cấu trúc thừa số của cấp nhóm (Pohlig–Hellman).
+      </p>
+
+      <!-- Table + Chart -->
+      <div class="split-grid">
+        <div class="figure-card">
+          <h3 class="figure-card-title">So sánh 4 Thuật toán Thám mã DLP</h3>
+          <p class="figure-card-sub">Mục tiêu: Cho $y = g^x$ trong nhóm cấp $q$, tìm $x$</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phương pháp</th>
+                  <th>Thời gian</th>
+                  <th>Bộ nhớ</th>
+                  <th>Điểm khai thác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Brute Force</strong></td>
+                  <td>$O(q)$</td>
+                  <td>Thấp $O(1)$</td>
+                  <td>Không (thử tuần tự $0, 1, \dots, q-1$)</td>
+                </tr>
+                <tr>
+                  <td><strong>Baby-Step Giant-Step (BSGS)</strong></td>
+                  <td>$O(\sqrt{q})$</td>
+                  <td>$O(\sqrt{q})$</td>
+                  <td>Chia $x = im + j$, đánh đổi thời gian – bộ nhớ</td>
+                </tr>
+                <tr>
+                  <td><strong>Pollard Rho</strong></td>
+                  <td>$O(\sqrt{q})$ kỳ vọng</td>
+                  <td>Thấp $O(1)$</td>
+                  <td>Bước ngẫu nhiên giả tìm va chạm trên trạng thái nhóm</td>
+                </tr>
+                <tr>
+                  <td><strong>Pohlig–Hellman</strong></td>
+                  <td>Phụ thuộc thừa số $\ell_i$ của $q$</td>
+                  <td>Thay đổi</td>
+                  <td>Cấp nhóm hợp số / mượt ($q = \prod \ell_i^{e_i}$) + CRT</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="aside-box" style="margin-top: var(--space-md);">
+            <p class="aside-label">Hệ quả định cỡ tham số</p>
+            <p style="margin: 0; font-size: 0.9rem;">
+              Vì BSGS và Pollard rho đạt độ phức tạp $O(\sqrt{q})$ trên <em>mọi</em> nhóm cyclic, một nhóm con cấp nguyên tố cỡ $2^s$ chỉ đem lại khoảng <strong>$s/2$ bit an toàn</strong> trước các thuật toán tổng quát này (ví dụ: muốn đạt 128-bit an toàn cần cấp nhóm con $q \ge 2^{256}$).
+            </p>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <h3 class="figure-card-title">Biểu đồ Độ phức tạp Tấn công (Thang Logarit)</h3>
+          <p class="figure-card-sub">Số phép toán ước lượng ($\log_2$ phép toán) theo số bit của cấp nhóm con $q$</p>
+          <div class="chart-box">
+            <canvas id="complexityChart" aria-label="Biểu đồ so sánh độ phức tạp Brute Force, BSGS/Pollard Rho và Pohlig-Hellman"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive BSGS & Pohlig-Hellman Walkthrough -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+          <div>
+            <h3 class="figure-card-title">Giải phẫu từng bước: Baby-Step Giant-Step (BSGS) &amp; So sánh Pohlig–Hellman</h3>
+            <p class="figure-card-sub">Theo dõi cách BSGS biến bài toán tìm $x$ tuyến tính thành tìm giao điểm của hai bảng kích thước $m = \lceil\sqrt{q}\rceil$</p>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="field-group">
+            <label class="field-label" for="bsgs-preset">Chọn bài toán DLP mẫu</label>
+            <select id="bsgs-preset" class="field-select" onchange="runBsgsPreset(this.value)">
+              <option value="23,5,17,22">Slide Tuần 7: 5^x ≡ 17 (mod 23), q = 22 (cấp mượt 2×11)</option>
+              <option value="31,5,3,30">Ví dụ 2: 5^x ≡ 3 (mod 31), q = 30 (cấp mượt 2×3×5)</option>
+              <option value="47,5,19,46">Ví dụ 3: 5^x ≡ 19 (mod 47), q = 46 (cấp mượt 2×23)</option>
+              <option value="59,4,25,29">Nhóm con nguyên tố q = 29: 4^x ≡ 25 (mod 59)</option>
+            </select>
+          </div>
+          <div class="field-group" style="max-width: 110px;">
+            <label class="field-label" for="bsgs-y">Thay mục tiêu $y$</label>
+            <input type="number" id="bsgs-y" class="field-input" value="17" min="1" max="58" oninput="computeBsgsCustom()">
+          </div>
+        </div>
+
+        <div id="bsgs-result-banner" class="status-banner is-ok"></div>
+
+        <div class="bsgs-split">
+          <div style="background: var(--surface-container); padding: var(--space-md); border-radius: var(--rounded-lg);">
+            <p class="rail-title" style="margin-bottom: var(--space-xs);">Bước 1: Baby Steps — Lưu $g^j \bmod p$ ($0 \le j &lt; m$)</p>
+            <div id="bsgs-baby-list" class="step-list"></div>
+          </div>
+          <div style="background: var(--surface-container); padding: var(--space-md); border-radius: var(--rounded-lg);">
+            <p class="rail-title" style="margin-bottom: var(--space-xs);">Bước 2: Giant Steps — Kiểm tra $y \cdot (g^{-m})^i \bmod p$</p>
+            <div id="bsgs-giant-list" class="step-list"></div>
+          </div>
+        </div>
+
+        <div id="ph-insight" class="aside-box" style="margin-top: var(--space-md);"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: ATTACK MATRIX, DEFENSE & OPENSSL -->
+    <section id="sec-defense" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">06</span>
+          <span class="dossier-meta">Biện pháp Phòng vệ &amp; Thực hành OpenSSL</span>
+        </div>
+        <span class="dossier-meta">Tấn công → Điểm yếu → Phòng vệ · Quy trình Lab</span>
+      </div>
+      <h2 class="section-heading">Bảo vệ toàn bộ ngăn xếp mật mã &amp; Triển khai thực tế với OpenSSL</h2>
+      <p class="section-deck">
+        Bảo mật thực tế đòi hỏi kết hợp đồng thời 5 lớp: Nhóm chuẩn hóa + Ngẫu nhiên tốt + Kiểm tra phần tử đối tác + Xác thực giao thức + KDF tách khóa.
+      </p>
+
+      <!-- Attack -> Weakness -> Countermeasure -->
+      <div class="figure-card">
+        <h3 class="figure-card-title">Ma trận Tấn công → Điểm yếu → Biện pháp Phòng vệ</h3>
+        <p class="figure-card-sub">Tổng hợp đầy đủ 6 bề mặt tấn công trong hệ mật DLP / DH / ElGamal</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tấn công</th>
+                <th>Điểm yếu bị khai thác</th>
+                <th>Biện pháp phòng vệ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tìm kiếm DLP (BSGS / Rho)</strong></td>
+                <td>Hệ số công việc nhóm con quá nhỏ (nhóm yếu)</td>
+                <td>Dùng nhóm chuẩn hóa đủ lớn (ví dụ FFDHE2048 trở lên)</td>
+              </tr>
+              <tr>
+                <td><strong>Pohlig–Hellman</strong></td>
+                <td>Cấp nhóm con $q$ là hợp số mượt (nhiều thừa số nhỏ)</td>
+                <td>Chọn nhóm con có cấp là <strong>số nguyên tố lớn</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Man-in-the-Middle (MITM)</strong></td>
+                <td>Trao đổi khóa DH trần không có xác thực</td>
+                <td>Xác thực bản ghi &amp; danh tính (chữ ký số, chứng chỉ, PSK)</td>
+              </tr>
+              <tr>
+                <td><strong>Small-Subgroup Attack</strong></td>
+                <td>Chấp nhận giá trị công khai của đối tác mà không kiểm tra</td>
+                <td>Kiểm tra tư cách thành viên nhóm/nhóm con ($Y \in G, Y^q = 1, Y \neq 1$)</td>
+              </tr>
+              <tr>
+                <td><strong>Tấn công Ngẫu nhiên (Randomness)</strong></td>
+                <td>Số mũ bí mật $a, b$ hoặc $k$ trong ElGamal dễ đoán / lặp lại</td>
+                <td>Dùng CSPRNG chuẩn mật mã + khóa phiên tạm thời (Ephemeral)</td>
+              </tr>
+              <tr>
+                <td><strong>Khả biến bản mã (Malleability)</strong></td>
+                <td>ElGamal thô không kiểm tra tính toàn vẹn bản mã</td>
+                <td>Kết hợp xác thực (MAC/AEAD trong mô hình lai KEM/DEM)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Classroom Weak vs Secure Design Matrix -->
+      <div class="equal-grid" style="margin-top: var(--space-lg);">
+        <div class="figure-card">
+          <h3 class="figure-card-title">Cấu hình Yếu (Mô phỏng lớp học) vs. Thiết kế An toàn</h3>
+          <p class="figure-card-sub">Những điểm sinh viên phải đối chiếu khi kiểm tra cấu hình thực tế</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thuộc tính</th>
+                  <th>Cấu hình Yếu (Classroom)</th>
+                  <th>Hướng Thiết kế An toàn</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Nhóm / Cấp</strong></td>
+                  <td>Cực nhỏ hoặc cấu trúc yếu/mượt</td>
+                  <td>Nhóm chuẩn hóa mạnh (RFC 7919)</td>
+                </tr>
+                <tr>
+                  <td><strong>Số mũ bí mật</strong></td>
+                  <td>Dễ đoán / giá trị nhỏ</td>
+                  <td>Sinh từ CSPRNG trên toàn miền</td>
+                </tr>
+                <tr>
+                  <td><strong>Giá trị đối tác</strong></td>
+                  <td>Chấp nhận mù quáng</td>
+                  <td>Kiểm tra hợp lệ nhóm/nhóm con</td>
+                </tr>
+                <tr>
+                  <td><strong>Xác thực</strong></td>
+                  <td>Không có (DH trần)</td>
+                  <td>Xác thực danh tính &amp; bản ghi trao đổi</td>
+                </tr>
+                <tr>
+                  <td><strong>Khóa phiên</strong></td>
+                  <td>Dùng thẳng $Z = g^{ab}$ thô</td>
+                  <td>Dẫn xuất qua hàm KDF có ngữ cảnh</td>
+                </tr>
+                <tr>
+                  <td><strong>Vòng đời khóa</strong></td>
+                  <td>Tĩnh / tái sử dụng bừa bãi</td>
+                  <td>Dùng khóa tạm thời (Ephemeral) theo giao thức</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- OpenSSL Workflow -->
+        <div class="figure-card">
+          <h3 class="figure-card-title">Quy trình Thực hành DH với OpenSSL</h3>
+          <p class="figure-card-sub">Kết nối đối tượng toán học với tệp khóa thực tế (lưu ý kiểm tra phiên bản OpenSSL cài đặt)</p>
+          <pre class="code-block"><code><span class="code-comment"># 1. Sinh tham số DH 2048-bit (kiểm tra trong phòng lab)</span>
+<span class="code-cmd">openssl</span> genpkey -genparam -algorithm DH \
+  -pkeyopt dh_paramgen_prime_len:2048 -out dhparam.pem
+
+<span class="code-comment"># 2. Sinh cặp khóa cho Alice và Bob từ cùng tham số</span>
+<span class="code-cmd">openssl</span> genpkey -paramfile dhparam.pem -out alice.pem
+<span class="code-cmd">openssl</span> genpkey -paramfile dhparam.pem -out bob.pem
+
+<span class="code-comment"># 3. Trích xuất khóa công khai</span>
+<span class="code-cmd">openssl</span> pkey -in alice.pem -pubout -out alice_pub.pem
+<span class="code-cmd">openssl</span> pkey -in bob.pem -pubout -out bob_pub.pem
+
+<span class="code-comment"># 4. Hai bên tính giá trị bí mật chung Z_A và Z_B</span>
+<span class="code-cmd">openssl</span> pkeyutl -derive -inkey alice.pem -peerkey bob_pub.pem -out ZA.bin
+<span class="code-cmd">openssl</span> pkeyutl -derive -inkey bob.pem -peerkey alice_pub.pem -out ZB.bin</code></pre>
+          <details class="inline-details" style="margin-top: var(--space-md);">
+            <summary>8 nội dung sinh viên cần kiểm tra sau khi chạy lệnh</summary>
+            <ol style="margin: 0; padding-left: 1.25rem; font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px;">
+              <li>Kích thước tham số / cấp nhóm thực tế trong <code>dhparam.pem</code>.</li>
+              <li>Cách biểu diễn khóa công khai trong tệp PEM.</li>
+              <li>Đối chiếu nhị phân xem $Z_A = Z_B$ có khớp hoàn toàn không.</li>
+              <li>Phân định rõ phần nào công khai, phần nào tuyệt đối giữ bí mật.</li>
+              <li>Tính ngẫu nhiên đi vào ở công đoạn nào (sinh $a, b$)?</li>
+              <li>Xác thực nào đang bị thiếu trong quy trình DH trần này?</li>
+              <li>Tại sao bắt buộc phải qua KDF trước khi cấp cho ứng dụng?</li>
+              <li>Thư viện OpenSSL có tự động kiểm tra giá trị khóa đối tác hay không?</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: DISCUSSION SELF-CHECK -->
+    <section id="sec-review" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="index-num">07</span>
+          <span class="dossier-meta">Kiểm tra Hiểu sâu &amp; Tổng hợp Tuần 7</span>
+        </div>
+        <span class="dossier-meta">Câu hỏi thảo luận trọng tâm</span>
+      </div>
+      <h2 class="section-heading">Tự kiểm tra tư duy: Tại sao "Bài toán khó $\neq$ Hệ thống an toàn"?</h2>
+      <p class="section-deck">
+        Hãy tự trả lời các câu hỏi tổng hợp từ cuối bài giảng Tuần 7 trước khi mở phần giải thích chuẩn.
+      </p>
+
+      <div class="equal-grid">
+        <div class="qa-card">
+          <span class="index-num">CÂU HỎI 01</span>
+          <strong>Tại sao nói "DLP là bài toán khó" chưa đủ làm lập luận bảo mật cho DH hoặc ElGamal?</strong>
+          <div>
+            <button type="button" class="btn" onclick="toggleQa('qa-1', this)">Xem phân tích chuẩn</button>
+          </div>
+          <div class="qa-answer" id="qa-1">
+            Thứ nhất, độ khó DLP còn phụ thuộc vào <em>nhóm cụ thể</em>, cấp nhóm con $q$ và phân tích thừa số của $q$ (tránh Pohlig–Hellman). Thứ hai, DH cần giả định <strong>CDH</strong> và ElGamal cần <strong>DDH</strong> chứ không chỉ DLP. Thứ ba, bảo mật hệ thống còn phụ thuộc vào xác thực chống MITM, kiểm tra phần tử đối tác (chống small-subgroup), CSPRNG và toàn vẹn dữ liệu.
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <span class="index-num">CÂU HỎI 02</span>
+          <strong>Nếu Mallory không giải được DLP, tại sao Mallory vẫn đánh bại được DH không xác thực?</strong>
+          <div>
+            <button type="button" class="btn" onclick="toggleQa('qa-2', this)">Xem phân tích chuẩn</button>
+          </div>
+          <div class="qa-answer" id="qa-2">
+            Mallory thực hiện tấn công <strong>Man-in-the-Middle (MITM)</strong>: chặn $g^a$ của Alice và $g^b$ của Bob, rồi tự sinh cặp số bí mật $m_1, m_2$ để thiết lập khóa $g^{a m_1}$ với Alice và $g^{b m_2}$ với Bob. Mallory không hề tìm $a$ hay $b$ từ $g^a, g^b$ — anh ta lợi dụng việc DH trần không xác thực nguồn gốc của khóa công khai trao đổi trên kênh.
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <span class="index-num">CÂU HỎI 03</span>
+          <strong>Tại sao Pollard rho ảnh hưởng tới cách chọn kích thước tham số dù nó không khai thác cấu trúc nhóm đặc biệt?</strong>
+          <div>
+            <button type="button" class="btn" onclick="toggleQa('qa-3', this)">Xem phân tích chuẩn</button>
+          </div>
+          <div class="qa-answer" id="qa-3">
+            Vì Pollard rho là tấn công <strong>hộp đen (generic)</strong> chỉ cần phép toán nhóm và tốn rất ít bộ nhớ $O(1)$, đạt thời gian kỳ vọng $O(\sqrt{q})$. Do đó mọi nhóm cyclic cấp $q \approx 2^s$ đều bị giới hạn trần an toàn tối đa khoảng $s/2$ bit — buộc hệ thống phải chọn cấp nhóm con nguyên tố ít nhất gấp đôi mức bit an toàn mục tiêu (ví dụ $q \approx 2^{256}$ cho mức 128-bit).
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <span class="index-num">CÂU HỎI 04</span>
+          <strong>Tại sao $g^{ab}$ nên được coi là vật liệu khóa thay vì dùng trực tiếp làm khóa AES, và khác biệt ngẫu nhiên hóa giữa RSA-OAEP với ElGamal là gì?</strong>
+          <div>
+            <button type="button" class="btn" onclick="toggleQa('qa-4', this)">Xem phân tích chuẩn</button>
+          </div>
+          <div class="qa-answer" id="qa-4">
+            $g^{ab}$ là một phần tử nhóm hữu hạn có cấu trúc đại số, không phân bố đều từng bit và không tự ràng buộc ngữ cảnh phiên, nên phải đi qua <strong>KDF</strong>. Về ngẫu nhiên hóa: ElGamal dùng số mũ $k$ tươi mới để che giấu bản mã (ngẫu nhiên hóa nhưng vẫn khả biến đại số nếu không có xác thực), còn <strong>RSA-OAEP</strong> dùng đệm ngẫu nhiên chuẩn hóa có cấu trúc hàm băm để vừa ngẫu nhiên hóa vừa chống lại các tấn công giải mã/khả biến của Textbook RSA.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer / Sources Attribution -->
+    <footer class="footer-note">
+      <div>
+        <strong>Nguồn học liệu:</strong> Bài giảng môn Mật mã học (NT219) — <em>Week 07: Discrete-Logarithm Cryptography and Cryptanalysis</em> (TS. Nguyễn Ngọc Tú, Đại học Công nghệ Thông tin – ĐHQG TP.HCM), đối chiếu cùng chuẩn <code>FFDHE2048</code> (RFC 7919).
+      </div>
+      <div>
+        <span class="dossier-meta">Bản đồ kiến thức tương tác · Không sử dụng cho tham số thực tế kích thước nhỏ</span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // === 1. KNOWLEDGE HIERARCHY MAP DATA (Backticks for safety) ===
+  const NODE_DATA = {
+    cyclic: {
+      tag: `Tầng 01 · Nền tảng Toán học`,
+      title: `Nhóm Cyclic hữu hạn G = ⟨g⟩ & cấp nhóm con q`,
+      summary: `Hệ mật DLP hoạt động trên nhóm nhân modulo số nguyên tố $\\mathbb{Z}_p^*$ (cấp $p-1$) hoặc nhóm con cấp nguyên tố $q \\mid (p-1)$. Cấp của phần tử sinh $g$ quyết định không gian tìm kiếm thực sự.`,
+      bullets: [
+        `Tính toán thuận $x \\mapsto g^x$ nhanh nhờ thuật toán bình phương liên tiếp.`,
+        `Bảo mật nằm ở cấp nhóm con $q$ nguyên tố đủ lớn, không chỉ độ dài bit của $p$.`,
+        `Là nền tảng trực tiếp cho cả Diffie–Hellman và ElGamal.`
+      ],
+      related: [`assumptions`, `dh`, `elgamal`],
+      threats: [`generic_atk`, `ph_atk`],
+      targetSection: `#sec-math`,
+      targetLabel: `Đi tới phần Nhóm Cyclic →`
+    },
+    assumptions: {
+      tag: `Tầng 01 · Giả định Độ khó`,
+      title: `Bộ ba giả định phân tầng: DLP, CDH và DDH`,
+      summary: `DLP (tìm $a$ từ $g^a$), CDH (tính $g^{ab}$ từ $g^a, g^b$) và DDH (phân biệt $g^{ab}$ với $g^c$ ngẫu nhiên) là ba bài toán khác nhau. Khó về DLP chưa chắc đảm bảo DDH khó trong mọi nhóm.`,
+      bullets: [
+        `DH phụ thuộc trực tiếp vào độ khó của CDH.`,
+        `Tính bảo mật ngữ nghĩa của ElGamal phụ thuộc vào giả định DDH.`,
+        `Độ khó luôn gắn với một nhóm cụ thể, không phải khẩu hiệu chung chung.`
+      ],
+      related: [`cyclic`, `dh`, `elgamal`],
+      threats: [`generic_atk`, `ph_atk`],
+      targetSection: `#sec-math`,
+      targetLabel: `So sánh DLP / CDH / DDH →`
+    },
+    dh: {
+      tag: `Tầng 02 · Thiết lập Khóa`,
+      title: `Trao đổi khóa Diffie–Hellman (DH / DHE)`,
+      summary: `Hai bên A và B trao đổi $g^a, g^b$ qua kênh công khai để cùng tính bí mật chung $Z = g^{ab}$, sau đó đưa qua hàm $\\text{KDF}(Z, \\text{context})$ tạo khóa phiên.`,
+      bullets: [
+        `Tính đúng đắn $Z_A = Z_B = g^{ab}$ không đồng nghĩa với chống được kẻ tấn công chủ động.`,
+        `Dùng Ephemeral DHE kết hợp xác thực mang lại tính chất Forward Secrecy.`,
+        `Luôn cần kiểm tra phần tử công khai của đối tác thuộc nhóm con hợp lệ.`
+      ],
+      related: [`cyclic`, `assumptions`, `defense_stack`, `openssl_lab`],
+      threats: [`proto_atk`, `ph_atk`],
+      targetSection: `#sec-dh`,
+      targetLabel: `Xem sơ đồ DH & MITM →`
+    },
+    elgamal: {
+      tag: `Tầng 02 · Mã hóa Khóa công khai`,
+      title: `Mã hóa ElGamal: Ngẫu nhiên hóa nhưng Khả biến`,
+      summary: `Người gửi chọn số mũ $k$ mới mỗi lần mã hóa để tạo cặp $(g^k, m \\cdot y^k)$. Dù cùng một bản rõ $m$ sinh ra bản mã khác nhau, ElGamal vẫn cho phép sửa đổi đại số trên $c_2$.`,
+      bullets: [
+        `Khắc phục tính tất định của Textbook RSA nhờ số ngẫu nhiên $k$ tươi mới.`,
+        `Tái sử dụng $k$ làm lộ tỷ số $m_1/m_2$; nhân $c_2$ với $\\alpha$ biến bản rõ giải mã thành $\\alpha \\cdot m$.`,
+        `Cần gắn kèm MAC/AEAD để đạt tính toàn vẹn và xác thực bản mã.`
+      ],
+      related: [`cyclic`, `assumptions`, `defense_stack`],
+      threats: [`proto_atk`],
+      targetSection: `#sec-elgamal`,
+      targetLabel: `Thử nghiệm ElGamal →`
+    },
+    generic_atk: {
+      tag: `Tầng 03 · Thám mã Hộp đen`,
+      title: `BSGS & Pollard Rho — Giới hạn căn bậc hai O(√q)`,
+      summary: `Cả Baby-Step Giant-Step (tốn $O(\\sqrt{q})$ bộ nhớ) và Pollard Rho (tốn $O(1)$ bộ nhớ) đều giải được DLP trong $O(\\sqrt{q})$ phép toán bất kể nhóm được biểu diễn thế nào.`,
+      bullets: [
+        `BSGS chia $x = im + j$ để khớp bảng Baby step và Giant step.`,
+        `Pollard rho dùng bước ngẫu nhiên giả tìm va chạm nên khả thi hơn về RAM.`,
+        `Buộc cấp nhóm con nguyên tố phải có ít nhất $2s$ bit để đạt mức an toàn $s$ bit.`
+      ],
+      related: [`defense_stack`],
+      threats: [`cyclic`, `assumptions`],
+      targetSection: `#sec-cryptanalysis`,
+      targetLabel: `Chạy mô phỏng BSGS →`
+    },
+    ph_atk: {
+      tag: `Tầng 03 · Thám mã Cấu trúc`,
+      title: `Pohlig–Hellman & Tấn công Nhóm con nhỏ`,
+      summary: `Khi cấp nhóm $q$ phân tích thành các thừa số nguyên tố nhỏ ($q$ mượt), Pohlig–Hellman giải nhiều DLP nhỏ rồi ghép nghiệm bằng CRT. Tương tự, phần tử $Y$ cấp $r$ nhỏ làm lộ $a \\bmod r$.`,
+      bullets: [
+        `Biểu diễn số $p$ lớn (ví dụ 2048 bit) không bảo vệ nếu cấp nhóm con chứa thừa số nhỏ.`,
+        `Small-subgroup xảy ra khi bỏ qua bước xác thực phần tử nhận từ đối tác.`,
+        `Phòng vệ: Chọn nhóm con cấp nguyên tố lớn và luôn kiểm tra tư cách thành viên.`
+      ],
+      related: [`defense_stack`],
+      threats: [`cyclic`, `dh`],
+      targetSection: `#sec-cryptanalysis`,
+      targetLabel: `Xem phân tích Pohlig–Hellman →`
+    },
+    proto_atk: {
+      tag: `Tầng 03 · Lỗi Giao thức & Ngẫu nhiên`,
+      title: `MITM · Tính khả biến (Malleability) · Lỗi số mũ k`,
+      summary: `Những cuộc tấn công vượt qua hoàn toàn bài toán DLP: Mallory chặn và thay khóa trên kênh DH; kẻ tấn công biến đổi bản mã ElGamal; hoặc khai thác bộ sinh số ngẫu nhiên yếu.`,
+      bullets: [
+        `DH thiếu xác thực sụp đổ trước MITM dù DLP có mạnh tới đâu.`,
+        `Ngẫu nhiên hóa (ElGamal) không đồng nghĩa với chống sửa đổi (Non-malleability).`,
+        `Số ngẫu nhiên là giả định bảo mật cốt lõi, không phải chi tiết cài đặt phụ.`
+      ],
+      related: [`defense_stack`],
+      threats: [`dh`, `elgamal`],
+      targetSection: `#sec-dh`,
+      targetLabel: `Mô phỏng tấn công MITM →`
+    },
+    defense_stack: {
+      tag: `Tầng 04 · Phòng vệ Hệ thống`,
+      title: `Nhóm chuẩn · Xác thực · Kiểm tra Phần tử · KDF`,
+      summary: `Một hệ thống khóa công khai an toàn đòi hỏi bảo vệ toàn bộ ngăn xếp: từ tham số nhóm chuẩn hóa (RFC 7919), CSPRNG, xác thực giao thức cho tới dẫn xuất khóa bằng KDF.`,
+      bullets: [
+        `Áp dụng nhóm chuẩn có nguồn gốc rõ ràng thay vì tự tạo tham số yếu.`,
+        `Luôn xác thực danh tính / bản ghi trao đổi (handshake transcript) để chống MITM.`,
+        `Tách biệt giá trị bí mật chung $Z$ và khóa ứng dụng thông qua $\\text{KDF}(Z, \\text{context})$.`
+      ],
+      related: [`dh`, `elgamal`, `openssl_lab`],
+      threats: [],
+      targetSection: `#sec-defense`,
+      targetLabel: `Xem ma trận Phòng vệ →`
+    },
+    openssl_lab: {
+      tag: `Tầng 04 · Thực hành Thực tế`,
+      title: `Quy trình OpenSSL: Sinh tham số, Trao đổi & Kiểm tra`,
+      summary: `Sử dụng openssl genpkey, pkey, và pkeyutl -derive để kết nối khái niệm toán học với chứng từ khóa PEM và bí mật chung $Z_A = Z_B$.`,
+      bullets: [
+        `Không chỉ dừng ở việc lệnh chạy thành công — cần đối chiếu kích thước nhóm và $Z_A = Z_B$.`,
+        `Nhận diện rõ phần xác thực và KDF còn thiếu trong bài lab DH cơ bản.`,
+        `So sánh kết quả giữa cấu hình yếu mô phỏng trên lớp và cấu hình chuẩn.`
+      ],
+      related: [`dh`, `defense_stack`],
+      threats: [],
+      targetSection: `#sec-defense`,
+      targetLabel: `Xem lệnh OpenSSL →`
+    }
+  };
+
+  function renderMathIn(el) {
+    if (!el || typeof renderMathInElement !== 'function') return;
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+
+  function selectMapNode(nodeId) {
+    const data = NODE_DATA[nodeId];
+    if (!data) return;
+
+    const nodes = document.querySelectorAll('.map-node');
+    nodes.forEach((btn) => {
+      const id = btn.dataset.node;
+      btn.classList.remove('is-selected', 'is-related', 'is-threat', 'is-dimmed');
+      if (id === nodeId) {
+        btn.classList.add('is-selected');
+      } else if (data.threats.includes(id)) {
+        btn.classList.add('is-threat');
+      } else if (data.related.includes(id)) {
+        btn.classList.add('is-related');
+      } else {
+        btn.classList.add('is-dimmed');
+      }
+    });
+
+    const tagEl = document.getElementById('insp-tag');
+    const titleEl = document.getElementById('insp-title');
+    const sumEl = document.getElementById('insp-summary');
+    const listEl = document.getElementById('insp-bullets');
+    const jumpEl = document.getElementById('insp-jump');
+
+    if (tagEl) tagEl.textContent = data.tag;
+    if (titleEl) titleEl.textContent = data.title;
+    if (sumEl) sumEl.innerHTML = data.summary;
+    if (listEl) {
+      listEl.innerHTML = data.bullets.map((b) => `<li>${b}</li>`).join('');
+    }
+    if (jumpEl) {
+      jumpEl.setAttribute('href', data.targetSection);
+      jumpEl.textContent = data.targetLabel;
+    }
+    renderMathIn(document.getElementById('node-inspector'));
+  }
+
+  function resetHierarchySelection() {
+    document.querySelectorAll('.map-node').forEach((btn) => {
+      btn.classList.remove('is-selected', 'is-related', 'is-threat', 'is-dimmed');
+    });
+    const tagEl = document.getElementById('insp-tag');
+    const titleEl = document.getElementById('insp-title');
+    const sumEl = document.getElementById('insp-summary');
+    const listEl = document.getElementById('insp-bullets');
+    const jumpEl = document.getElementById('insp-jump');
+    if (tagEl) tagEl.textContent = `Tổng quan Hệ thống`;
+    if (titleEl) titleEl.textContent = `Chọn một khối kiến thức để truy vết liên kết`;
+    if (sumEl) {
+      sumEl.innerHTML = `Bản đồ bên trái tổ chức nội dung Tuần 7 theo quan hệ nhân – quả: <strong>Tầng 1</strong> định nghĩa độ khó, <strong>Tầng 2</strong> xây dựng thuật toán, <strong>Tầng 3</strong> chỉ ra cách giả định bị phá vỡ, và <strong>Tầng 4</strong> khóa chặt các lỗ hổng đó trong OpenSSL.`;
+    }
+    if (listEl) {
+      listEl.innerHTML = `
+        <li><strong>DLP $\\neq$ Hệ thống an toàn:</strong> Đứng vững trước BSGS vẫn có thể sụp đổ vì MITM hoặc Pohlig–Hellman.</li>
+        <li><strong>Màu xanh dương nhạt:</strong> Các khối hỗ trợ/phụ thuộc trực tiếp.</li>
+        <li><strong>Màu đỏ nhạt:</strong> Các mối đe dọa tấn công vào khối đang chọn.</li>
+      `;
+    }
+    if (jumpEl) {
+      jumpEl.setAttribute('href', `#sec-math`);
+      jumpEl.textContent = `Đi tới phần Nền tảng Toán học →`;
+    }
+    renderMathIn(document.getElementById('node-inspector'));
+  }
+
+  // === 2. MODULAR ARITHMETIC HELPERS ===
+  function modPow(base, exp, mod) {
+    let res = 1;
+    let b = ((base % mod) + mod) % mod;
+    let e = exp;
+    while (e > 0) {
+      if (e % 2 === 1) res = (res * b) % mod;
+      b = (b * b) % mod;
+      e = Math.floor(e / 2);
+    }
+    return res;
+  }
+
+  function modInv(a, m) {
+    let m0 = m, x0 = 0, x1 = 1;
+    let aa = ((a % m) + m) % m;
+    if (m === 1) return 0;
+    while (aa > 1) {
+      if (m === 0) return null;
+      const q = Math.floor(aa / m);
+      let t = m;
+      m = aa % m;
+      aa = t;
+      t = x0;
+      x0 = x1 - q * x0;
+      x1 = t;
+    }
+    if (x1 < 0) x1 += m0;
+    return x1;
+  }
+
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let i = 2; i * i <= n; i++) {
+      if (n % i === 0) return false;
+    }
+    return true;
+  }
+
+  function factorize(n) {
+    const factors = [];
+    let num = n;
+    for (let d = 2; d * d <= num; d++) {
+      let count = 0;
+      while (num % d === 0) {
+        count++;
+        num = Math.floor(num / d);
+      }
+      if (count > 0) factors.push({ prime: d, exp: count });
+    }
+    if (num > 1) factors.push({ prime: num, exp: 1 });
+    return factors;
+  }
+
+  // === 3. TOY CYCLIC GROUP EXPLORER ===
+  function applyToyPreset(val) {
+    const parts = val.split(',').map(Number);
+    const pEl = document.getElementById('toy-p');
+    const gEl = document.getElementById('toy-g');
+    const yEl = document.getElementById('toy-y');
+    if (pEl) pEl.value = parts[0];
+    if (gEl) gEl.value = parts[1];
+    if (yEl) yEl.value = parts[2];
+    renderToyGroup();
+  }
+
+  function renderToyGroup() {
+    const pEl = document.getElementById('toy-p');
+    const gEl = document.getElementById('toy-g');
+    const yEl = document.getElementById('toy-y');
+    const sumEl = document.getElementById('toy-summary');
+    const gridEl = document.getElementById('toy-cycle-grid');
+    if (!pEl || !gEl || !yEl || !sumEl || !gridEl) return;
+
+    const p = parseInt(pEl.value, 10);
+    const g = parseInt(gEl.value, 10);
+    const y = parseInt(yEl.value, 10);
+
+    if (!Number.isInteger(p) || p < 3 || p > 127 || !isPrime(p)) {
+      sumEl.className = 'status-banner is-danger';
+      sumEl.textContent = `Vui lòng nhập số nguyên tố p trong khoảng [3, 127] để tạo trường hữu hạn Z_p*.`;
+      gridEl.innerHTML = '';
+      return;
+    }
+    if (!Number.isInteger(g) || g < 1 || g >= p) {
+      sumEl.className = 'status-banner is-danger';
+      sumEl.textContent = `Phần tử sinh g phải nằm trong khoảng [1, ${p - 1}].`;
+      gridEl.innerHTML = '';
+      return;
+    }
+
+    const powers = [];
+    let cur = 1;
+    let order = 0;
+    let foundX = null;
+
+    for (let x = 0; x < p; x++) {
+      powers.push({ x, val: cur });
+      if (cur === y && foundX === null) {
+        foundX = x;
+      }
+      if (x > 0 && cur === 1 && order === 0) {
+        order = x;
+        break;
+      }
+      cur = (cur * g) % p;
+    }
+    if (order === 0) order = powers.length;
+
+    const cellsHtml = powers.slice(0, order + 1).map((item) => {
+      const isMatch = item.val === y && item.x < order;
+      const isId = item.x === 0 || item.x === order;
+      const cls = isMatch ? 'cycle-cell is-target' : (isId ? 'cycle-cell is-identity' : 'cycle-cell');
+      return `<div class="${cls}"><div>${g}<sup>${item.x}</sup></div><div>≡ <strong>${item.val}</strong></div></div>`;
+    }).join('');
+    gridEl.innerHTML = cellsHtml;
+
+    const isFullGen = order === p - 1;
+    if (foundX !== null && foundX < order) {
+      sumEl.className = order <= 4 ? 'status-banner is-danger' : 'status-banner is-ok';
+      sumEl.innerHTML = `<strong>Kết quả DLP:</strong> Tìm thấy $x = ${foundX}$ sao cho $${g}^{${foundX}} \\equiv ${y} \\pmod{${p}}$. Cấp của nhóm con $\\langle ${g} \\rangle$ là <strong>$q = ${order}$</strong> ${isFullGen ? `(sinh toàn bộ $\\mathbb{Z}_{${p}}^*$)` : `(nhóm con thực sự của $\\mathbb{Z}_{${p}}^*$ cấp ${p - 1})`}.`;
+    } else {
+      sumEl.className = 'status-banner is-danger';
+      sumEl.innerHTML = `<strong>Không có nghiệm trong nhóm con $\\langle ${g} \\rangle$!</strong> Cấp của ${g} là $q = ${order}$, nên ${y} không thuộc tập giá trị sinh bởi ${g}.`;
+    }
+    renderMathIn(sumEl);
+  }
+
+  // === 4. INTERACTIVE DIFFIE-HELLMAN SVG (PASSIVE vs MITM) ===
+  function setDhMode(mode) {
+    const box = document.getElementById('dh-diagram-box');
+    const exp = document.getElementById('dh-explanation');
+    const btnPass = document.getElementById('btn-dh-passive');
+    const btnMitm = document.getElementById('btn-dh-mitm');
+    if (!box || !exp || !btnPass || !btnMitm) return;
+
+    if (mode === 'passive') {
+      btnPass.classList.add('is-active');
+      btnMitm.classList.remove('is-active');
+      box.innerHTML = `
+        <svg viewBox="0 0 680 235" class="diagram-svg" aria-hidden="true">
+          <rect x="16" y="18" width="175" height="196" rx="6" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="32" y="44" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--secondary)">ALICE (BÊN A)</text>
+          <text x="32" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="var(--on-surface)">Bí mật: a ←$ Z_q</text>
+          <text x="32" y="96" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="var(--on-surface)">A = g^a</text>
+          <rect x="28" y="144" width="150" height="54" rx="4" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.2"/>
+          <text x="38" y="166" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--positive)">Z_A = B^a = g^{ab}</text>
+          <text x="38" y="186" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" fill="var(--on-surface-variant)">→ KDF(Z_A, context)</text>
+
+          <rect x="245" y="18" width="190" height="196" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="275" y="42" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="var(--on-surface-variant)">KÊNH CÔNG KHAI</text>
+          <line x1="194" y1="88" x2="482" y2="88" stroke="var(--secondary)" stroke-width="2"/>
+          <polygon points="478,83 488,88 478,93" fill="var(--secondary)"/>
+          <rect x="292" y="64" width="96" height="20" rx="3" fill="var(--surface-container-low)"/>
+          <text x="315" y="78" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--secondary)">g^a →</text>
+
+          <line x1="486" y1="122" x2="198" y2="122" stroke="var(--tertiary)" stroke-width="2"/>
+          <polygon points="202,117 192,122 202,127" fill="var(--tertiary)"/>
+          <rect x="292" y="100" width="96" height="20" rx="3" fill="var(--surface-container-low)"/>
+          <text x="315" y="114" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--tertiary)">← g^b</text>
+
+          <rect x="262" y="148" width="156" height="52" rx="4" fill="var(--warning-bg)" stroke="var(--tertiary)" stroke-width="1"/>
+          <text x="274" y="169" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--tertiary)">EVE (NGHE LÉN)</text>
+          <text x="274" y="187" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" fill="var(--on-surface)">Thấy g, g^a, g^b (Khó: CDH)</text>
+
+          <rect x="490" y="18" width="174" height="196" rx="6" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="506" y="44" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--secondary)">BOB (BÊN B)</text>
+          <text x="506" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="var(--on-surface)">Bí mật: b ←$ Z_q</text>
+          <text x="506" y="96" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="var(--on-surface)">B = g^b</text>
+          <rect x="502" y="144" width="150" height="54" rx="4" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1.2"/>
+          <text x="512" y="166" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--positive)">Z_B = A^b = g^{ab}</text>
+          <text x="512" y="186" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" fill="var(--on-surface-variant)">→ KDF(Z_B, context)</text>
+        </svg>
+      `;
+      exp.className = 'status-banner is-ok';
+      exp.innerHTML = `<strong>Mô hình Thụ động (Eve):</strong> Eve quan sát được toàn bộ thông điệp công khai $(g, g^a, g^b)$ nhưng không thể tính được $g^{ab}$ nếu bài toán <strong>CDH</strong> khó trong nhóm đang dùng.`;
+    } else {
+      btnMitm.classList.add('is-active');
+      btnPass.classList.remove('is-active');
+      box.innerHTML = `
+        <svg viewBox="0 0 680 235" class="diagram-svg" aria-hidden="true">
+          <rect x="16" y="18" width="165" height="196" rx="6" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="30" y="44" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--secondary)">ALICE (BÊN A)</text>
+          <text x="30" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="var(--on-surface)">Bí mật: a</text>
+          <text x="30" y="94" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--on-surface)">Nhận g^{m1}</text>
+          <rect x="26" y="144" width="145" height="54" rx="4" fill="var(--error-bg)" stroke="var(--error)" stroke-width="1.2"/>
+          <text x="36" y="166" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--error)">Khóa: g^{a·m1}</text>
+          <text x="36" y="185" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--error)">Chung với Mallory!</text>
+
+          <!-- Mallory in middle -->
+          <rect x="228" y="14" width="224" height="204" rx="6" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2"/>
+          <text x="246" y="40" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--error)">MALLORY (MITM CHỦ ĐỘNG)</text>
+          <text x="246" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="var(--on-surface)">Chọn 2 bí mật riêng: m1, m2</text>
+
+          <line x1="183" y1="78" x2="224" y2="78" stroke="var(--secondary)" stroke-width="2"/>
+          <polygon points="222,74 230,78 222,82" fill="var(--secondary)"/>
+          <text x="186" y="71" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--secondary)">g^a</text>
+
+          <line x1="226" y1="106" x2="185" y2="106" stroke="var(--error)" stroke-width="2"/>
+          <polygon points="187,102 179,106 187,110" fill="var(--error)"/>
+          <text x="184" y="122" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="var(--error)">g^{m1}</text>
+
+          <line x1="454" y1="78" x2="495" y2="78" stroke="var(--error)" stroke-width="2"/>
+          <polygon points="493,74 501,78 493,82" fill="var(--error)"/>
+          <text x="458" y="71" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="var(--error)">g^{m2}</text>
+
+          <line x1="497" y1="106" x2="456" y2="106" stroke="var(--tertiary)" stroke-width="2"/>
+          <polygon points="458,102 450,106 458,110" fill="var(--tertiary)"/>
+          <text x="466" y="122" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--tertiary)">g^b</text>
+
+          <rect x="244" y="138" width="192" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="1"/>
+          <text x="254" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="var(--error)">Với A: tính (g^a)^{m1} = g^{a·m1}</text>
+          <text x="254" y="177" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="var(--error)">Với B: tính (g^b)^{m2} = g^{b·m2}</text>
+          <text x="254" y="196" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Đọc &amp; sửa mọi dữ liệu ở giữa</text>
+
+          <rect x="500" y="18" width="164" height="196" rx="6" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="514" y="44" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--secondary)">BOB (BÊN B)</text>
+          <text x="514" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="var(--on-surface)">Bí mật: b</text>
+          <text x="514" y="94" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--on-surface)">Nhận g^{m2}</text>
+          <rect x="510" y="144" width="144" height="54" rx="4" fill="var(--error-bg)" stroke="var(--error)" stroke-width="1.2"/>
+          <text x="520" y="166" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="var(--error)">Khóa: g^{b·m2}</text>
+          <text x="520" y="185" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--error)">Chung với Mallory!</text>
+        </svg>
+      `;
+      exp.className = 'status-banner is-danger';
+      exp.innerHTML = `<strong>Mô hình Chủ động (Mallory MITM):</strong> Mallory <strong>không cần giải DLP</strong>! Chỉ cần chèn hai giá trị $g^{m_1}, g^{m_2}$, Mallory bắt tay riêng với cả Alice và Bob. Đây là minh chứng cho quy tắc: <em>một bài toán toán học khó không thể bù đắp cho việc thiếu cơ chế xác thực.</em>`;
+    }
+    renderMathIn(exp);
+  }
+
+  // === 5. ELGAMAL MALLEABILITY SANDBOX ===
+  function updateElgamalDemo() {
+    const p = 47, g = 5, x = 14, y = modPow(g, x, p); // y = 42
+    const mEl = document.getElementById('elg-m');
+    const kEl = document.getElementById('elg-k');
+    const aEl = document.getElementById('elg-alpha');
+    const outEl = document.getElementById('elg-output');
+    if (!mEl || !kEl || !aEl || !outEl) return;
+
+    const m = Math.max(1, Math.min(46, parseInt(mEl.value, 10) || 10));
+    const k = Math.max(1, Math.min(45, parseInt(kEl.value, 10) || 7));
+    const alpha = Math.max(1, Math.min(46, parseInt(aEl.value, 10) || 3));
+
+    const c1 = modPow(g, k, p);
+    const yk = modPow(y, k, p);
+    const c2 = (m * yk) % p;
+
+    const c2Forged = (c2 * alpha) % p;
+    const c1x = modPow(c1, x, p);
+    const inv = modInv(c1x, p);
+    const decOriginal = (c2 * inv) % p;
+    const decForged = (c2Forged * inv) % p;
+    const expectedForged = (alpha * m) % p;
+
+    outEl.innerHTML = `
+      <div style="background: var(--surface-container); padding: var(--space-sm) var(--space-md); border-radius: var(--rounded);">
+        <strong>1. Mã hóa hợp lệ với $k = ${k}$:</strong><br>
+        $c_1 = ${g}^{${k}} \\bmod ${p} = ${c1}$, &nbsp; $c_2 = ${m} \\cdot ${y}^{${k}} \\bmod ${p} = ${c2}$ &nbsp; $\\Rightarrow C = (${c1}, ${c2})$<br>
+        <span style="color: var(--positive);">Bob giải mã $C$:</span> $c_2 \\cdot (c_1^{${x}})^{-1} \\bmod ${p} = <strong>${decOriginal}</strong>$ (đúng bản rõ $m = ${m}$).
+      </div>
+      <div class="status-banner is-danger">
+        <strong>2. Kẻ tấn công chặn đường truyền (không biết $m$, không biết $x$):</strong><br>
+        Nhân $c_2$ với $\\alpha = ${alpha}$ tạo bản mã giả $C' = (${c1}, \\; ${c2} \\cdot ${alpha} \\bmod ${p}) = (${c1}, ${c2Forged})$.<br>
+        <strong>Bob giải mã $C'$ thu được:</strong> <strong>${decForged}</strong> $= (${alpha} \\cdot ${m}) \\bmod ${p} = ${expectedForged}$!
+      </div>
+    `;
+    renderMathIn(outEl);
+  }
+
+  function randomizeElgamalK() {
+    const kEl = document.getElementById('elg-k');
+    if (!kEl) return;
+    const cur = parseInt(kEl.value, 10) || 7;
+    let next = ((cur * 7 + 11) % 44) + 1;
+    if (next === cur) next = (cur % 44) + 2;
+    kEl.value = next;
+    updateElgamalDemo();
+  }
+
+  // === 6. BSGS & POHLIG-HELLMAN SIMULATOR ===
+  function runBsgsPreset(val) {
+    const parts = val.split(',').map(Number);
+    const yEl = document.getElementById('bsgs-y');
+    if (yEl) {
+      yEl.value = parts[2];
+      yEl.max = parts[0] - 1;
+    }
+    computeBsgs(parts[0], parts[1], parts[2], parts[3]);
+  }
+
+  function computeBsgsCustom() {
+    const presetEl = document.getElementById('bsgs-preset');
+    const yEl = document.getElementById('bsgs-y');
+    if (!presetEl || !yEl) return;
+    const parts = presetEl.value.split(',').map(Number);
+    const p = parts[0], g = parts[1], q = parts[3];
+    const y = Math.max(1, Math.min(p - 1, parseInt(yEl.value, 10) || parts[2]));
+    computeBsgs(p, g, y, q);
+  }
+
+  function computeBsgs(p, g, y, q) {
+    const m = Math.ceil(Math.sqrt(q));
+    const babyMap = new Map();
+    const babyItems = [];
+    for (let j = 0; j < m; j++) {
+      const val = modPow(g, j, p);
+      if (!babyMap.has(val)) babyMap.set(val, j);
+      babyItems.push({ j, val });
+    }
+
+    const gInv = modInv(g, p);
+    const gInvM = modPow(gInv, m, p);
+    const giantItems = [];
+    let matchI = null;
+    let matchJ = null;
+    let cur = y % p;
+
+    for (let i = 0; i < m; i++) {
+      giantItems.push({ i, val: cur });
+      if (babyMap.has(cur) && matchI === null) {
+        matchI = i;
+        matchJ = babyMap.get(cur);
+        break;
+      }
+      cur = (cur * gInvM) % p;
+    }
+
+    const babyEl = document.getElementById('bsgs-baby-list');
+    const giantEl = document.getElementById('bsgs-giant-list');
+    const resEl = document.getElementById('bsgs-result-banner');
+    const phEl = document.getElementById('ph-insight');
+    if (!babyEl || !giantEl || !resEl || !phEl) return;
+
+    babyEl.innerHTML = babyItems.map((it) => {
+      const isHit = matchJ !== null && it.j === matchJ;
+      return `<span class="step-pill ${isHit ? 'is-match' : ''}">j=${it.j}: ${it.val}</span>`;
+    }).join('');
+
+    giantEl.innerHTML = giantItems.map((it) => {
+      const isHit = matchI !== null && it.i === matchI;
+      return `<span class="step-pill ${isHit ? 'is-match' : ''}">i=${it.i}: ${it.val}</span>`;
+    }).join('');
+
+    if (matchI !== null) {
+      const x = matchI * m + matchJ;
+      resEl.className = 'status-banner is-ok';
+      resEl.innerHTML = `<strong>Khớp va chạm BSGS!</strong> $m = \\lceil\\sqrt{${q}}\\rceil = ${m}$. Tại $i = ${matchI}$ và $j = ${matchJ}$ (cùng giá trị <strong>${babyItems[matchJ].val}</strong>):<br>$x = i \\cdot m + j = ${matchI} \\cdot ${m} + ${matchJ} = <strong>${x}</strong>$ &nbsp;(Kiểm tra: $${g}^{${x}} \\bmod ${p} = ${modPow(g, x, p)}$). Tổng phép tính: ${m} Baby + ${giantItems.length} Giant $\\ll q = ${q}$.`;
+    } else {
+      resEl.className = 'status-banner is-danger';
+      resEl.innerHTML = `<strong>Không tìm thấy nghiệm</strong> trong nhóm con $\\langle ${g} \\rangle$ cấp $q = ${q}$ cho $y = ${y}$.`;
+    }
+
+    const facs = factorize(q);
+    const facStr = facs.map((f) => (f.exp > 1 ? `${f.prime}^{${f.exp}}` : `${f.prime}`)).join(' \\cdot ');
+    const maxPrime = facs[facs.length - 1].prime;
+    if (facs.length === 1 && facs[0].exp === 1) {
+      phEl.innerHTML = `<p class="aside-label">Phân tích Pohlig–Hellman</p><p style="margin:0; font-size:0.9rem;">Cấp nhóm con $q = ${q}$ là <strong>số nguyên tố</strong>! Pohlig–Hellman <em>không</em> tăng tốc được ở đây — kẻ tấn công buộc phải trả chi phí căn bậc hai đầy đủ $O(\\sqrt{${q}})$.</p>`;
+    } else {
+      phEl.innerHTML = `<p class="aside-label">Phân tích Pohlig–Hellman</p><p style="margin:0; font-size:0.9rem;">Cấp nhóm $q = ${q} = ${facStr}$ là <strong>hợp số mượt</strong>! Thay vì giải 1 bài toán cấp ${q}, Pohlig–Hellman tách thành các DLP nhỏ modulo ${facs.map((f) => f.prime ** f.exp).join(', ')} (thừa số lớn nhất chỉ là ${maxPrime}), rồi ghép bằng <strong>CRT</strong>.</p>`;
+    }
+
+    renderMathIn(resEl);
+    renderMathIn(phEl);
+  }
+
+  // === 7. COMPLEXITY CHART (CHART.JS) ===
+  function initComplexityChart() {
+    const canvas = document.getElementById('complexityChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const styles = getComputedStyle(document.documentElement);
+    const c1 = styles.getPropertyValue('--data-1').trim() || '#1f4e5f';
+    const c2 = styles.getPropertyValue('--data-2').trim() || '#d99000';
+    const c3 = styles.getPropertyValue('--data-3').trim() || '#2b6e52';
+    const c4 = styles.getPropertyValue('--data-4').trim() || '#b84a39';
+    const ink = styles.getPropertyValue('--on-surface-variant').trim() || '#56585c';
+    const grid = styles.getPropertyValue('--outline-variant').trim() || '#dedad0';
+
+    const bitSizes = ['64 bit', '128 bit', '192 bit', '256 bit', '384 bit', '512 bit'];
+    // log2(operations): Brute force = s; BSGS/Rho = s/2; Smooth PH (max factor 2^20) ~ 12-16
+    const brute = [64, 128, 192, 256, 384, 512];
+    const sqrtAtk = [32, 64, 96, 128, 192, 256];
+    const pohligSmooth = [14, 16, 18, 20, 22, 24];
+
+    new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: bitSizes,
+        datasets: [
+          {
+            label: 'Brute Force O(q)',
+            data: brute,
+            borderColor: c1,
+            backgroundColor: c1,
+            borderWidth: 2,
+            tension: 0.15,
+            pointRadius: 4
+          },
+          {
+            label: 'BSGS / Pollard Rho O(√q) — Giới hạn thực tế',
+            data: sqrtAtk,
+            borderColor: c2,
+            backgroundColor: c2,
+            borderWidth: 2.5,
+            tension: 0.15,
+            pointRadius: 4
+          },
+          {
+            label: 'Pohlig–Hellman (nếu q mượt nhiều thừa số nhỏ)',
+            data: pohligSmooth,
+            borderColor: c4,
+            backgroundColor: c4,
+            borderDash: [6, 4],
+            borderWidth: 2.5,
+            tension: 0.15,
+            pointRadius: 4
+          },
+          {
+            label: 'Ngưỡng an toàn thực tế (128-bit work)',
+            data: [128, 128, 128, 128, 128, 128],
+            borderColor: c3,
+            borderDash: [2, 4],
+            borderWidth: 1.5,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: ink,
+              font: { family: 'IBM Plex Mono, monospace', size: 11 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ~2^${ctx.parsed.y} phép toán`
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: 'Kích thước cấp nhóm con q (bit)',
+              color: ink,
+              font: { family: 'IBM Plex Mono, monospace', size: 11 }
+            },
+            grid: { color: grid },
+            ticks: { color: ink, font: { family: 'IBM Plex Mono, monospace', size: 11 } }
+          },
+          y: {
+            title: {
+              display: true,
+              text: 'Chi phí tấn công (log2 số phép toán)',
+              color: ink,
+              font: { family: 'IBM Plex Mono, monospace', size: 11 }
+            },
+            min: 0,
+            max: 520,
+            grid: { color: grid },
+            ticks: {
+              color: ink,
+              font: { family: 'IBM Plex Mono, monospace', size: 11 },
+              callback: (v) => `2^${v}`
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // === 8. SELF-CHECK QA TOGGLE ===
+  function toggleQa(id, btn) {
+    const el = document.getElementById(id);
+    if (!el || !btn) return;
+    const isOpen = el.classList.toggle('is-open');
+    btn.textContent = isOpen ? `Ẩn phân tích` : `Xem phân tích chuẩn`;
+    if (isOpen) renderMathIn(el);
+  }
+
+  // === 9. SCROLL SPY FOR NAV RAIL ===
+  function initScrollSpy() {
+    const sections = document.querySelectorAll('main section[id]');
+    const links = document.querySelectorAll('.rail-link');
+    if (!sections.length || !links.length || typeof IntersectionObserver === 'undefined') return;
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = `#${entry.target.id}`;
+          links.forEach((lnk) => {
+            if (lnk.getAttribute('href') === id) {
+              lnk.classList.add('is-current');
+            } else {
+              lnk.classList.remove('is-current');
+            }
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
+
+    sections.forEach((sec) => obs.observe(sec));
+  }
+
+  // === INIT ===
+  window.addEventListener('DOMContentLoaded', () => {
+    renderToyGroup();
+    setDhMode('passive');
+    updateElgamalDemo();
+    runBsgsPreset('23,5,17,22');
+    initComplexityChart();
+    initScrollSpy();
+
+    // Render KaTeX immediately (defer scripts already executed) and again on load as fallback
+    renderMathIn(document.body);
+    window.addEventListener('load', () => {
+      renderMathIn(document.body);
+    });
+  });
+</script>
+</body>
+</html>

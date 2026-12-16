@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="design-style" content="briefing">
+  <title>Ôn tập NT219 — Mật mã học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Design tokens: mirrored from knowledge/week4-5.html ("briefing" style) ===== */
+    :root {
+      color-scheme: light;
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-button: #c8c4b8;
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --tag-bg: #f5e6c4;
+      --error: #b42318;
+      --positive: #2b6e52;
+      --positive-tint: #e3f1eb;
+      --warning-tint: #f7ecd6;
+      --secondary-tint: #e5eff3;
+
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'Geist Mono', 'Plus Jakarta Sans', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.06em;
+      --focus: #1f4e5f;
+
+      --display-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.6rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.5vw, 2.2rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+
+      --sidebar-w: 340px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    /* ===== Shared components (same look as knowledge pages) ===== */
+    .dossier-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); min-width: 0; }
+    .dossier-pill {
+      background: var(--primary-container); color: var(--on-primary-container);
+      font-weight: 700; font-size: 0.72rem; letter-spacing: var(--label-tracking);
+      text-transform: uppercase; padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius); display: inline-block; white-space: nowrap;
+    }
+    .dossier-meta {
+      font-family: var(--font-label); font-size: var(--label-size);
+      color: var(--on-surface-variant); letter-spacing: 0.03em;
+    }
+    h1.title {
+      font-family: var(--font-headline); font-size: var(--display-size); font-weight: 600;
+      letter-spacing: var(--heading-tracking); line-height: 1.08; margin: 0;
+    }
+    .standfirst {
+      font-size: var(--subhead-size); font-weight: 600; color: var(--secondary);
+      margin: var(--space-md) 0 0; max-width: 68ch; line-height: 1.45;
+    }
+    .prose-lead { max-width: 66ch; margin-top: var(--space-sm); color: var(--on-surface-variant); }
+    h2.section-title {
+      font-family: var(--font-headline); font-size: var(--headline-size); font-weight: 600;
+      letter-spacing: var(--heading-tracking); line-height: 1.15; margin: 0 0 var(--space-xs);
+    }
+    .index-num {
+      font-family: var(--font-label); font-weight: 600; font-size: var(--label-size);
+      color: var(--secondary); background: var(--surface-container);
+      padding: 0.1rem var(--space-sm); border-radius: var(--badge-radius); display: inline-block;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+      min-height: 40px; padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded); font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; text-decoration: none; white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: #2c2e31; }
+    .btn-secondary { background: var(--surface-container-low); border-color: var(--outline-button); color: var(--on-surface); }
+    .btn-secondary:hover { background: var(--surface-container); border-color: var(--outline); }
+    .btn[aria-pressed="true"] { background: var(--positive-tint); border-color: var(--positive); color: var(--positive); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .figure-card {
+      background: var(--surface-container-low); border: var(--card-border);
+      border-radius: var(--rounded-lg); padding: var(--space-lg);
+    }
+    .k-label {
+      font-family: var(--font-label); font-size: var(--label-size); font-weight: 600;
+      letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--on-surface-variant);
+    }
+    .progress { height: 6px; background: var(--surface-container-high); border-radius: 999px; overflow: hidden; }
+    .progress > span { display: block; height: 100%; width: 0; background: var(--positive); transition: width var(--dur-short) var(--ease-out); }
+
+    /* ===== App shell ===== */
+    .app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); height: 100vh; }
+
+    .sidebar {
+      display: flex; flex-direction: column; min-height: 0;
+      background: var(--surface-container-low);
+      border-right: var(--section-rule);
+    }
+    .sb-head { padding: var(--space-lg) var(--space-lg) var(--space-md); border-bottom: var(--card-border); }
+    .sb-head .dossier-bar { margin-bottom: var(--space-sm); }
+    .brand {
+      font-family: var(--font-headline); font-size: 1.5rem; font-weight: 600;
+      letter-spacing: var(--heading-tracking); line-height: 1.15; margin: 0;
+      color: inherit; text-decoration: none; display: block;
+    }
+    .brand:hover { color: var(--secondary); }
+    .overall { margin-top: var(--space-md); display: grid; gap: var(--space-xs); }
+    .overall-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .search {
+      margin-top: var(--space-md); width: 100%; min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline-button); border-radius: var(--rounded);
+      background: var(--background); font-size: 0.9rem;
+    }
+    .search:focus { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--outline); }
+
+    .week-list { flex: 1; overflow-y: auto; padding: var(--space-sm) var(--space-md) var(--space-lg); }
+    .week { border-bottom: var(--card-border); padding: var(--space-xs) 0; }
+    .week-toggle {
+      width: 100%; display: flex; align-items: center; gap: var(--space-sm);
+      background: none; border: 0; padding: var(--space-sm) var(--space-xs);
+      cursor: pointer; text-align: left; border-radius: var(--rounded);
+    }
+    .week-toggle:hover { background: var(--surface-container); }
+    .week-toggle .chev { font-family: var(--font-label); color: var(--on-surface-variant); transition: transform var(--dur-short) var(--ease-out); width: 1em; }
+    .week[data-open="true"] .chev { transform: rotate(90deg); }
+    .week-toggle .wk-text { flex: 1; min-width: 0; display: grid; }
+    .wk-label { font-family: var(--font-label); font-size: var(--label-size); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--secondary); }
+    .wk-title { font-weight: 600; font-size: 0.92rem; line-height: 1.3; }
+    .wk-count { font-family: var(--font-label); font-size: 0.72rem; color: var(--on-surface-variant); white-space: nowrap; }
+    .week.is-current > .week-toggle .wk-title { text-decoration: underline; text-decoration-color: var(--primary-container); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+
+    .sec-list { list-style: none; margin: 0 0 var(--space-sm); padding: 0 0 0 1.6rem; display: grid; gap: 2px; }
+    .week[data-open="false"] .sec-list { display: none; }
+    .sec-item { display: flex; align-items: center; gap: var(--space-xs); border-radius: var(--rounded); }
+    .sec-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--positive); flex-shrink: 0; cursor: pointer; margin: 0 2px; }
+    .sec-link {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-sm);
+      padding: 0.35rem var(--space-sm); border-radius: var(--rounded);
+      color: var(--on-surface); text-decoration: none; font-size: 0.86rem; font-weight: 500; line-height: 1.35;
+      border: 1px solid transparent;
+    }
+    .sec-link:hover { background: var(--surface-container); }
+    .sec-item.done .sec-link .sec-text { color: var(--on-surface-variant); text-decoration: line-through; text-decoration-color: var(--outline-button); }
+    .sec-item.active .sec-link { background: var(--tag-bg); border-color: var(--primary-container); font-weight: 600; }
+    .sb-foot { padding: var(--space-sm) var(--space-lg); border-top: var(--card-border); }
+    .no-result { padding: var(--space-md); color: var(--on-surface-variant); font-size: 0.9rem; }
+
+    /* ===== Main area ===== */
+    .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .viewer-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      border-bottom: var(--section-rule); background: var(--background);
+    }
+    .crumb { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; flex-wrap: wrap; }
+    .crumb-title { font-family: var(--font-headline); font-weight: 600; font-size: 1.1rem; letter-spacing: var(--heading-tracking); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+    .menu-btn { display: none; }
+    .frame-wrap { flex: 1; min-height: 0; position: relative; }
+    .frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--background); }
+
+    .home { flex: 1; overflow-y: auto; }
+    .home-inner { max-width: 1180px; margin: 0 auto; padding: var(--space-xl) var(--space-lg) var(--space-2xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+    .home-inner * { min-width: 0; }
+    .home-inner h1.title { overflow-wrap: anywhere; }
+    #resume-btn { white-space: normal; text-align: left; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: var(--space-md); }
+    .week-card { display: flex; flex-direction: column; gap: var(--space-sm); transition: border-color var(--dur-micro) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+    .week-card:hover { border-color: var(--outline); transform: translateY(-2px); }
+    .week-card h3 { font-family: var(--font-headline); font-size: 1.3rem; font-weight: 600; letter-spacing: var(--heading-tracking); line-height: 1.2; margin: 0; }
+    .week-card p { margin: 0; color: var(--on-surface-variant); font-size: 0.92rem; flex: 1; }
+    .week-card .meta { display: flex; justify-content: space-between; align-items: baseline; }
+    .week-card .actions { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-top: var(--space-xs); }
+    .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); }
+    .tips .figure-card { padding: var(--space-md) var(--space-lg); }
+    .tips p { margin: var(--space-xs) 0 0; font-size: 0.9rem; color: var(--on-surface-variant); }
+    kbd {
+      font-family: var(--font-label); font-size: 0.8em; background: var(--surface-container);
+      border: 1px solid var(--outline-button); border-bottom-width: 2px; border-radius: var(--badge-radius);
+      padding: 0 0.35em;
+    }
+
+    .scrim { display: none; }
+
+    /* ===== Responsive: sidebar becomes a drawer ===== */
+    @media (max-width: 900px) {
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; width: min(88vw, var(--sidebar-w)); z-index: 30;
+        transform: translateX(-100%); transition: transform var(--dur-short) var(--ease-out);
+      }
+      .app.drawer-open .sidebar { transform: none; }
+      .app.drawer-open .scrim { display: block; position: fixed; inset: 0; background: rgba(23, 24, 26, 0.35); z-index: 20; }
+      .menu-btn { display: inline-flex; }
+      .viewer-bar { padding: var(--space-sm) var(--space-md); }
+      .home-inner { padding: var(--space-lg) var(--space-md) var(--space-xl); }
+      .hide-sm { display: none; }
+      .crumb-title { font-size: 1rem; }
+      .viewer-bar .btn { min-height: 36px; padding: var(--space-xs) var(--space-sm); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar" id="sidebar" aria-label="Danh mục ôn tập theo tuần">
+      <div class="sb-head">
+        <div class="dossier-bar">
+          <span class="dossier-pill">NT219 · Mật mã học</span>
+          <span class="dossier-meta">ÔN TẬP CUỐI KỲ</span>
+        </div>
+        <a class="brand" href="#">Ôn tập NT219</a>
+        <div class="overall">
+          <div class="overall-row">
+            <span class="k-label">Tiến độ tổng</span>
+            <span class="dossier-meta" id="overall-text">0/0</span>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="overall-bar"></span></div>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Tìm phần… (vd: HMAC, OAEP, nonce)" aria-label="Tìm theo tên phần hoặc từ khóa" autocomplete="off">
+      </div>
+      <nav class="week-list" id="week-list" aria-label="Các tuần"></nav>
+      <div class="sb-foot dossier-meta">Phím tắt: <kbd>[</kbd> <kbd>]</kbd> chuyển phần · <kbd>/</kbd> tìm</div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ===== Main ===== -->
+    <main class="main">
+      <div class="viewer-bar">
+        <div class="crumb">
+          <button type="button" class="btn btn-secondary menu-btn" id="menu-btn" aria-label="Mở danh mục" aria-controls="sidebar">☰</button>
+          <span class="dossier-pill" id="crumb-pill">Trang chủ</span>
+          <span class="crumb-title" id="crumb-title">Bản đồ ôn tập</span>
+          <span class="dossier-meta hide-sm" id="crumb-sec"></span>
+        </div>
+        <div class="btn-row" id="viewer-actions" hidden>
+          <button type="button" class="btn btn-secondary" id="prev-btn" title="Phần trước ( [ )">◀<span class="hide-sm">&nbsp;Trước</span></button>
+          <button type="button" class="btn btn-secondary" id="next-btn" title="Phần sau ( ] )"><span class="hide-sm">Sau&nbsp;</span>▶</button>
+          <button type="button" class="btn btn-secondary" id="done-btn" aria-pressed="false">✓ Đã ôn</button>
+          <a class="btn btn-secondary" id="open-btn" href="#" target="_blank" rel="noopener">↗<span class="hide-sm">&nbsp;Mở tab mới</span></a>
+        </div>
+      </div>
+
+      <section class="home" id="home" aria-labelledby="home-title">
+        <div class="home-inner">
+          <header>
+            <div class="dossier-bar">
+              <div class="dossier-left">
+                <span class="dossier-pill">Hồ sơ ôn tập · NT219</span>
+                <span class="dossier-meta">TUẦN 4 → TUẦN 13 · MẬT MÃ HỌC ỨNG DỤNG</span>
+              </div>
+              <span class="dossier-meta" id="home-stats"></span>
+            </div>
+            <h1 class="title" id="home-title">Ôn tập NT219 — Mật mã học</h1>
+            <p class="standfirst">Từ mã khối AES đến TLS 1.3: chọn một tuần, đi qua từng phần của bản đồ kiến thức và đánh dấu những gì đã nắm chắc.</p>
+            <p class="prose-lead">Mỗi thẻ dưới đây mở trực tiếp tài liệu gốc trong thư mục <code>knowledge/</code>. Danh mục bên trái liệt kê từng phần (section) của mỗi tuần — bấm để nhảy thẳng tới phần đó.</p>
+            <div class="btn-row" style="margin-top: var(--space-md)">
+              <a class="btn btn-primary" id="resume-btn" href="#" hidden>Tiếp tục ôn →</a>
+              <a class="btn btn-secondary" id="start-btn" href="#">Bắt đầu từ Tuần 4–5</a>
+            </div>
+          </header>
+
+          <section aria-labelledby="weeks-title">
+            <div class="dossier-bar">
+              <div class="dossier-left">
+                <span class="dossier-pill">Theo tuần</span>
+                <span class="dossier-meta">CHỌN SESSION ĐỂ BẮT ĐẦU</span>
+              </div>
+            </div>
+            <h2 class="section-title" id="weeks-title">Bảy chặng kiến thức</h2>
+            <div class="card-grid" id="card-grid" style="margin-top: var(--space-md)"></div>
+          </section>
+
+          <section class="tips" aria-label="Hướng dẫn sử dụng">
+            <div class="figure-card"><span class="k-label">Điều hướng</span><p>Bấm vào tên phần ở danh mục, hoặc dùng <kbd>[</kbd> / <kbd>]</kbd> để đi tới phần trước / sau — kể cả sang tuần kế tiếp.</p></div>
+            <div class="figure-card"><span class="k-label">Tiến độ</span><p>Tick ô vuông hoặc nút <b>✓ Đã ôn</b>. Tiến độ được lưu trong trình duyệt (localStorage).</p></div>
+            <div class="figure-card"><span class="k-label">Tìm kiếm</span><p>Gõ từ khóa không dấu cũng được: “chu ky so”, “gcm”, “x509”. Nhấn <kbd>/</kbd> để focus ô tìm.</p></div>
+          </section>
+        </div>
+      </section>
+
+      <div class="frame-wrap" id="frame-wrap" hidden>
+        <iframe id="viewer" title="Tài liệu ôn tập" src="about:blank"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ===== Manifest: links straight into knowledge/ (ids verified against each file) ===== */
+    const WEEKS = [
+      {
+        id: 'week4-5', label: 'Tuần 4–5', file: 'knowledge/week4-5.html',
+        title: 'AES & Các Chế độ Vận hành Mã khối',
+        summary: 'Nguyên thủy an toàn → Chế độ vận hành an toàn → Triển khai an toàn.',
+        keywords: 'aes gf(2^8) wide trail ecb cbc cfb ofb ctr iv nonce gcm ccm siv xts key wrap side channel dfa padding oracle block cipher ma khoi',
+        sections: [
+          { id: 'sec-map', n: '00', label: 'Bản đồ Kiến thức Phân tầng' },
+          { id: 'sec-aes', n: '01', label: 'Giải phẫu Lõi AES & Wide-Trail' },
+          { id: 'sec-modes-conf', n: '02', label: 'Chế độ Bảo mật: ECB, CBC, CFB, OFB, CTR' },
+          { id: 'sec-aead', n: '03', label: 'AEAD, Chế độ Chuyên biệt & Cây Quyết định' },
+          { id: 'sec-impl', n: '04', label: 'Side-Channel, DFA & Phòng vệ' }
+        ]
+      },
+      {
+        id: 'week6', label: 'Tuần 6', file: 'knowledge/week6.html',
+        title: 'Hệ mật RSA và Thám mã',
+        summary: 'Cửa sập phân tích thừa số, chuẩn hóa OAEP/PSS, bốn họ tấn công thám mã và di trú hậu lượng tử.',
+        keywords: 'rsa oaep pss pkcs#1 factoring cua sap trapdoor wiener hastad coppersmith bleichenbacher fermat common modulus crt fault openssl hybrid quantum shor',
+        sections: [
+          { id: 'sec-map', n: '01', label: 'Bản đồ Phân cấp RSA & Thám mã' },
+          { id: 'sec-math', n: '02', label: 'Toán học & 6 Lớp An toàn' },
+          { id: 'sec-real', n: '03', label: 'Thực tế, OpenSSL & Hybrid' },
+          { id: 'sec-attacks', n: '04', label: '4 Họ Tấn công Thám mã' },
+          { id: 'sec-lab', n: '05', label: 'Phòng thí nghiệm Số học' },
+          { id: 'sec-quantum', n: '06', label: 'Chẩn đoán & Hậu lượng tử' }
+        ]
+      },
+      {
+        id: 'week7', label: 'Tuần 7', file: 'knowledge/week7.html',
+        title: 'Logarit Rời rạc, Diffie–Hellman, ElGamal & Thám mã DLP',
+        summary: 'Vì sao DLP khó về toán học nhưng hệ thống vẫn sụp đổ: 4 tầng từ nhóm cyclic tới OpenSSL.',
+        keywords: 'dlp cdh ddh diffie hellman dh mitm elgamal cyclic group bsgs pollard rho pohlig hellman smooth order safe prime malleable openssl logarit roi rac',
+        sections: [
+          { id: 'sec-overview', n: '00', label: 'Bản đồ Phân cấp & Mạng lưới Tác động' },
+          { id: 'sec-rsa-bridge', n: '01', label: 'Bài học từ RSA' },
+          { id: 'sec-math', n: '02', label: 'Nhóm Cyclic & DLP – CDH – DDH' },
+          { id: 'sec-dh', n: '03', label: 'Diffie–Hellman & MITM' },
+          { id: 'sec-elgamal', n: '04', label: 'ElGamal & Sửa đổi Đại số' },
+          { id: 'sec-cryptanalysis', n: '05', label: 'Phá DLP: O(√q) & Cấp mượt' },
+          { id: 'sec-defense', n: '06', label: 'Phòng thủ & OpenSSL' },
+          { id: 'sec-review', n: '07', label: 'Tự kiểm tra tư duy' }
+        ]
+      },
+      {
+        id: 'week8', label: 'Tuần 8', file: 'knowledge/week8.html',
+        title: 'Mật mã Đường cong Elliptic (ECC)',
+        summary: 'Nhóm điểm, ECDH, ECIES, ECDSA/EdDSA và bốn pha thám mã: sai ở khóa, nonce hay kiểm tra điểm.',
+        keywords: 'ecc elliptic curve ecdh ecies ecdsa eddsa ed25519 x25519 curve25519 p-256 nonce invalid curve twist montgomery ladder smart mov anomalous duong cong',
+        sections: [
+          { id: 'sec-hierarchy', n: '00', label: 'Bản đồ phân cấp 5 tầng' },
+          { id: 'sec-transition', n: '01', label: 'Từ FFDLP đến ECC' },
+          { id: 'sec-math', n: '02', label: 'Luật nhóm & ví dụ trên F₁₇' },
+          { id: 'sec-protocols', n: '03', label: 'ECDH, ECIES & Chữ ký' },
+          { id: 'sec-cryptanalysis', n: '04', label: '4 Pha Thám mã & Lab' },
+          { id: 'sec-defense', n: '05', label: 'Phòng thủ & OpenSSL' }
+        ]
+      },
+      {
+        id: 'week9-10', label: 'Tuần 9–10', file: 'knowledge/week9-10.html',
+        title: 'Hash, MAC/HMAC & Chuyển tiếp sang Chữ ký số',
+        summary: 'Hàm băm mật mã → MAC & HMAC → Quy tắc giao thức → Chữ ký số bất đối xứng.',
+        keywords: 'hash sha-2 sha-3 merkle damgard sponge keccak length extension mac hmac kmac integrity authentication replay verify before act ham bam toan ven xac thuc',
+        sections: [
+          { id: 'sec-map', n: '00', label: 'Bản đồ Phân cấp' },
+          { id: 'sec-1', n: '01', label: 'Động lực & Dịch vụ An ninh' },
+          { id: 'sec-2', n: '02', label: 'Hash: Merkle–Damgård & Sponge' },
+          { id: 'sec-3', n: '03', label: 'Length Extension & HMAC / KMAC' },
+          { id: 'sec-4', n: '04', label: 'Kỹ thuật Giao thức & Verify-before-Act' },
+          { id: 'sec-5', n: '05', label: 'Chuyển tiếp Tuần 10: Chữ ký số' }
+        ]
+      },
+      {
+        id: 'week11-12', label: 'Tuần 11–12', file: 'knowledge/week11-12.html',
+        title: 'Chữ ký số, Ứng dụng, Hậu lượng tử & Cầu nối PKI',
+        summary: 'Tách quyền ký/xác minh, ký ngữ cảnh, 7 lớp tấn công, di trú PQC và neo tin cậy qua X.509.',
+        keywords: 'digital signature chu ky so euf-cma rsa-pss ecdsa eddsa pqc post quantum ml-dsa dilithium slh-dsa sphincs falcon x.509 x509 pki certificate code signing',
+        sections: [
+          { id: 'sec-map', n: '00', label: 'Bản đồ Tổng thể' },
+          { id: 'sec-mac-sig', n: '01', label: 'MAC vs. Chữ ký số' },
+          { id: 'sec-engineering', n: '02', label: 'Kỹ thuật & EUF-CMA' },
+          { id: 'sec-classical', n: '03', label: 'Chuẩn Cổ điển' },
+          { id: 'sec-cryptanalysis', n: '04', label: 'Phân tích Mã 7 Lớp' },
+          { id: 'sec-pqc', n: '05', label: 'Chữ ký Hậu lượng tử' },
+          { id: 'sec-apps-pki', n: '06', label: 'Ứng dụng & Cầu nối PKI' }
+        ]
+      },
+      {
+        id: 'week13', label: 'Tuần 13', file: 'knowledge/week13.html',
+        title: 'TLS & Truyền thông An toàn',
+        summary: 'TLS 1.2/1.3, chuỗi chứng thư X.509, vận hành ACME/HTTPS và kiểm thử phủ định.',
+        keywords: 'tls 1.3 tls 1.2 https handshake 1-rtt hkdf x.509 x509 certificate chain san acme lets encrypt nginx apache hsts ssl stripping mtls pqc hybrid kem rfc 8446',
+        sections: [
+          { id: 'sec-map', n: '00', label: 'Bản đồ Phân cấp' },
+          { id: 'sec-threats', n: '01', label: 'Mô hình Đe dọa & G1–G7' },
+          { id: 'sec-protocol', n: '02', label: 'Handshake, HKDF & PQC' },
+          { id: 'sec-pki', n: '03', label: 'Chuỗi Chứng thư & SAN' },
+          { id: 'sec-ops', n: '04', label: 'ACME, NGINX/Apache & HSTS' },
+          { id: 'sec-testing', n: '05', label: 'Chẩn đoán & Phép thử F1–F10' },
+          { id: 'sec-bridge', n: '06', label: 'Thực hành & Cầu nối mTLS' }
+        ]
+      }
+    ];
+
+    /* ===== State ===== */
+    const STORE_PROGRESS = 'nt219-progress';
+    const STORE_LAST = 'nt219-last';
+    const $ = (id) => document.getElementById(id);
+    const FLAT = WEEKS.flatMap(w => w.sections.map(s => ({ w, s, key: w.id + '/' + s.id })));
+    const openWeeks = new Set();
+    let progress = load(STORE_PROGRESS, {});
+    let current = null; // { w, s|null }
+
+    function load(k, fallback) {
+      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
+    }
+    function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const weekDone = (w) => w.sections.filter(s => progress[w.id + '/' + s.id]).length;
+
+    /* ===== Sidebar ===== */
+    function renderSidebar() {
+      const list = $('week-list');
+      list.replaceChildren();
+      for (const w of WEEKS) {
+        const box = el('div', 'week');
+        box.dataset.week = w.id;
+        box.dataset.open = String(openWeeks.has(w.id));
+
+        const tog = el('button', 'week-toggle');
+        tog.type = 'button';
+        tog.setAttribute('aria-expanded', String(openWeeks.has(w.id)));
+        tog.append(el('span', 'chev', '›'));
+        const txt = el('span', 'wk-text');
+        txt.append(el('span', 'wk-label', w.label), el('span', 'wk-title', w.title));
+        tog.append(txt, el('span', 'wk-count'));
+        tog.addEventListener('click', () => {
+          if (openWeeks.has(w.id)) openWeeks.delete(w.id); else openWeeks.add(w.id);
+          syncOpen();
+        });
+
+        const ul = el('ul', 'sec-list');
+        for (const s of w.sections) {
+          const key = w.id + '/' + s.id;
+          const li = el('li', 'sec-item');
+          li.dataset.key = key;
+          li.dataset.search = norm(s.label + ' ' + s.id);
+          const cb = el('input');
+          cb.type = 'checkbox';
+          cb.setAttribute('aria-label', 'Đánh dấu đã ôn: ' + s.label);
+          cb.addEventListener('change', () => setDone(key, cb.checked));
+          const a = el('a', 'sec-link');
+          a.href = '#' + key;
+          a.append(el('span', 'index-num', s.n), el('span', 'sec-text', s.label));
+          a.addEventListener('click', closeDrawer);
+          li.append(cb, a);
+          ul.append(li);
+        }
+        box.append(tog, ul);
+        list.append(box);
+      }
+      const nr = el('p', 'no-result', 'Không tìm thấy phần nào khớp.');
+      nr.id = 'no-result'; nr.hidden = true;
+      list.append(nr);
+    }
+
+    function syncOpen() {
+      document.querySelectorAll('.week').forEach(box => {
+        const open = searchActive() || openWeeks.has(box.dataset.week);
+        box.dataset.open = String(open);
+        box.querySelector('.week-toggle').setAttribute('aria-expanded', String(open));
+      });
+    }
+
+    function syncProgress() {
+      let total = 0, done = 0;
+      for (const w of WEEKS) {
+        const d = weekDone(w);
+        total += w.sections.length; done += d;
+        const box = document.querySelector(`.week[data-week="${w.id}"]`);
+        if (box) box.querySelector('.wk-count').textContent = d + '/' + w.sections.length;
+      }
+      document.querySelectorAll('.sec-item').forEach(li => {
+        const on = !!progress[li.dataset.key];
+        li.classList.toggle('done', on);
+        li.querySelector('input').checked = on;
+      });
+      $('overall-text').textContent = `${done}/${total} phần · ${Math.round(done / total * 100)}%`;
+      $('overall-bar').style.width = (done / total * 100) + '%';
+      $('home-stats').textContent = `${WEEKS.length} TÀI LIỆU · ${total} PHẦN · ĐÃ ÔN ${done}`;
+      if (current && current.s) {
+        const on = !!progress[current.w.id + '/' + current.s.id];
+        $('done-btn').setAttribute('aria-pressed', String(on));
+      }
+      renderCards();
+    }
+
+    function setDone(key, on) {
+      if (on) progress[key] = true; else delete progress[key];
+      save(STORE_PROGRESS, progress);
+      syncProgress();
+    }
+
+    /* ===== Search ===== */
+    const searchActive = () => $('search').value.trim() !== '';
+    function applySearch() {
+      const q = norm($('search').value.trim());
+      let any = false;
+      document.querySelectorAll('.week').forEach(box => {
+        const w = WEEKS.find(x => x.id === box.dataset.week);
+        const weekHit = q && norm(w.label + ' ' + w.title + ' ' + w.summary + ' ' + w.keywords).includes(q);
+        let visible = 0;
+        box.querySelectorAll('.sec-item').forEach(li => {
+          const show = !q || weekHit || li.dataset.search.includes(q);
+          li.hidden = !show;
+          if (show) visible++;
+        });
+        box.hidden = visible === 0;
+        if (visible) any = true;
+      });
+      $('no-result').hidden = any;
+      syncOpen();
+    }
+
+    /* ===== Home cards ===== */
+    function renderCards() {
+      const grid = $('card-grid');
+      grid.replaceChildren();
+      for (const w of WEEKS) {
+        const d = weekDone(w), n = w.sections.length;
+        const card = el('article', 'figure-card week-card');
+        const top = el('div', 'meta');
+        top.append(el('span', 'dossier-pill', w.label), el('span', 'dossier-meta', `${n} PHẦN`));
+        const bar = el('div', 'progress'); const fill = el('span'); fill.style.width = (d / n * 100) + '%'; bar.append(fill);
+        const foot = el('div', 'meta');
+        foot.append(el('span', 'k-label', 'Đã ôn'), el('span', 'dossier-meta', `${d}/${n}`));
+        const actions = el('div', 'actions');
+        const go = el('a', 'btn btn-primary', 'Ôn tuần này →'); go.href = '#' + w.id;
+        const ext = el('a', 'btn btn-secondary', '↗ Tab mới'); ext.href = w.file; ext.target = '_blank'; ext.rel = 'noopener';
+        actions.append(go, ext);
+        card.append(top, el('h3', null, w.title), el('p', null, w.summary), foot, bar, actions);
+        grid.append(card);
+      }
+    }
+
+    /* ===== Router: #<weekId>[/<sectionId>] ===== */
+    function parseHash() {
+      const raw = decodeURIComponent(location.hash.slice(1));
+      if (!raw) return null;
+      const [wid, sid] = raw.split('/');
+      const w = WEEKS.find(x => x.id === wid);
+      if (!w) return null;
+      const s = sid ? w.sections.find(x => x.id === sid) || null : null;
+      return { w, s };
+    }
+
+    function route() {
+      const r = parseHash();
+      current = r;
+      const viewer = $('viewer');
+      document.querySelectorAll('.sec-item.active').forEach(li => li.classList.remove('active'));
+      document.querySelectorAll('.week.is-current').forEach(b => b.classList.remove('is-current'));
+
+      if (!r) {
+        $('home').hidden = false;
+        $('frame-wrap').hidden = true;
+        $('viewer-actions').hidden = true;
+        $('crumb-pill').textContent = 'Trang chủ';
+        $('crumb-title').textContent = 'Bản đồ ôn tập';
+        $('crumb-sec').textContent = '';
+        document.title = 'Ôn tập NT219 — Mật mã học';
+        updateResume();
+        return;
+      }
+
+      const { w, s } = r;
+      const url = w.file + (s ? '#' + s.id : '');
+      openWeeks.add(w.id);
+      syncOpen();
+      document.querySelector(`.week[data-week="${w.id}"]`)?.classList.add('is-current');
+      if (s) {
+        const li = document.querySelector(`.sec-item[data-key="${w.id}/${s.id}"]`);
+        li?.classList.add('active');
+        li?.scrollIntoView({ block: 'nearest' });
+        save(STORE_LAST, w.id + '/' + s.id);
+      } else {
+        save(STORE_LAST, w.id);
+      }
+
+      $('home').hidden = true;
+      $('frame-wrap').hidden = false;
+      $('viewer-actions').hidden = false;
+      $('crumb-pill').textContent = w.label;
+      $('crumb-title').textContent = w.title;
+      $('crumb-sec').textContent = s ? `${s.n} · ${s.label}` : '';
+      $('open-btn').href = url;
+      $('done-btn').disabled = !s;
+      $('done-btn').setAttribute('aria-pressed', String(!!(s && progress[w.id + '/' + s.id])));
+      const idx = s ? FLAT.findIndex(f => f.w === w && f.s === s) : -1;
+      $('prev-btn').disabled = idx <= 0;
+      $('next-btn').disabled = idx >= FLAT.length - 1;
+      document.title = `${w.label}${s ? ' · ' + s.label : ''} — Ôn tập NT219`;
+
+      // Navigate the iframe without adding extra entries to the session history.
+      // Works on file:// too: cross-origin Location.replace() is permitted for a child frame.
+      const abs = new URL(url, location.href).href;
+      let navigated = false;
+      if (viewer.dataset.loaded) {
+        try { viewer.contentWindow.location.replace(abs); navigated = true; } catch { /* fall back */ }
+      }
+      if (!navigated) { viewer.src = abs; viewer.dataset.loaded = '1'; }
+    }
+
+    function step(dir) {
+      if (!current) return;
+      let idx;
+      if (current.s) idx = FLAT.findIndex(f => f.w === current.w && f.s === current.s) + dir;
+      else idx = dir > 0 ? FLAT.findIndex(f => f.w === current.w) : FLAT.findIndex(f => f.w === current.w) - 1;
+      if (idx < 0 || idx >= FLAT.length) return;
+      location.hash = FLAT[idx].key;
+    }
+
+    function updateResume() {
+      const last = load(STORE_LAST, null);
+      const btn = $('resume-btn');
+      if (last) {
+        const [wid, sid] = last.split('/');
+        const w = WEEKS.find(x => x.id === wid);
+        const s = w && sid ? w.sections.find(x => x.id === sid) : null;
+        if (w) {
+          btn.hidden = false;
+          btn.href = '#' + last;
+          btn.textContent = `Tiếp tục: ${w.label}${s ? ' · ' + s.label : ''} →`;
+          return;
+        }
+      }
+      btn.hidden = true;
+    }
+
+    /* ===== Drawer (mobile) ===== */
+    function closeDrawer() { $('app').classList.remove('drawer-open'); }
+
+    /* ===== Wire up ===== */
+    renderSidebar();
+    $('start-btn').href = '#' + FLAT[0].key;
+    $('search').addEventListener('input', applySearch);
+    $('prev-btn').addEventListener('click', () => step(-1));
+    $('next-btn').addEventListener('click', () => step(1));
+    $('done-btn').addEventListener('click', () => {
+      if (current && current.s) {
+        const key = current.w.id + '/' + current.s.id;
+        setDone(key, !progress[key]);
+      }
+    });
+    $('menu-btn').addEventListener('click', () => $('app').classList.toggle('drawer-open'));
+    $('scrim').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      const typing = e.target.matches('input, textarea, [contenteditable]');
+      if (e.key === 'Escape') { closeDrawer(); if (typing) e.target.blur(); return; }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '[') { e.preventDefault(); step(-1); }
+      else if (e.key === ']') { e.preventDefault(); step(1); }
+      else if (e.key === '/') { e.preventDefault(); $('app').classList.add('drawer-open'); $('search').focus(); }
+    });
+    window.addEventListener('hashchange', route);
+    window.addEventListener('storage', (e) => { if (e.key === STORE_PROGRESS) { progress = load(STORE_PROGRESS, {}); syncProgress(); } });
+
+    syncProgress();
+    route();
+  </script>
+</body>
+</html>
